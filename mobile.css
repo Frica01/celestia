@@ -12,3 +12,12 @@
 @media(max-width:650px),(max-height:480px){#environment{top:calc(var(--safe-t) + 37px);height:30px}}
 
 #response{position:absolute;top:155px;left:var(--safe-l);height:32px;min-width:64px;font-size:12px;padding:0 8px;z-index:2}#stage.landscape-stage #response{top:calc(var(--safe-t) + 73px);height:30px}#stage.portrait-stage #response{top:calc(var(--safe-t) + 109px);height:30px}
+
+#skyMode{position:absolute;top:155px;left:calc(var(--safe-l) + 82px);height:32px;min-width:90px;font-size:12px;padding:0 8px;z-index:2}
+#stage.landscape-stage #skyMode{top:calc(var(--safe-t) + 73px);height:30px}
+#stage.portrait-stage #skyMode{top:calc(var(--safe-t) + 109px);height:30px}
+#nightStars{position:absolute;inset:0;pointer-events:none;opacity:0;background-image:radial-gradient(circle at 9% 19%,#fff9dc 0 1px,transparent 1.7px),radial-gradient(circle at 43% 7%,#fff9dc 0 1px,transparent 1.7px),radial-gradient(circle at 57% 15%,#e9f3ff 0 1.5px,transparent 2px),radial-gradient(circle at 88% 29%,#fff9dc 0 1.5px,transparent 2px),radial-gradient(circle at 76% 8%,#fff9dc 0 1px,transparent 1.7px),radial-gradient(circle at 21% 35%,#fff9dc 0 1px,transparent 1.7px),radial-gradient(circle at 95% 12%,#fff9dc 0 1px,transparent 1.7px),radial-gradient(circle at 35% 23%,#fff9dc 0 1px,transparent 1.7px);transition:opacity .8s}
+#quietMoment{position:absolute;z-index:3;left:50%;bottom:calc(var(--safe-b) + 76px);transform:translateX(-50%);padding:9px 15px;border:1px solid #fff8;border-radius:18px;background:#fffdf0dd;color:#425866;font-size:13px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 18px #21344820}
+#quietMoment[hidden]{display:none}#stage[data-sky="night"] #quietMoment{background:#203452dd;color:#ffebbd}
+#stage[data-sky="night"] #top,#stage[data-sky="night"] #hint{color:#e8edff;text-shadow:0 1px 4px #203452}
+@media(prefers-reduced-motion:reduce){#nightStars{transition:none}}
