@@ -6,3 +6,6 @@ First actual world budget 37 meshes / 54,792 triangles > 48,000. Preserve all he
 
 ## FINAL visual calibration
 Exact runtime candidate 422aa860 actual day grass and bridge/path highlights clip badly under existing lights. Arrival screenshot grass patch RGB mode (255,255,142), path (255,255,253), bridge multiple clipped channels. Contrary to green grass and warm wooden/petal path contract. Only the four existing surface materials calibrated, smoothly blend diffuse/emissive against actual sun intensity so original night palette remains exact. Original Home light profiles, geometry, movement, companion, original tests retained. Additional actual canvas RGB checks use the measured native arrival-view patches; final visual acceptance and 26 gates still required.
+
+## Residual daylight path clipping
+Exact v3 actual native arrival grass median [129,206,89] passes; path [255,192,102] fails original new strict RGB guard. Correct only existing path daytime diffuse red .55 -> .46 (emissive follows existing calibration); preserve green/blue, all other surfaces, night palette, lighting, geometry, and all test thresholds. Actual rerender required, no claim that v4 has passed.

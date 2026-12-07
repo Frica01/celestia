@@ -192,7 +192,7 @@ function update(t,dt,p){const next=locate(p);if(next!==region){if(next==='bloom'
 let count=0;for(const o of flowerRoots){const dx=o.x-p[0],dz=o.z-p[1],d=Math.hypot(dx,dz),q=reduced?0:Math.max(0,1-d/1.8),a=.23*q*q,k=1-Math.exp(-8*dt);o.root.rotation.x+=(a*(d>.001?dz/d:0)-o.root.rotation.x)*k;o.root.rotation.z+=(-a*(d>.001?dx/d:0)-o.root.rotation.z)*k;if(a>.012)count++}peak=Math.max(peak,count)}
 function reset(){focus=0;region='home';visits=returns=peak=0;seenBloom=false;for(const o of flowerRoots)o.root.rotation.set(0,0,0);$('top').querySelector('h1').textContent='归心岛';$('worldHint').textContent='云桥通往百花岛'}
 // Daylight surface calibration: preserve the original night values and all other materials.
-const surfacePalette=[[grass,[.58,.80,.32],[.26,.43,.20]],[path,[1,.81,.57],[.55,.40,.23]],[wood,[.88,.62,.35],[.48,.31,.15]],[rail,[.98,.83,.55],[.57,.43,.23]]];
+const surfacePalette=[[grass,[.58,.80,.32],[.26,.43,.20]],[path,[1,.81,.57],[.46,.40,.23]],[wood,[.88,.62,.35],[.48,.31,.15]],[rail,[.98,.83,.55],[.57,.43,.23]]];
 let lastSurfaceMix=-1;
 function balanceSurface(sunIntensity){const mix=Math.max(0,Math.min(1,(sunIntensity-.42)/(1.45-.42)));if(Math.abs(mix-lastSurfaceMix)<.001&&mix!==0&&mix!==1)return;if(mix===lastSurfaceMix)return;lastSurfaceMix=mix;for(const [m,night,day] of surfacePalette){const c=night.map((v,i)=>v+(day[i]-v)*mix);m.diffuseColor.set(...c);m.emissiveColor.set(...c.map(v=>v*.045));}}
 balanceSurface(1.45);
