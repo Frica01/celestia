@@ -1,0 +1,64 @@
+name: CELESTIA exact contact and seam final
+on:
+  push:
+    branches: [fix/art-hotfix-final-contact]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  geometry-and-art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 6e018f118839d75e1533cbde5904193017e9641d
+          path: baseline-world-v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check game.js && node --check tools/test-art-hotfix.cjs && node tools/test-art-hotfix.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-hotfix-geometry-and-art
+          path: evidence-art-hotfix/
+  journey-and-contact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check tools/test-art-hotfix-contact.cjs && node tools/test-art-hotfix-contact.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-hotfix-journey-contact
+          path: evidence-art-hotfix-contact/
+  cache-upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 6e018f118839d75e1533cbde5904193017e9641d
+          path: baseline-world-v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check mobile.js && node --check sw.js && node --check tools/test-art-hotfix-cache.cjs && node tools/test-art-hotfix-cache.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-hotfix-cache-final
+          path: evidence-art-hotfix-cache/
