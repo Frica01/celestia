@@ -380,7 +380,7 @@ const colors=[rose,gold,cream,cyan,lavender];
 // Previous top .015 coincided with both islands; repeated .31m planks overlapped.
 const deckA=bridgeStart-.155,deckB=bridgeEnd+.155,deckLen=deckB-deckA,panelLen=deckLen/20;
 box('continuous rainbow substrate',[cx,-.033,(deckA+deckB)/2],[2.86,.14,deckLen],cream,bridge);
-for(let i=0;i<20;i++){const z=deckA+(i+.5)*panelLen;box('rainbow panel',[cx,.047,z],[2.86,.018,panelLen-.008],cream,bridge);for(const s of [-1,1])box('rainbow rim',[cx+s*1.35,.070,z],[.16,.022,panelLen-.008],colors[i%colors.length],bridge)}
+for(let i=0;i<20;i++){const z=deckA+(i+.5)*panelLen;box('rainbow panel',[cx,.042,z],[2.86,.028,panelLen-.008],cream,bridge);for(const s of [-1,1])box('rainbow rim',[cx+s*1.35,.0675,z],[.16,.027,panelLen-.008],colors[i%colors.length],bridge)}
 for(const s of [-1,1]){tube('rail',[[cx+s*1.43,.42,bridgeStart],[cx+s*1.43,.42,bridgeEnd]],.055,ink,bridge);for(let i=0;i<7;i++){const z=bridgeStart+i*(bridgeEnd-bridgeStart)/6;box('rail post',[cx+s*1.43,.23,z],[.09,.45,.09],ink,bridge);ball('rail light',[cx+s*1.43,.46,z],[.14,.14,.14],gold,bridge,4)}}
 merge(groups,'island');merge(bridge,'bridge');
 // Individually animated low-poly luminous fireflies; fixed pool, no per-frame allocation of meshes.
@@ -447,7 +447,7 @@ for(const x of [-2.65,2.65])for(const z of [12.8,13.5]){cyl('view post',[x,.30,z
 // Star bridge (east-west) and home bridge (north-south), full continuous deck.
 const petal=mat('starway petal',[.94,.69,.78],.13),blush=mat('starway ivory',[.98,.87,.82],.12),lilac=mat('starway lilac',[.88,.77,.93],.14),starwayParts=new Map();
 function bridge(name,a,b,axis){const len=b-a,N=Math.ceil(len/.30),step=len/N;
-if(axis==='x'){box('starway continuous substrate',[(a+b)/2,-.033,9],[len,.14,2.94],blush,starwayParts);const palette=[petal,blush,petal,lilac];for(let i=0;i<N;i++){const v=a+step*(i+.5);box('starway panel',[v,.047,9],[step-.008,.018,2.94],palette[i%4],starwayParts)}}else for(let i=0;i<N;i++){const v=a+step*(i+.5);box(name+' deck',[0,-.055,v],[2.94,.14,step+.012],white)}
+if(axis==='x'){box('starway continuous substrate',[(a+b)/2,-.033,9],[len,.14,2.94],blush,starwayParts);const palette=[petal,blush,petal,lilac];for(let i=0;i<N;i++){const v=a+step*(i+.5);box('starway panel',[v,.042,9],[step-.008,.028,2.94],palette[i%4],starwayParts)}}else for(let i=0;i<N;i++){const v=a+step*(i+.5);box(name+' deck',[0,-.055,v],[2.94,.14,step+.012],white)}
 for(const side of [-1,1]){const v=side*1.43,pt=(u,y)=>axis==='x'?[u,y,9+v]:[v,y,u];tube(name+' rail',[pt(a,.43),pt(b,.43)],.048,trim);for(let i=0;i<=7;i++){const u=a+len*i/7;box(name+' post',pt(u,.22),[.09,.44,.09],white);ball(name+' cap',pt(u,.47),[.13,.13,.13],gold,groups,4)}}}
 bridge('starway',3.25,9.1,'x');bridge('homeway',3.46,7.18,'z');
 // Bell group anchored under eaves; physical visual swing is independent of collision.
