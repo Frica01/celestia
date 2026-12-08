@@ -585,7 +585,7 @@ for(const s of [-1,1]){ball('eye_'+i,[s*.084,.035,.176],[.041,.039,.039],ink,n,5
 fin('dorsal_'+i,[[0,.072,.10],[0,.135,-.04],[0,.068,-.15]],[0,1,2],n,silk);
 fin('tail_'+i,[[0,0,0],[-.15,.006,-.21],[0,0,-.14],[.15,.006,-.21]],[0,1,2,0,2,3],tail,silk);
 fish.push({n,tail,x:pool[0],z:pool[1],heading:0,phase:i*tau/3,travel:0})}
-for(let i=0;i<3;i++){const q=B.MeshBuilder.CreateTorus('KOI_wave_'+i,{diameter:1,thickness:.025,tessellation:32},scene);q.parent=root;q.position.y=.069;q.material=water;q.isPickable=false;meshes.push(q);rings.push(q)}
+for(let i=0;i<3;i++){const q=B.MeshBuilder.CreateTorus('KOI_wave_'+i,{diameter:1,thickness:.025,tessellation:24},scene);q.parent=root;q.position.y=.069;q.material=water;q.isPickable=false;meshes.push(q);rings.push(q)}
 let visible=false,near=false,visits=0,clock=0,blend=0,play=null,ringPhase=-1,sky='day';
 function reset(){visible=near=false;visits=clock=blend=0;play=null;ringPhase=-1;sky='day';root.setEnabled(false);for(const [i,f] of fish.entries()){f.x=pool[0]+.61*Math.cos(f.phase);f.z=pool[1]+.33*Math.sin(f.phase);f.heading=0;f.travel=0;f.n.position.set(f.x,.121,f.z);f.tail.rotation.y=0}for(const r of rings)r.setEnabled(false)}
 function update(t,dt,p,moving,mood,busy,audio,enabled){
