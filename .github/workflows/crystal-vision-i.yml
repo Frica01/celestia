@@ -1,0 +1,29 @@
+name: CELESTIA Crystal Vision I
+on:
+  push:
+    branches: [experiment/crystal-vision-i]
+permissions:
+  contents: read
+jobs:
+  crystal:
+    strategy:
+      fail-fast: false
+      matrix:
+        dpr: [2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CRYSTAL_DPR: ${{ matrix.dpr }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check tools/test-crystal-vision-i.cjs && node tools/test-crystal-vision-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crystal-vision-dpr-${{ matrix.dpr }}
+          path: evidence-crystal-vision/
