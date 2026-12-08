@@ -402,7 +402,7 @@ const flowWorld=createFlowWorld(BABYLON,scene,matchMedia('(prefers-reduced-motio
 // WORLD IV · Star-dream island, walkable rainbow cloud bridge and optional sky lantern.
 function createDreamWorld(B,scene,reduced){
 const cx=12.4,cz=10.5,bridgeStart=1.22,bridgeEnd=7.0,halfWidth=1.24,wish=[12.4,10.3],button=$('dreamAction'),groups=new Map(),bridge=new Map(),lampParts=new Map(),meshes=[],flies=[],obstacles=[];
-let mix=0,region='',visits=0,returns=0,wishes=0,elapsed=-1,peak=0,phase=0,seen=false,lastPalette=-1,flyGather=0,flyCenter=[13.45,.95,9.35];
+let mix=0,region='',visits=0,returns=0,wishes=0,elapsed=-1,peak=0,phase=0,seen=false,lastPalette=-1,flyGather=0,flyCenter=[11.35,.95,10.25];
 function mat(n,c,e=.05){const m=new B.StandardMaterial('DREAM_MAT_'+n,scene);m.diffuseColor=new B.Color3(...c);m.emissiveColor=new B.Color3(...c.map(x=>x*e));m.specularColor=new B.Color3(.05,.05,.05);m.specularPower=24;return m}
 const turf=mat('indigo',[.21,.21,.43],.07),cliff=mat('amethyst',[.29,.25,.44]),bark=mat('bark',[.32,.21,.39]),lavender=mat('lavender',[.44,.28,.65],.26),cyan=mat('moon cyan',[.19,.51,.68],.34),rose=mat('dream pink',[.66,.32,.55],.27),gold=mat('lantern gold',[.78,.49,.15],.48),cream=mat('moon ivory',[.72,.72,.66],.13),cloud=mat('cloud',[.70,.78,.91],.10),ink=mat('frame',[.36,.25,.42]),paper=mat('lantern silk',[.86,.50,.21],.57),star=mat('star',[.78,.63,.29],.65);
 function add(m,ma,p,s,g,rot){m.material=ma;m.isPickable=false;if(p)m.position.set(...p);if(s)m.scaling.set(...s);if(rot)m.rotation.set(...rot);if(!g.has(ma))g.set(ma,[]);g.get(ma).push(m);return m}
@@ -454,15 +454,15 @@ function begin(p,done){if(done||!onDream(...p)||!near(p)||elapsed>=0)return fals
 function update(t,dt,p,sunIntensity,ecology=false){const target=p[0]>8?Math.max(0,Math.min(1,(p[1]-bridgeStart)/(bridgeEnd-bridgeStart))):0;mix+=(target-mix)*(1-Math.exp(-6*dt));if(Math.abs(target-mix)<.0001)mix=target;
 const m=Math.max(0,Math.min(1,(sunIntensity-.42)/1.03));if(Math.abs(m-lastPalette)>.001||m===0&&lastPalette!==0||m===1&&lastPalette!==1){lastPalette=m;turf.diffuseColor.set(.30-.09*m,.27-.06*m,.56-.13*m)}
 phase=reduced?0:t;
-const local=ecology&&!reduced&&onDream(...p)&&Math.hypot(p[0]-13.45,p[1]-9.35)<2.6,night=Math.max(0,Math.min(1,1-(sunIntensity-.42)/.65)),wishActive=elapsed>=0;
+const local=ecology&&!reduced&&onDream(...p)&&Math.hypot(p[0]-11.35,p[1]-10.25)<2.6,night=Math.max(0,Math.min(1,1-(sunIntensity-.42)/.65)),wishActive=elapsed>=0;
 const targetGather=local?(wishActive?.92:.30+.40*night):0;flyGather=ecology?flyGather+(targetGather-flyGather)*(1-Math.exp(-2.8*dt)):0;if(flyGather<.001)flyGather=0;
-const centerTarget=wishActive?[lamp.position.x,Math.min(2.12,lamp.position.y+.28),lamp.position.z]:[13.45,.95,9.35];for(let i=0;i<3;i++)flyCenter[i]+=(centerTarget[i]-flyCenter[i])*(1-Math.exp(-3*dt));
+const centerTarget=wishActive?[lamp.position.x,Math.min(2.12,lamp.position.y+.28),lamp.position.z]:[11.35,.95,10.25];for(let i=0;i<3;i++)flyCenter[i]+=(centerTarget[i]-flyCenter[i])*(1-Math.exp(-3*dt));
 for(let i=0;i<flies.length;i++){const f=flies[i],q=phase*.82+f.phase,a=phase*.68+i*Math.PI*2/flies.length,r=.70+.13*(i%3);const x=f.x+.18*Math.sin(q),y=f.y+.15*Math.sin(q*1.4),z=f.z+.18*Math.cos(q);f.m.position.set(x+(flyCenter[0]+r*Math.cos(a)-x)*flyGather,y+(flyCenter[1]+.19*Math.sin(a*2+i)-y)*flyGather,z+(flyCenter[2]+r*Math.sin(a)-z)*flyGather);const s=.075+.055*(.5+.5*Math.sin(q*1.9));f.m.scaling.set(s,s,s)}
 if(elapsed>=0){elapsed+=dt;if(elapsed>=6){elapsed=-1;lamp.setEnabled(true)}}
 const q=elapsed<0?0:Math.max(0,Math.min(1,(elapsed-.8)/4.55)),rise=q*q*(3-2*q),y=.24+rise*3.25;peak=Math.max(peak,y-.24);lamp.position.set(wish[0]+(reduced?0:.25*rise*Math.sin(phase)),y,wish[1]+rise*.35);lamp.rotation.y=reduced?0:rise*.3*Math.sin(phase*.8);const ignition=elapsed<0?0:Math.min(1,elapsed/.6),glow=ignition*ignition*(3-2*ignition),opacity=elapsed<5.35?1:Math.max(0,1-(elapsed-5.35)/.65);lanternPhase=elapsed<0?'unlit':elapsed<.6?'ignite':elapsed<.8?'hold':elapsed<5.35?'rise':'fade';lanternLook(glow,opacity);
 }
 function hud(p,done){const next=onDream(...p)?'dream':onBridge(...p)&&p[1]>1.48?'rainbow':'other';if(next!==region){if(next==='dream'&&!seen){visits++;seen=true}if(next==='other'&&seen){returns++;seen=false}if(next==='dream'){$('top').querySelector('h1').textContent='星梦岛';$('worldHint').textContent='星树与天灯 · 与阿云共赏'}else if(next==='rainbow'){$('top').querySelector('h1').textContent='虹光云桥';$('worldHint').textContent='循着星光 · 自由往返'}else if(region==='rainbow'||region==='dream'){$('top').querySelector('h1').textContent='流水岛';$('worldHint').textContent='荷花、瀑布 · 静享此刻'}region=next}if(next==='dream'||next==='rainbow'){$('top').querySelector('h1').textContent=next==='dream'?'星梦岛':'虹光云桥';$('worldHint').textContent=next==='dream'?'星树与天灯 · 与阿云共赏':'循着星光 · 自由往返'}if(next==='dream'&&near(p)&&!done)$('worldHint').textContent=elapsed>=0?'愿望随天灯飘向云端':'点一盏天灯 · 不必许下任务';button.hidden=done||next!=='dream'||!near(p);button.disabled=elapsed>=0;button.textContent=elapsed>=0?(elapsed<.8?'天灯点亮中':'天灯升空中'):'点亮天灯'}
-function reset(){mix=visits=returns=wishes=peak=phase=flyGather=0;flyCenter=[13.45,.95,9.35];region='';seen=false;elapsed=-1;lamp.position.set(wish[0],.24,wish[1]);lamp.rotation.y=0;lamp.setEnabled(true);lanternPhase='unlit';lanternLook(0,1);button.hidden=true}
+function reset(){mix=visits=returns=wishes=peak=phase=flyGather=0;flyCenter=[11.35,.95,10.25];region='';seen=false;elapsed=-1;lamp.position.set(wish[0],.24,wish[1]);lamp.rotation.y=0;lamp.setEnabled(true);lanternPhase='unlit';lanternLook(0,1);button.hidden=true}
 reset();return {onDream,onBridge,begin,update,hud,reset,get mix(){return mix},inspect(){return {region,mix,visits,returns,wishes,lanternActive:elapsed>=0,lanternPhase,lanternTime:elapsed,lanternGlow,lanternOpacity,lanternLight:wishLight.intensity,lanternLightRange:wishLight.range,lanternLightTargets:wishLight.includedOnlyMeshes.length,lantern:lamp.position.asArray(),lanternRise:Math.max(0,lamp.position.y-.24),peak,flyGather,flyCenter:[...flyCenter],fireflies:flies.map(f=>({p:f.m.position.asArray(),s:f.m.scaling.x})),meshCount:meshes.length,triangles:meshes.reduce((s,m)=>s+m.getTotalIndices()/3,0),wish:[...wish],bridge:{x:cx,start:bridgeStart,end:bridgeEnd,width:halfWidth*2},reduced}}}
 }
 const dreamWorld=createDreamWorld(BABYLON,scene,matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -702,7 +702,7 @@ function createWindSoul(B,scene,reduced){
 
 // LIVING SOUL IV: Mengmeng. Closed rounded five-point body, fixed geometry, no gameplay collision.
 function createDreamSoul(B,scene,reduced){
- const root=new B.TransformNode('DREAM_SOUL_ROOT',scene),star=new B.TransformNode('DREAM_SOUL_MENGMENG',scene),V=B.Vector3,meshes=[],tau=2*Math.PI,origin=[13.45,9.35];star.parent=root;
+ const root=new B.TransformNode('DREAM_SOUL_ROOT',scene),star=new B.TransformNode('DREAM_SOUL_MENGMENG',scene),V=B.Vector3,meshes=[],tau=2*Math.PI,origin=[11.35,10.25];star.parent=root;
  function mat(n,c,e=.10){const m=new B.StandardMaterial('DREAM_SOUL_MAT_'+n,scene);m.diffuseColor=new B.Color3(...c);m.emissiveColor=new B.Color3(...c.map(v=>v*e));m.specularColor.set(.09,.08,.07);m.specularPower=24;return m}
  const gold=mat('warm star',[1,.79,.39],.20),cream=mat('moon ivory',[1,.96,.79],.16),purple=mat('lilac',[.68,.55,.93],.18),rose=mat('blush',[.99,.53,.53]),ink=mat('face',[.16,.12,.26],.02);
  function add(m,p,s,ma,parent=star){m.parent=parent;m.position.set(...p);if(s)m.scaling.set(...s);m.material=ma;m.isPickable=false;meshes.push(m);return m}
@@ -754,7 +754,7 @@ const focusTargets=[
  {id:'rabbit',title:'团团的小窝',region:'bloom',p:[-.83,.48,-11.85],radius:.70},
  {id:'horizonPavilion',title:'云梦台 · 此心安处',region:'horizon',p:[0,2.03,12.22],radius:1.55},
  {id:'windBell',title:'岚岚 · 御风而舞',region:'wind',p:[12.99,.78,-15.25],radius:.72},
- {id:'dreamStar',title:'梦梦 · 星梦有约',region:'dream',p:[13.45,.93,9.35],radius:.85}
+ {id:'dreamStar',title:'梦梦 · 星梦有约',region:'dream',p:[11.35,.93,10.25],radius:.85}
 ];
 let focusTarget=null,focusWeight=0,focusPoint=[0,0,0],focusHits=0,focusLast=null;
 function focusRegion(){return flowWorld.onFlow(...pos)?'flow':bloomWorld.onBloom(...pos)?'bloom':windWorld.onWind(...pos)&&windSoul.visible?'wind':dreamWorld.onDream(...pos)&&dreamSoul.visible?'dream':horizonWorld.onIsland(...pos)?'horizon':null}
