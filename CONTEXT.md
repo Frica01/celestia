@@ -311,3 +311,7 @@ Stable owner five-item accepted 0624a0b, Pages 48022293046, stable/art-hotfix-fi
 
 ## LIVING SOUL II · 锦鲤逐波
 Human feedback on I: experienced and very lively; stable/living-soul-i exact cb85dde, Pages 48028163113. II selects existing Flow pond only: three original stylized surface-swimming koi, fixed mesh pool, bank approach causes local gathering and ripple rings, soft water cue and Ayun safe curiosity; night reduced activity. No new rewards, input, collisions, route or map. Target <=30 added meshes and <=10000 triangles; compare actual normal/close views, trajectories, PCM and matched software-WebGL; phone subjective pending. Main protected, no deploy, no Skill change, no paid API/Codex.
+
+
+## SOUL & ART HOTFIX · 夜荷归亭
+Human II feedback: other experience good; night pond atmosphere not noticeable, Flow and Horizon pavilion columns/roof mismatched. Base a1e4c816; preserve all prior evidence. Explicit rectangular hipped roofs, post/foot/capital/beam vertical contact, existing terrain/obstacles unchanged. Night-only pond silver highlights, localized intermittent water cue, gentle koi readability; five scoped scenic tap targets (pond, Flow/Horizon pavilions, dandelion, rabbit area) with reversible independent camera overlay bounded to existing max 2.4, tap again/move/gesture/reset cancels. Need real geometry/normal-camera A/B, actual touch and original journey, audio and software-WebGL evidence; subjective phone pending. No main/deploy/Skill/Codex/paid API.
