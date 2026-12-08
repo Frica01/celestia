@@ -326,7 +326,7 @@ function pavilionRoof(B,scene,name,x,z,profile){
  ix.push(0,2,1,0,3,2);const k=(profile.length-1)*4;ix.push(k,k+1,k+2,k,k+2,k+3);
  // Babylon winding: orient the closed shell using signed volume and actual computed normals.
  B.VertexData.ComputeNormals(v,ix,normals);if(normals[k*3+1]<0){for(let i=0;i<ix.length;i+=3)[ix[i+1],ix[i+2]]=[ix[i+2],ix[i+1]];B.VertexData.ComputeNormals(v,ix,normals)}
- const q=new B.Mesh(name,scene),vd=new B.VertexData();vd.positions=v;vd.indices=ix;vd.normals=normals;vd.applyToMesh(q);return q;
+ const q=new B.Mesh(name,scene),vd=new B.VertexData();vd.positions=v;vd.indices=ix;vd.normals=normals;vd.uvs=[];for(let j=0;j<v.length/3;j++)vd.uvs.push((j%4)/3,Math.floor(j/4)/(profile.length-1));vd.applyToMesh(q);return q;
 }
 
 function createFlowWorld(B,scene,reduced){
