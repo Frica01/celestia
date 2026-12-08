@@ -446,6 +446,8 @@ for(let i=0;i<5;i++){const a=.4+i*1.21,x=3.25*Math.cos(a),z=cz+3.5*Math.sin(a);i
 for(const x of [-2.65,2.65])for(const z of [12.8,13.5]){cyl('view post',[x,.30,z],[.16,.56,.16],trim,groups,1,1,8);ball('post cap',[x,.61,z],[.22,.15,.22],gold,groups,5);obstacles.push([x,z,.12])}
 // Star bridge (east-west) and home bridge (north-south), full continuous deck.
 const petal=mat('starway petal',[.94,.69,.78],.13),blush=mat('starway ivory',[.98,.87,.82],.12),lilac=mat('starway lilac',[.88,.77,.93],.14),starwayParts=new Map();
+// The previous bright sun clipped all three colors to white. Use a controlled, sky-responsive unlit ceramic palette only on this bridge.
+const starwayPalette=[petal,blush,lilac];for(const m of starwayPalette){m.disableLighting=true;m.specularColor.set(0,0,0);m.ambientColor.set(0,0,0);m.emissiveColor.copyFrom(m.diffuseColor.scale(.92));}
 function bridge(name,a,b,axis){const len=b-a,N=Math.ceil(len/.30),step=len/N;
 if(axis==='x'){box('starway continuous substrate',[(a+b)/2,-.033,9],[len,.14,2.94],blush,starwayParts);const palette=[petal,blush,petal,lilac];for(let i=0;i<N;i++){const v=a+step*(i+.5);box('starway panel',[v,.042,9],[step-.008,.028,2.94],palette[i%4],starwayParts)}}else for(let i=0;i<N;i++){const v=a+step*(i+.5);box(name+' deck',[0,-.055,v],[2.94,.14,step+.012],white)}
 for(const side of [-1,1]){const v=side*1.43,pt=(u,y)=>axis==='x'?[u,y,9+v]:[v,y,u];tube(name+' rail',[pt(a,.43),pt(b,.43)],.048,trim);for(let i=0;i<=7;i++){const u=a+len*i/7;box(name+' post',pt(u,.22),[.09,.44,.09],white);ball(name+' cap',pt(u,.47),[.13,.13,.13],gold,groups,4)}}}
@@ -469,7 +471,7 @@ idle=near&&!moving?idle+dt:0;const calm=idle>=2.5&&comp.safe&&comp.distance<1.85
 const d=Math.hypot(x-bell[0],z-bell[1]);if(d>4)armed=true;if(next==='horizon'&&d<2.55&&armed&&audio.horizonBell(p,angle,bell))armed=false;
 phase=reduced?0:t;bellRoot.rotation.z=reduced?0:.12*Math.sin(phase*1.7);bellRoot.rotation.x=reduced?0:.055*Math.sin(phase*1.23);
 for(const f of clouds)f.m.position.set(f.x+.25*Math.sin(phase*.24+f.a),f.y+.08*Math.cos(phase*.19+f.a),f.z+.15*Math.cos(phase*.23+f.a));
-const m=Math.max(0,Math.min(1,(sunIntensity-.42)/1.03));if(Math.abs(m-lastPalette)>.001||m===0&&lastPalette!==0||m===1&&lastPalette!==1){lastPalette=m;jade.diffuseColor.set(.68+.12*m,.77+.11*m,.84-.01*m)}
+const m=Math.max(0,Math.min(1,(sunIntensity-.42)/1.03));if(Math.abs(m-lastPalette)>.001||m===0&&lastPalette!==0||m===1&&lastPalette!==1){lastPalette=m;jade.diffuseColor.set(.68+.12*m,.77+.11*m,.84-.01*m);for(const material of starwayPalette)material.emissiveColor.copyFrom(material.diffuseColor.scale(.48+.44*m))}
 region=next;
 }
 function hud(p){if(region==='other')return;$('top').querySelector('h1').textContent=region==='horizon'?'云梦台':region==='starway'?'星河云桥':'归家云梯';$('worldHint').textContent=quiet?'与阿云共听风铃 · 此心安处':region==='horizon'?'白玉阶梯 · 云海观景':region==='starway'?'往返星梦岛 · 云梦台':'归心岛 · 自由往返'}
