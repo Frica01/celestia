@@ -1,0 +1,44 @@
+name: CELESTIA Crystal Vision II
+on:
+  push:
+    branches: [experiment/crystal-vision-ii]
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check mobile.js && node --check game.js && node --check tools/test-crystal-vision-ii.cjs && node tools/test-crystal-ii-policy.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crystal-ii-policy
+          path: evidence-crystal-ii-policy/
+  device:
+    needs: policy
+    strategy:
+      fail-fast: false
+      matrix:
+        dpr: [2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      CRYSTAL_DPR: ${{ matrix.dpr }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-crystal-vision-ii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crystal-ii-dpr-${{ matrix.dpr }}
+          path: evidence-crystal-ii/
