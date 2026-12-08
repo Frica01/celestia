@@ -216,7 +216,9 @@ const v=[],idx=[],norm=[],colors=[],N=40,rings=[[1,-.14],[.95,-.51],[.73,-1.36],
 for(let j=0;j<rings.length;j++){const [r,y]=rings[j];for(let i=0;i<N;i++){const a=i*Math.PI*2/N,k=j===0?1:1+.072*Math.sin(i*2.31+j)+.039*Math.cos(i*4.7);v.push(cx+Math.cos(a)*rx*r*k,y+(j===0?0:.09*Math.sin(i*1.9+j)),cz+Math.sin(a)*rz*r*k);const tint=.82+.16*Math.sin(i*.7+j*1.2);colors.push(tint,tint*.94,tint*.97,1)}}
 for(let j=0;j<rings.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,c=(j+1)*N+i,d=(j+1)*N+(i+1)%N;idx.push(a,b,c,b,d,c)}const bottom=v.length/3;v.push(cx,-3.14,cz);colors.push(.7,.66,.7,1);for(let i=0;i<N;i++)idx.push((rings.length-1)*N+i,(rings.length-1)*N+(i+1)%N,bottom);
 B.VertexData.ComputeNormals(v,idx,norm);const slab=new B.Mesh('BLOOM_PART_rock',scene),vd=new B.VertexData();vd.positions=v;vd.indices=idx;vd.normals=norm;vd.colors=colors;vd.applyToMesh(slab);rock.backFaceCulling=false;add(slab,rock,null,null,null);
-for(let i=0;i<18;i++){const z=bridgeStart+(bridgeEnd-bridgeStart)*i/17;box('bridge plank',[bridgeX,-.065,z],[3.0,.18,.29],i%3===0?rail:wood,bridgeGroups);for(const side of [-1,1])if(i%3===0||i===17){const x=bridgeX+side*1.43;cyl('post',[x,.30,z],[.105,.67,.105],rail,bridgeGroups);ball('post cap',[x,.66,z],[.19,.17,.19],gold,bridgeGroups,5)}}
+// ART HOTFIX: one continuous load-bearing deck; decorative planks remain separated.
+const bloomDeckLength=bridgeStart-bridgeEnd+.29;box('bridge continuous substrate',[bridgeX,-.055,(bridgeStart+bridgeEnd)/2],[3.0,.17,bloomDeckLength],wood,bridgeGroups);
+for(let i=0;i<18;i++){const z=bridgeStart+(bridgeEnd-bridgeStart)*i/17;box('bridge plank',[bridgeX,.025,z],[3.0,.020,.29],i%3===0?rail:wood,bridgeGroups);for(const side of [-1,1])if(i%3===0||i===17){const x=bridgeX+side*1.43;cyl('post',[x,.30,z],[.105,.67,.105],rail,bridgeGroups);ball('post cap',[x,.66,z],[.19,.17,.19],gold,bridgeGroups,5)}}
 for(const side of [-1,1]){const x=bridgeX+side*1.43;tube('handrail',[[x,.54,bridgeStart],[x,.54,bridgeEnd]],.065,rail,bridgeGroups);tube('under beam',[[bridgeX+side*1.13,-.20,bridgeStart],[bridgeX+side*1.13,-.20,bridgeEnd]],.095,wood,bridgeGroups)}
 for(let i=0;i<7;i++){const z=-4.2-i*.62,side=i%2?1:-1;ball('bridge cloud',[bridgeX+side*1.85,-.62-(i%3)*.11,z],[1.22,.61,.80],cloud,bridgeGroups,7)}
 merge(bridgeGroups,'bridge');
@@ -446,9 +448,11 @@ cyl('island',[cx,-.085,cz],[8.6,.20,8.4],jade,groups,1,1,44);
 cyl('stone rim',[cx,-.57,cz],[8.6,.94,8.4],rock,groups,1,.83,32);
 cyl('stone middle',[cx,-1.46,cz],[7.1,.92,6.95],rock,groups,1,.50,24);
 cyl('stone tip',[cx,-2.29,cz],[3.55,.78,3.48],rock,groups,1,.04,16);
-// Three real treads, 0.12m rise each. Flat approach and a broad open pavilion landing.
-for(const [a,b,h] of [[9.65,10.15,.12],[10.15,10.65,.24],[10.65,13.45,.36]])box('jade tread',[0,.015+h/2,(a+b)/2],[3.0,h,b-a],white);
-for(let i=0;i<7;i++)box('approach tile',[0,.029,6.85+i*.39],[1.15,.028,.35],white);
+// ART HOTFIX: independent warm-jade treads and approach; do not recolor pavilion columns.
+const treadJade=mat('terrace warm jade',[.91,.78,.56],.12),approachJade=mat('terrace approach jade',[.96,.87,.69],.12),terracePalette=[treadJade,approachJade];for(const m of terracePalette){m.disableLighting=true;m.specularColor.set(0,0,0);m.ambientColor.set(0,0,0);m.emissiveColor.copyFrom(m.diffuseColor.scale(.92))}
+// Three real treads, 0.12m rise each; unchanged walking heights.
+for(const [a,b,h] of [[9.65,10.15,.12],[10.15,10.65,.24],[10.65,13.45,.36]])box('jade tread',[0,.015+h/2,(a+b)/2],[3.0,h,b-a],treadJade);
+for(let i=0;i<7;i++)box('approach tile',[0,.029,6.85+i*.39],[1.15,.028,.35],approachJade);
 for(const x of [-1.38,1.38])for(const z of [11.42,13.02]){
 cyl('pavilion column',[x,1.44,z],[.17,2.12,.17],white,groups,1,1,12);cyl('gold foot',[x,.49,z],[.32,.22,.32],trim,groups,1,1,12);cyl('column capital',[x,2.43,z],[.30,.16,.30],gold,groups,1,1,12);obstacles.push([x,z,.18])}
 box('cross beam',[0,2.48,12.22],[3.13,.18,1.87],deep);
@@ -472,7 +476,7 @@ const starwayPalette=[petal,blush,lilac];for(const m of starwayPalette){m.disabl
 const homeIvory=mat('homeway ivory',[.96,.86,.69],.12),homeHoney=mat('homeway honey',[.91,.78,.58],.12),homeEdge=mat('homeway edge',[.87,.71,.43],.12),homewayParts=new Map();
 const homewayPalette=[homeIvory,homeHoney,homeEdge];for(const m of homewayPalette){m.disableLighting=true;m.specularColor.set(0,0,0);m.ambientColor.set(0,0,0);m.emissiveColor.copyFrom(m.diffuseColor.scale(.92))}
 function bridge(name,a,b,axis){const len=b-a,N=Math.ceil(len/.30),step=len/N;
-if(axis==='x'){box('starway continuous substrate',[(a+b)/2,-.033,9],[len,.14,2.94],blush,starwayParts);const palette=[petal,blush,petal,lilac];for(let i=0;i<N;i++){const v=a+step*(i+.5);box('starway panel',[v,.042,9],[step-.008,.028,2.94],palette[i%4],starwayParts)}}else for(let i=0;i<N;i++){const v=a+step*(i+.5);box(name+' deck',[0,-.055,v],[2.94,.14,step+.012],i%4===3?homeHoney:homeIvory,homewayParts)}
+if(axis==='x'){box('starway continuous substrate',[(a+b)/2,-.033,9],[len,.14,2.94],blush,starwayParts);const palette=[petal,blush,petal,lilac];for(let i=0;i<N;i++){const v=a+step*(i+.5);box('starway panel',[v,.042,9],[step-.008,.028,2.94],palette[i%4],starwayParts)}}else{box('homeway continuous substrate',[0,-.045,(a+b)/2],[2.94,.14,len],homeIvory,homewayParts);for(let i=0;i<N;i++){const v=a+step*(i+.5);box(name+' panel',[0,.025,v],[2.94,.020,step-.008],i%4===3?homeHoney:homeIvory,homewayParts)}}
 for(const side of [-1,1]){const v=side*1.43,pt=(u,y)=>axis==='x'?[u,y,9+v]:[v,y,u];tube(name+' rail',[pt(a,.43),pt(b,.43)], .048,axis==='z'?homeEdge:trim,axis==='z'?homewayParts:groups);for(let i=0;i<=7;i++){const u=a+len*i/7;box(name+' post',pt(u,.22),[.09,.44,.09],axis==='z'?homeIvory:white,axis==='z'?homewayParts:groups);ball(name+' cap',pt(u,.47),[.13,.13,.13],gold,groups,4)}}}
 bridge('starway',3.25,9.1,'x');bridge('homeway',3.46,7.18,'z');
 // Bell group anchored under eaves; physical visual swing is independent of collision.
@@ -494,7 +498,7 @@ idle=near&&!moving?idle+dt:0;const calm=idle>=2.5&&comp.safe&&comp.distance<1.85
 const d=Math.hypot(x-bell[0],z-bell[1]);if(d>4)armed=true;if(next==='horizon'&&d<2.55&&armed&&audio.horizonBell(p,angle,bell))armed=false;
 phase=reduced?0:t;bellRoot.rotation.z=reduced?0:.12*Math.sin(phase*1.7);bellRoot.rotation.x=reduced?0:.055*Math.sin(phase*1.23);
 for(const f of clouds)f.m.position.set(f.x+.25*Math.sin(phase*.24+f.a),f.y+.08*Math.cos(phase*.19+f.a),f.z+.15*Math.cos(phase*.23+f.a));
-const m=Math.max(0,Math.min(1,(sunIntensity-.42)/1.03));if(Math.abs(m-lastPalette)>.001||m===0&&lastPalette!==0||m===1&&lastPalette!==1){lastPalette=m;jade.diffuseColor.set(.68+.12*m,.77+.11*m,.84-.01*m);for(const material of starwayPalette)material.emissiveColor.copyFrom(material.diffuseColor.scale(.48+.44*m));for(const material of homewayPalette)material.emissiveColor.copyFrom(material.diffuseColor.scale(.36+.56*m))}
+const m=Math.max(0,Math.min(1,(sunIntensity-.42)/1.03));if(Math.abs(m-lastPalette)>.001||m===0&&lastPalette!==0||m===1&&lastPalette!==1){lastPalette=m;jade.diffuseColor.set(.68+.12*m,.77+.11*m,.84-.01*m);for(const material of starwayPalette)material.emissiveColor.copyFrom(material.diffuseColor.scale(.48+.44*m));for(const material of homewayPalette)material.emissiveColor.copyFrom(material.diffuseColor.scale(.48+.44*m));for(const material of terracePalette)material.emissiveColor.copyFrom(material.diffuseColor.scale(.52+.40*m))}
 region=next;
 }
 function hud(p){if(region==='other')return;$('top').querySelector('h1').textContent=region==='horizon'?'云梦台':region==='starway'?'星河云桥':'归家云梯';$('worldHint').textContent=quiet?'与阿云共听风铃 · 此心安处':region==='horizon'?'白玉阶梯 · 云海观景':region==='starway'?'往返星梦岛 · 云梦台':'归心岛 · 自由往返'}
