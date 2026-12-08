@@ -539,11 +539,12 @@ const shadow=B.MeshBuilder.CreateDisc('SOUL_rabbit_shadow',{radius:.40,tessellat
 plant.position.set(origin[0],.024,origin[1]);tube('dandelion stem',[[0,0,0],[.05,.30,0],[-.04,.57,.02],[0,.79,0]],.036,green,plant);
 for(const s of [-1,1]){const leaf=ball('dandelion leaf',[s*.20,.14,0],[.49,.065,.18],green,plant,8);leaf.rotation.z=s*.38}
 const crown=new B.TransformNode('SOUL_seed_crown',scene);crown.parent=plant;crown.position.y=.81;ball('dandelion core',[0,0,0],[.20,.20,.20],cream,crown,8);
+function seedTuft(n,p,size,parent){const q=B.MeshBuilder.CreateIcoSphere('SOUL_'+n,{radius:.5,subdivisions:1,flat:false},scene);q.parent=parent;q.position.set(...p);q.scaling.set(...size);q.material=puff;q.isPickable=false;meshes.push(q);return q}
 const parts=[];
-for(let i=0;i<17;i++){const y=1-2*(i+.5)/17,a=i*2.399963,rr=Math.sqrt(1-y*y),d=new V(Math.cos(a)*rr,y,Math.sin(a)*rr),tip=d.scale(.245);const p=tube('crown ray',[[0,0,0],tip.asArray()],.009,puff,crown);const b=ball('crown tuft',tip.asArray(),[.115,.115,.115],puff,crown,6);parts.push(p,b)}
+for(let i=0;i<17;i++){const y=1-2*(i+.5)/17,a=i*2.399963,rr=Math.sqrt(1-y*y),d=new V(Math.cos(a)*rr,y,Math.sin(a)*rr),tip=d.scale(.245);const p=tube('crown ray',[[0,0,0],tip.asArray()],.009,puff,crown);const b=seedTuft('crown tuft',tip.asArray(),[.115,.115,.115],crown);parts.push(p,b)}
 // Merge the fixed crown into one draw call, then retain one dynamic pool of individual seeds.
 for(const p of parts){p.parent=null;p.computeWorldMatrix(true)}const merged=B.Mesh.MergeMeshes(parts,true,true,undefined,false,false);merged.name='SOUL_dandelion_crown';merged.parent=crown;merged.material=puff;merged.isPickable=false;for(const p of parts){const ix=meshes.indexOf(p);if(ix>=0)meshes.splice(ix,1)}meshes.push(merged);
-for(let i=0;i<14;i++){const n=new B.TransformNode('SOUL_seed_'+i,scene);n.parent=root;const tuft=ball('floating tuft',[0,.065,0],[.115,.095,.115],puff,n,6);const stem=tube('floating stem',[[0,-.11,0],[0,.04,0]],.009,cream,n);n.setEnabled(false);seedRoots.push(n)}
+for(let i=0;i<14;i++){const n=new B.TransformNode('SOUL_seed_'+i,scene);n.parent=root;const tuft=seedTuft('floating tuft',[0,.065,0],[.115,.095,.115],n);const stem=tube('floating stem',[[0,-.11,0],[0,.04,0]],.009,cream,n);n.setEnabled(false);seedRoots.push(n)}
 let x=nest[0],z=nest[1],heading=.4,mode='hidden',phase=0,burst=-1,cooldown=0,near=false,events=0,hopCount=0,visible=false,play=null,nightMix=0,hop=0,clock=0,travel=0,regrow=1,lastMode='hidden',lastSky='day';
 const routes=[[-.83,-11.85],[-.70,-12.60],[-.45,-11.25],[-1.03,-11.42]];
 function safe(a,b){if(!bloomWorld.onBloom(a,b))return false;for(let i=0;i<8;i++){const q=i*tau/8;if(!bloomWorld.onBloom(a+.38*Math.cos(q),b+.38*Math.sin(q)))return false}return true}
