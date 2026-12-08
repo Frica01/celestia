@@ -1,0 +1,50 @@
+name: CELESTIA Living Soul III
+on:
+  push:
+    branches: [experiment/living-soul-iii]
+permissions:
+  contents: read
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check game.js && node tools/test-night-boot.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wind-soul-boot
+          path: evidence-boot-diagnostic/
+  wind-ab:
+    needs: boot
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [0, 1]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      WIND_BASELINE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 020c2d4e79f9916efdeca8cfe50b30167a5aa21d
+          path: baseline-world-v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check tools/test-living-soul-iii.cjs && node tools/test-living-soul-iii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-soul-iii-${{ matrix.mode }}
+          path: evidence-living-soul-iii/
