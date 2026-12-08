@@ -1,0 +1,42 @@
+name: Living sky FINAL supplementary evidence
+on:
+  push:
+    branches: [evidence/living-sky-final]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  heart-ux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Use runner Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check tools/test-heart-ux.cjs && node tools/test-heart-ux.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-sky-ux-final
+          path: evidence-heart-ux/
+  sky-supplement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Use runner Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check tools/test-sky-supplement.cjs && node tools/test-sky-supplement.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-sky-six-island-pcm
+          path: evidence-sky-supplement/
