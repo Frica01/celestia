@@ -460,14 +460,17 @@ for(const x of [-2.65,2.65])for(const z of [12.8,13.5]){cyl('view post',[x,.30,z
 const petal=mat('starway petal',[.94,.69,.78],.13),blush=mat('starway ivory',[.98,.87,.82],.12),lilac=mat('starway lilac',[.88,.77,.93],.14),starwayParts=new Map();
 // The previous bright sun clipped all three colors to white. Use a controlled, sky-responsive unlit ceramic palette only on this bridge.
 const starwayPalette=[petal,blush,lilac];for(const m of starwayPalette){m.disableLighting=true;m.specularColor.set(0,0,0);m.ambientColor.set(0,0,0);m.emissiveColor.copyFrom(m.diffuseColor.scale(.92));}
+// HOMEWAY TINT: isolated warm ceramic deck and soft gold rail; geometry unchanged.
+const homeIvory=mat('homeway ivory',[.96,.86,.69],.12),homeHoney=mat('homeway honey',[.91,.78,.58],.12),homeEdge=mat('homeway edge',[.87,.71,.43],.12),homewayParts=new Map();
+const homewayPalette=[homeIvory,homeHoney,homeEdge];for(const m of homewayPalette){m.disableLighting=true;m.specularColor.set(0,0,0);m.ambientColor.set(0,0,0);m.emissiveColor.copyFrom(m.diffuseColor.scale(.92))}
 function bridge(name,a,b,axis){const len=b-a,N=Math.ceil(len/.30),step=len/N;
-if(axis==='x'){box('starway continuous substrate',[(a+b)/2,-.033,9],[len,.14,2.94],blush,starwayParts);const palette=[petal,blush,petal,lilac];for(let i=0;i<N;i++){const v=a+step*(i+.5);box('starway panel',[v,.042,9],[step-.008,.028,2.94],palette[i%4],starwayParts)}}else for(let i=0;i<N;i++){const v=a+step*(i+.5);box(name+' deck',[0,-.055,v],[2.94,.14,step+.012],white)}
-for(const side of [-1,1]){const v=side*1.43,pt=(u,y)=>axis==='x'?[u,y,9+v]:[v,y,u];tube(name+' rail',[pt(a,.43),pt(b,.43)],.048,trim);for(let i=0;i<=7;i++){const u=a+len*i/7;box(name+' post',pt(u,.22),[.09,.44,.09],white);ball(name+' cap',pt(u,.47),[.13,.13,.13],gold,groups,4)}}}
+if(axis==='x'){box('starway continuous substrate',[(a+b)/2,-.033,9],[len,.14,2.94],blush,starwayParts);const palette=[petal,blush,petal,lilac];for(let i=0;i<N;i++){const v=a+step*(i+.5);box('starway panel',[v,.042,9],[step-.008,.028,2.94],palette[i%4],starwayParts)}}else for(let i=0;i<N;i++){const v=a+step*(i+.5);box(name+' deck',[0,-.055,v],[2.94,.14,step+.012],i%4===3?homeHoney:homeIvory,homewayParts)}
+for(const side of [-1,1]){const v=side*1.43,pt=(u,y)=>axis==='x'?[u,y,9+v]:[v,y,u];tube(name+' rail',[pt(a,.43),pt(b,.43)], .048,axis==='z'?homeEdge:trim,axis==='z'?homewayParts:groups);for(let i=0;i<=7;i++){const u=a+len*i/7;box(name+' post',pt(u,.22),[.09,.44,.09],axis==='z'?homeIvory:white,axis==='z'?homewayParts:groups);ball(name+' cap',pt(u,.47),[.13,.13,.13],gold,groups,4)}}}
 bridge('starway',3.25,9.1,'x');bridge('homeway',3.46,7.18,'z');
 // Bell group anchored under eaves; physical visual swing is independent of collision.
 const bellRoot=new B.TransformNode('HORIZON_BELL_ROOT',scene);bellRoot.position.set(bell[0],2.42,bell[1]);
 tube('bell cord',[[0,0,0],[0,-.31,0]],.022,deep,bellParts);cyl('bell crown',[0,-.37,0],[.27,.18,.27],bronze,bellParts,.62,1,18);cyl('bell body',[0,-.52,0],[.39,.23,.39],bronze,bellParts,.63,1,24);cyl('bell lip',[0,-.65,0],[.48,.075,.48],bronze,bellParts,.83,1,24);ball('clapper',[0,-.70,0],[.09,.12,.09],deep,bellParts,6);
-merge(groups,'static');merge(starwayParts,'starway');merge(bellParts,'bell',bellRoot);
+merge(groups,'static');merge(starwayParts,'starway');merge(homewayParts,'homeway');merge(bellParts,'bell',bellRoot);
 for(let i=0;i<7;i++){const a=.25+i*2.399963,x=cx+4.35*Math.cos(a),z=cz+4.20*Math.sin(a),m=B.MeshBuilder.CreateSphere('HORIZON_cloud_'+i,{diameter:1,segments:7},scene);m.material=cloud;m.isPickable=false;m.scaling.set(1.75+(i%3)*.35,.55+(i%2)*.15,1.08);meshes.push(m);clouds.push({m,x,z,y:-.68-(i%3)*.25,a})}
 function onIsland(x,z){return (x/4.08)**2+((z-cz)/3.98)**2<=1&&!obstacles.some(([u,v,r])=>Math.hypot(x-u,z-v)<r)}
 function onStar(x,z){return x>=3.25&&x<=9.1&&Math.abs(z-9)<=1.24}
@@ -483,7 +486,7 @@ idle=near&&!moving?idle+dt:0;const calm=idle>=2.5&&comp.safe&&comp.distance<1.85
 const d=Math.hypot(x-bell[0],z-bell[1]);if(d>4)armed=true;if(next==='horizon'&&d<2.55&&armed&&audio.horizonBell(p,angle,bell))armed=false;
 phase=reduced?0:t;bellRoot.rotation.z=reduced?0:.12*Math.sin(phase*1.7);bellRoot.rotation.x=reduced?0:.055*Math.sin(phase*1.23);
 for(const f of clouds)f.m.position.set(f.x+.25*Math.sin(phase*.24+f.a),f.y+.08*Math.cos(phase*.19+f.a),f.z+.15*Math.cos(phase*.23+f.a));
-const m=Math.max(0,Math.min(1,(sunIntensity-.42)/1.03));if(Math.abs(m-lastPalette)>.001||m===0&&lastPalette!==0||m===1&&lastPalette!==1){lastPalette=m;jade.diffuseColor.set(.68+.12*m,.77+.11*m,.84-.01*m);for(const material of starwayPalette)material.emissiveColor.copyFrom(material.diffuseColor.scale(.48+.44*m))}
+const m=Math.max(0,Math.min(1,(sunIntensity-.42)/1.03));if(Math.abs(m-lastPalette)>.001||m===0&&lastPalette!==0||m===1&&lastPalette!==1){lastPalette=m;jade.diffuseColor.set(.68+.12*m,.77+.11*m,.84-.01*m);for(const material of starwayPalette)material.emissiveColor.copyFrom(material.diffuseColor.scale(.48+.44*m));for(const material of homewayPalette)material.emissiveColor.copyFrom(material.diffuseColor.scale(.36+.56*m))}
 region=next;
 }
 function hud(p){if(region==='other')return;$('top').querySelector('h1').textContent=region==='horizon'?'云梦台':region==='starway'?'星河云桥':'归家云梯';$('worldHint').textContent=quiet?'与阿云共听风铃 · 此心安处':region==='horizon'?'白玉阶梯 · 云海观景':region==='starway'?'往返星梦岛 · 云梦台':'归心岛 · 自由往返'}

@@ -291,3 +291,7 @@ User explicitly authorizes publishing for physical-device experience. Approved r
   }
 ]
 ```
+
+
+# HOMEWAY TINT FINAL · 归途有光
+Owner explicitly accepted HEART & UX main b6fd9987f1fd9329e4a90ddec91b8230ef8beaee, 78+4 gates; preserve as rollback. Only homeway deck/post and rail material assignment, isolated 3 warm ceramic groups with existing geometry, no new geometry, lights, shadow effects, movement, collision, route, sound or UX changes. Warm ivory [.96,.86,.69], honey [.91,.78,.58], gold edge [.87,.71,.43], controlled unlit sky-responsive emissive .36 night to .92 day. Original starway and other island materials unchanged. New cache key; lock updated. Actual A/B baseline same main, 24 matched shots, three-phase framebuffer samples, exact sorted quantized world triangle comparison; targeted existing six-island/PCM (13), seams (3), heart UX (7) +3 new =26 current checks, prior82 retained evidence, not rerunning unrelated entire CI. Physical phone acceptance pending, no deployment/main merge, no Skill/Codex/paid API. Geometry equality at 1e-5 quantization, not bitwise float identity.
