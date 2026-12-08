@@ -25,15 +25,18 @@ function createMiniRig(scene,parts,player){
  // Short toy gait: bounded shoe travel keeps the feet overlapping the robe; stride is deliberately shorter visually than root travel.
  const stride=1.05,stance=.60;
  function foot(p){p=(p%1+1)%1;if(p<stance)return {z:.175-.35*p/stance,y:0,stance:true};let t=(p-stance)/(1-stance);return {z:-.175+.35*(t*t*(3-2*t)),y:.065*Math.sin(Math.PI*t),stance:false};}
- function pose(dt,distance,clock,active){if(mode==='A'){neutral();last={phase,blend:0,mode,footL:[0,0],footR:[0,0]};return;}
+ function pose(dt,distance,clock,active,ground=null){if(mode==='A'){neutral();last={phase,blend:0,mode,footL:[0,0],footR:[0,0]};return;}
   const target=active?clamp(distance/Math.max(dt,1e-6)/1.2,0,1):0;blend+=(target-blend)*(1-Math.exp(-18*dt));if(distance>0)phase=(phase+distance/stride)%1;
   if(!active&&blend<.002){blend=0;phase=0;}
   const p=phase*Math.PI*2,fl=foot(phase),fr=foot(phase+.5),swing=Math.cos(p),breath=Math.sin(clock*2.4)*.012*(1-blend);
   set(0);set(1,0,.013*blend*(1-Math.cos(2*p))*.5+breath,0,-.055*blend,0,.035*swing*blend);set(2,0,0,0,.035*blend,0,-.022*swing*blend);
   // Opposing arm motion; rigid hands follow their sleeve via the same shoulder bone.
   set(3,0,0,0,.34*swing*blend+.018*Math.sin(clock*2),0,-.045);set(4,0,0,0,-.34*swing*blend-.018*Math.sin(clock*2),0,.045);
-  set(5,0,fl.y*blend,fl.z*blend);set(6,0,fr.y*blend,fr.z*blend);skeleton.prepare(true);
-  last={phase,blend,mode,footL:[fl.z*blend,fl.y*blend],footR:[fr.z*blend,fr.y*blend],stanceL:fl.stance,stanceR:fr.stance};
+  // Local stair-only sole compensation: compare actual original shoe footprint to the root tread.
+  const rootGround=ground?ground(player.position.x,player.position.z):0,world=ground?player.computeWorldMatrix(true):null;
+  function correction(bone,dz){if(!ground)return 0;let highest=-Infinity;for(const rec of records.filter(r=>r.bone===bone)){let low=Infinity;for(let i=1;i<rec.src.length;i+=3)low=Math.min(low,rec.src[i]);for(let i=0;i<rec.src.length;i+=3){if(rec.src[i+1]>low+.012)continue;const p=V.TransformCoordinates(new V(rec.src[i],0,rec.src[i+2]+dz),world);highest=Math.max(highest,ground(p.x,p.z))}}return Number.isFinite(highest)?clamp(highest-rootGround,-.12,.12):0}
+  const cl=correction(5,fl.z*blend),cr=correction(6,fr.z*blend);set(5,0,fl.y*blend+cl,fl.z*blend);set(6,0,fr.y*blend+cr,fr.z*blend);skeleton.prepare(true);
+  last={phase,blend,mode,footL:[fl.z*blend,fl.y*blend+cl],footR:[fr.z*blend,fr.y*blend+cr],stairCorrection:[cl,cr],stanceL:fl.stance,stanceR:fr.stance};
  }
  function reset(){phase=0;blend=0;neutral();}
  function setMode(m){mode=m==='A'?'A':'B';reset();}
