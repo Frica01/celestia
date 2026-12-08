@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const out=path.resolve('evidence-art-sound');fs.mkdirSync(out,{recursive:true});
+const current=fs.readFileSync('game.js','utf8'),base=fs.readFileSync('baseline-world-v/game.js','utf8');
+const score=current.slice(current.indexOf('function composeCelestiaScore('),current.indexOf('const soundProfiles='));
+assert.equal(crypto.createHash('sha256').update(score).digest('hex'),'47e319c156b4327b488766bf7554a20b19e8a92f7b08f98822bbc9905ec8a523');
+const music=new Function(score+'return composeCelestiaScore()')();
+function stat(x){let peak=0,s=0;for(const v of x){assert(Number.isFinite(v));peak=Math.max(peak,Math.abs(v));s+=v*v}return {peak,rms:Math.sqrt(s/x.length)}}
+function wav(name,data,rate){const b=Buffer.alloc(44+data.length*2);b.write('RIFF',0);b.writeUInt32LE(36+data.length*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(data.length*2,40);for(let i=0;i<data.length;i++)b.writeInt16LE(Math.round(Math.max(-1,Math.min(1,data[i]))*32767),44+i*2);fs.writeFileSync(path.join(out,name+'.wav'),b)}
+const mixed=music.main.map((v,i)=>v*.86+music.air[i]*.56),stats=stat(mixed);assert(music.seconds>53&&music.seconds<54&&stats.rms>.01&&stats.peak<.65);const wrap=Math.abs(mixed[0]-mixed[mixed.length-1]);assert(wrap<.015);wav('original-score',mixed,music.rate);
+function make(src,kind,seconds,seed,gain){const a=src.slice(src.indexOf('function random(seed)'),src.indexOf('function refresh()',src.indexOf('function random(seed)')));return new Function('const rate=22050,tau=2*Math.PI,ctx={createBuffer(c,n){const x=new Float32Array(n);return {getChannelData(){return x}}}};'+a+'return synth('+JSON.stringify(kind)+','+seconds+','+seed+').getChannelData(0).map(v=>v*'+gain+')')()}
+const before=make(base,'step',.18,521,.36*.68),ref=stat(before),feet=[];wav('old-step',before,22050);for(const [i,name] of ['Grass','Stone','Cloud','Jade'].entries()){const x=make(current,'step'+name,.24,521+i*31,.12*.68),m=stat(x),db=20*Math.log10(m.rms/ref.rms);assert(db<=-8&&m.peak<ref.peak&&m.rms>0);feet.push({name,...m,db});wav('new-step-'+name,x,22050)}
+const report={result:'pass',checks:['exact original score and loop boundary','four surface footstep source PCM A/B <= -8dB'],music:{seconds:music.seconds,rate:music.rate,...stats,wrap},old:ref,feet};fs.writeFileSync(path.join(out,'offline-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));

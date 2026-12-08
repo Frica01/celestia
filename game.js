@@ -69,9 +69,37 @@ const ring=BABYLON.MeshBuilder.CreateDisc('Home cue',{radius:.63,tessellation:48
 let currentW=0,currentH=0,requestedScale=1;function resizeHD(){let cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight);requestedScale=window.CELESTIA_PLATFORM.scale(cw,ch,rafSamples);if(cw!==currentW||ch!==currentH||Math.abs(engine.getHardwareScalingLevel()-1/requestedScale)>.0001){currentW=cw;currentH=ch;engine.setHardwareScalingLevel(1/requestedScale);engine.resize();}}
 let renderedFrames=0,lastFrameMS=0;const debugGL=engine._gl;const initRenderer=debugGL.getParameter(debugGL.RENDERER);const debugExt=debugGL.getExtension('WEBGL_debug_renderer_info');const unmasked=debugExt?debugGL.getParameter(debugExt.UNMASKED_RENDERER_WEBGL):null;
 const keys=new Set();const defaultPitch=Math.atan2(10.85,14),minPitch=-18*Math.PI/180,maxPitch=78*Math.PI/180,orbitRadius=Math.hypot(14,10.85);let pitch=defaultPitch,targetPitch=defaultPitch,zoom=1,targetZoom=1;const minZoom=.75,maxZoom=2.4;let angle=.52,targetAngle=.52,pos=[0,2.45],yaw=.2,got=[false,false,false],done=false,clock=0,prev=0,moving=false,raf=0;let distanceStep=0,stepDT=0;let cameraMode='fixed',rafSamples=[];let vel=[0,0],follow=[0,0],stick=[0,0],stickId=null;const viewPointers=new Map();let pinchDistance=0;const speed=2.7;const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));const smooth=(rate,dt)=>1-Math.exp(-rate*dt);const stars=[[-3.3,1.9],[.9,-1.55],[2.6,.25]],home=[-1.8,-.55];// MINI VIII: original procedural sound, independent of gameplay and rendering.
+function composeCelestiaScore(rate=22050){
+// Original score: 16 bars, D major, 72 BPM. Circular tails preserve the loop.
+const beat=60/72,n=Math.round(64*beat*rate),main=new Float32Array(n),air=new Float32Array(n),tau=2*Math.PI;
+const chords=[[50,57,61,64,66],[49,57,59,64,69],[47,54,57,62,66],[43,55,57,62,66],[50,57,62,64,69],[48,55,60,64,67],[47,54,57,62,66],[45,52,57,61,64],[43,50,55,59,66],[45,52,57,61,64],[47,54,59,62,69],[49,56,59,64,68],[50,57,61,64,66],[43,50,55,59,64],[45,52,57,61,66],[50,57,62,64,69]];
+const melody=[[[0,74,1.3],[2,76,.7],[3,78,.8]],[[.5,76,1.2],[2.5,73,1.2]],[[0,74,1.5],[2,69,.9]],[[1,71,.9],[2.5,74,1.1]],[[0,78,1.3],[2,81,1.25]],[[.5,79,1.15],[2.5,76,1.1]],[[0,74,1.4],[2,78,.8],[3,76,.8]],[[.5,73,1.4],[2.5,69,1.2]],[[0,71,1.5],[2.5,74,.9]],[[.5,76,1.1],[2.5,78,1.1]],[[0,81,1.4],[2,78,1.1]],[[1,76,1.2],[2.5,73,.9]],[[0,74,1.1],[1.5,76,.7],[2.75,78,.9]],[[.5,79,1.5],[2.5,74,1.1]],[[0,76,1.4],[2,73,1]],[[.5,74,2.6]]];
+function note(dst,midi,at,dur,amp,kind){const start=Math.round(at*beat*rate),hold=dur*beat,release=kind==='pluck'?1.25:.72,len=Math.round((hold+release)*rate),f=440*2**((midi-69)/12),w=tau*f/rate;let sn=0,cs=1,sd=Math.sin(w),cd=Math.cos(w);for(let i=0;i<len;i++){const t=i/rate,a=Math.min(1,t/(kind==='pluck'?.025:.18)),tail=t<=hold?1:Math.max(0,1-(t-hold)/release),env=a*a*tail*tail*(kind==='pluck'?Math.exp(-t*1.72):.72+.28*Math.sin(Math.PI*Math.min(1,t/hold)));const h2=2*sn*cs,h3=sn*(3-4*sn*sn),tone=kind==='pluck'?.72*sn+.20*h2+.065*h3+.015*(2*h2*(2*cs*cs-1)): .94*sn+.045*h2+.015*h3;dst[(start+i)%n]+=amp*env*tone;const ns=sn*cd+cs*sd;cs=cs*cd-sn*sd;sn=ns}}
+for(let b=0;b<16;b++){const c=chords[b],t=b*4;note(main,c[0],t,3.5,.075,'pluck');for(const [at,j] of [[0,1],[1,2],[2,3],[3.25,4]])note(main,c[j]+(j===4?0:0),t+at,1.35,.065,'pluck');for(const [at,m,d] of melody[b])note(main,m,t+at,d,.105,'pluck');note(air,c[2],t+.15,3.45,.039,'air');note(air,c[4],t+.3,3.35,.033,'air');if(b%2===1){const [at,m,d]=melody[b][0];note(air,m,t+at+.35,d,.027,'air')}}
+for(const dst of [main,air]){const dry=dst.slice(),d1=Math.round(.23*rate),d2=Math.round(.41*rate);for(let i=0;i<n;i++)dst[i]+=dry[(i+n-d1)%n]*.16+dry[(i+n-d2)%n]*.09;let p=0;for(const v of dst)p=Math.max(p,Math.abs(v));if(p>.55)for(let i=0;i<n;i++)dst[i]*=.55/p}
+return {main,air,rate,seconds:n/rate};
+}
+const soundProfiles={home:[.28,1,1,1,.70,.20],bloom:[.15,.36,1.16,.65,.76,.15],wind:[.42,.23,.38,.28,.48,.64],flow:[.13,1,.54,.50,.62,.27],dream:[.10,.20,.12,1.22,.51,.67],horizon:[.23,.17,.20,.38,.46,.72]};
+// The world drives audio classification only; movement/collectibles remain untouched.
+function celestiaSoundZone(x,z){
+if(horizonWorld.onIsland(x,z)||horizonWorld.onHome(x,z))return 'horizon';
+if(horizonWorld.onStar(x,z))return x<6.2?'horizon':'dream';
+if(dreamWorld.onDream(x,z))return 'dream';
+if(dreamWorld.onBridge(x,z))return z>4.1?'dream':'flow';
+if(flowWorld.active||flowWorld.onFlow(x,z))return 'flow';
+if(windWorld.active||windWorld.onWind(x,z))return 'wind';
+if(bloomWorld.onBloom(x,z)||bloomWorld.onBridge(x,z))return 'bloom';
+return 'home';
+}
+function celestiaFootSurface(x,z){
+if(horizonWorld.surface(x,z)>0)return 'Jade';
+if(horizonWorld.onStar(x,z)||horizonWorld.onHome(x,z)||dreamWorld.onBridge(x,z)||bloomWorld.onBridge(x,z))return 'Cloud';
+if((dreamWorld.onDream(x,z)&&Math.abs(x-12.4)<.55)||(flowWorld.onFlow(x,z)&&Math.abs(x-12.4)<.50)||(horizonWorld.onIsland(x,z)&&Math.abs(x)<.60))return 'Stone';
+return 'Grass';
+}
 function createIslandAudio(button){
 const AC=window.AudioContext||window.webkitAudioContext,rate=22050,tau=2*Math.PI;
-let ctx=null,bus=null,master=null,limiter=null,waterPan=null,loops={},buffers={},voices=new Set(),enabled=true,disposed=false,hidden=document.hidden,unlocking=false,error='',steps=0,bells=0,chimes=0,stepDistance=0,wasQuiet=false,tick=0,sceneSky='day',waterDistance=0,targetWater=0,targetPan=0,horizonBells=0,horizonGain=0,horizonPan=0;
+let ctx=null,bus=null,master=null,limiter=null,waterPan=null,environmentBus=null,musicNodes=[],musicSeconds=0,sceneZone='home',stepKinds={Grass:0,Stone:0,Cloud:0,Jade:0},lastStep='',loops={},buffers={},voices=new Set(),enabled=true,disposed=false,hidden=document.hidden,unlocking=false,error='',steps=0,bells=0,chimes=0,stepDistance=0,wasQuiet=false,tick=0,sceneSky='day',waterDistance=0,targetWater=0,targetPan=0,horizonBells=0,horizonGain=0,horizonPan=0;
 const levels={wind:0,water:0,bird:0,cricket:0};
 function random(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296*2-1}}
 function synth(kind,seconds,seed,loop=false){const n=Math.round(seconds*rate),fade=loop?Math.round(rate*.22):0,rnd=random(seed),b=ctx.createBuffer(1,n,rate),out=b.getChannelData(0),raw=new Float32Array(n+fade);let slow=0,mid=0,fast=0;
@@ -80,14 +108,18 @@ if(kind==='wind')s=(slow*2.3+mid*.64)*(.67+.20*Math.sin(tau*t/5.2)+.10*Math.sin(
 if(kind==='water')s=(mid*.80+fast*.44+(w-fast)*.12)*(.83+.10*Math.sin(tau*t/1.8)+.06*Math.sin(tau*t/.71));
 if(kind==='bird'){for(const [at,len,base,glide] of [[.85,.19,1650,950],[1.11,.13,2100,-550],[1.37,.20,1750,780],[5.6,.24,1850,1000],[5.94,.15,2250,-520],[6.17,.16,1900,490]]){const u=t-at;if(u>=0&&u<len){const env=Math.sin(Math.PI*u/len)**2,phase=tau*(base*u+glide*u*u/(2*len)+12*Math.sin(tau*9*u)/(tau*9));s+=env*(Math.sin(phase)+.19*Math.sin(phase*2))*.42}}}
 if(kind==='cricket'){const q=t%1.24;for(const at of [.02,.17,.32]){const u=q-at;if(u>=0&&u<.078)s+=Math.sin(Math.PI*u/.078)**2*(Math.sin(tau*3650*u)+.25*Math.sin(tau*4020*u))*.28}}
-if(kind==='step'){const e=Math.exp(-t*23)*Math.min(1,t/.008);s=(mid*1.6+fast*.5+(w-fast)*.12+Math.sin(tau*(115*t-135*t*t))*.12)*e}
+if(kind.startsWith('step')){const a=Math.min(1,t/.026),e=a*a*Math.exp(-t*17)*Math.min(1,(seconds-t)/.035),rustle=(fast-mid)*.63+(w-fast)*.055;
+if(kind==='stepGrass')s=rustle*e;
+if(kind==='stepStone')s=(rustle*.37+Math.sin(tau*570*t)*.027*Math.exp(-t*18))*e;
+if(kind==='stepCloud')s=(mid*.30+(fast-mid)*.21)*e;
+if(kind==='stepJade')s=(rustle*.25+Math.sin(tau*830*t)*.038*Math.exp(-t*20)+Math.sin(tau*1230*t)*.010)*e;}
 if(kind==='bell'){const e=Math.min(1,t/.008)*Math.exp(-t*2.7);s=(Math.sin(tau*784*t)*.42+Math.sin(tau*1176*t)*.20+Math.sin(tau*1763*t)*.11+Math.sin(tau*2357*t)*.04)*e*Math.min(1,(seconds-t)/.10)}
 raw[i]=s}
 for(let i=0;i<n;i++)out[i]=i<fade?raw[n+i]*(1-i/fade)+raw[i]*(i/fade):raw[i];return b}
 function refresh(){const running=ctx?.state==='running';button.textContent=!AC||error?'声音不可用':!enabled?'声音 · 关':running?'声音 · 开':'开启声音';button.setAttribute('aria-pressed',String(enabled&&running));button.disabled=!AC||disposed;}
-function playLoop(name,buffer,pan=false){const node=ctx.createBufferSource(),gain=ctx.createGain();node.buffer=buffer;node.loop=true;gain.gain.value=0;node.connect(gain);if(pan&&typeof ctx.createStereoPanner==='function'){waterPan=ctx.createStereoPanner();gain.connect(waterPan);waterPan.connect(bus)}else gain.connect(bus);node.start();loops[name]={node,gain}}
-function create(){ctx=new AC();bus=ctx.createGain();master=ctx.createGain();limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-10;limiter.knee.value=12;limiter.ratio.value=4;limiter.attack.value=.004;limiter.release.value=.15;bus.connect(master);master.connect(limiter);limiter.connect(ctx.destination);master.gain.value=0;ctx.onstatechange=refresh;
-buffers.wind=synth('wind',8,131,true);buffers.water=synth('water',8,211,true);buffers.bird=synth('bird',9,311,true);buffers.cricket=synth('cricket',6.2,419,true);buffers.step=synth('step',.18,521);buffers.bell=synth('bell',1.9,617);for(const name of ['wind','water','bird','cricket'])playLoop(name,buffers[name],name==='water')}
+function playLoop(name,buffer,pan=false){const node=ctx.createBufferSource(),gain=ctx.createGain();node.buffer=buffer;node.loop=true;gain.gain.value=0;node.connect(gain);if(pan&&typeof ctx.createStereoPanner==='function'){waterPan=ctx.createStereoPanner();gain.connect(waterPan);waterPan.connect(environmentBus)}else gain.connect(environmentBus);node.start();loops[name]={node,gain}}
+function create(){ctx=new AC();bus=ctx.createGain();environmentBus=ctx.createGain();environmentBus.gain.value=.34;environmentBus.connect(bus);master=ctx.createGain();limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-10;limiter.knee.value=12;limiter.ratio.value=4;limiter.attack.value=.004;limiter.release.value=.15;bus.connect(master);master.connect(limiter);limiter.connect(ctx.destination);master.gain.value=0;ctx.onstatechange=refresh;
+buffers.wind=synth('wind',8,131,true);buffers.water=synth('water',8,211,true);buffers.bird=synth('bird',9,311,true);buffers.cricket=synth('cricket',6.2,419,true);for(const [i,name] of ['Grass','Stone','Cloud','Jade'].entries())buffers['step'+name]=synth('step'+name,.24,521+i*31);buffers.bell=synth('bell',1.9,617);for(const name of ['wind','water','bird','cricket'])playLoop(name,buffers[name],name==='water');const score=composeCelestiaScore(rate),start=ctx.currentTime+.025;musicSeconds=score.seconds;for(const [i,data] of [score.main,score.air].entries()){const node=ctx.createBufferSource(),gain=ctx.createGain();node.buffer=ctx.createBuffer(1,data.length,rate);node.buffer.copyToChannel(data,0);node.loop=true;gain.gain.value=0;node.connect(gain);gain.connect(bus);node.start(start);musicNodes.push({node,gain})}}
 function setMaster(v){if(!ctx||!master||ctx.state==='closed')return;master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(v,ctx.currentTime,.035)}
 async function unlock(){if(!AC||!enabled||disposed||document.hidden||unlocking)return;unlocking=true;try{if(!ctx)create();if(ctx.state!=='running')await ctx.resume();if(!disposed&&enabled&&!document.hidden){error='';setMaster(.68)}}catch(e){error=String(e.message||e)}finally{unlocking=false;refresh()}}
 function gesture(e){if(e.isTrusted&&e.target!==button&&enabled&&(!ctx||ctx.state!=='running'))void unlock()}
@@ -99,12 +131,12 @@ function active(){return enabled&&!disposed&&!hidden&&ctx?.state==='running'}
 function oneShot(name,gainValue,rateValue=1){if(!active()||voices.size>=12)return false;const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=buffers[name];n.playbackRate.value=rateValue;g.gain.value=gainValue;n.connect(g);g.connect(bus);voices.add(n);n.onended=()=>{voices.delete(n);n.disconnect();g.disconnect()};n.start();return true}
 function horizonBell(p,angle,source){if(!active()||voices.size>=12)return false;const dx=source[0]-p[0],dz=source[1]-p[1],d=Math.hypot(dx,dz),n=ctx.createBufferSource(),g=ctx.createGain(),pan=typeof ctx.createStereoPanner==='function'?ctx.createStereoPanner():null;horizonGain=.43/(1+(d/1.55)**2);horizonPan=Math.max(-.85,Math.min(.85,(dx*Math.cos(angle)-dz*Math.sin(angle))/3.5));n.buffer=buffers.bell;n.playbackRate.value=.88;g.gain.value=horizonGain;n.connect(g);if(pan){pan.pan.value=horizonPan;g.connect(pan);pan.connect(bus)}else g.connect(bus);voices.add(n);n.onended=()=>{voices.delete(n);n.disconnect();g.disconnect();pan?.disconnect()};n.start();horizonBells++;return true}
 function chime(final=false){if(!active())return;chimes++;const notes=final?[523.25,659.25,783.99,1046.5]:[659.25,880];for(const [i,f] of notes.entries()){if(voices.size>=16)break;const n=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.11;n.type='sine';n.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.35);n.connect(g);g.connect(bus);voices.add(n);n.onended=()=>{voices.delete(n);n.disconnect();g.disconnect()};n.start(t);n.stop(t+.36)}}
-function update(dt,pos,angle,distance,moving,sky,quiet){sceneSky=sky;const dHome=Math.hypot(pos[0]-3.25,pos[1]-1.60),dFlow=Math.hypot(pos[0]-14.55,pos[1]+2),flowSource=dFlow<dHome;waterDistance=Math.min(dHome,dFlow);targetWater=.045+.62/(1+(waterDistance/1.45)**2);const dx=(flowSource?14.55:3.25)-pos[0],dz=(flowSource?-2:1.60)-pos[1];targetPan=Math.max(-.85,Math.min(.85,(dx*Math.cos(angle)-dz*Math.sin(angle))/3.5));if(active()){tick+=dt;if(tick>=.08){tick=0;const targets={wind:.28,water:targetWater,bird:sky==='night'?0:sky==='dusk'?.09:.23,cricket:sky==='night'?.21:sky==='dusk'?.08:0};for(const name in targets){levels[name]=targets[name];loops[name].gain.gain.setTargetAtTime(targets[name],ctx.currentTime,.15)}if(waterPan)waterPan.pan.setTargetAtTime(targetPan,ctx.currentTime,.12)}
-if(moving){stepDistance+=distance;if(stepDistance>=.46){stepDistance%=.46;if(oneShot('step',.36,steps%2?1.07:.96))steps++}}else if(distance<.001)stepDistance=0;
+function update(dt,pos,angle,distance,moving,sky,quiet){sceneSky=sky;sceneZone=celestiaSoundZone(...pos);const dHome=Math.hypot(pos[0]-3.25,pos[1]-1.60),dFlow=Math.hypot(pos[0]-14.55,pos[1]+2),flowSource=dFlow<dHome;waterDistance=Math.min(dHome,dFlow);targetWater=.045+.62/(1+(waterDistance/1.45)**2);const dx=(flowSource?14.55:3.25)-pos[0],dz=(flowSource?-2:1.60)-pos[1];targetPan=Math.max(-.85,Math.min(.85,(dx*Math.cos(angle)-dz*Math.sin(angle))/3.5));if(active()){tick+=dt;if(tick>=.08){tick=0;const p=soundProfiles[sceneZone],targets={wind:p[0],water:targetWater*p[1],bird:(sky==='night'?0:sky==='dusk'?.09:.23)*p[2],cricket:(sky==='night'?.21:sky==='dusk'?.08:0)*p[3]};for(const name in targets){levels[name]=targets[name];loops[name].gain.gain.setTargetAtTime(targets[name],ctx.currentTime,.18)}for(let i=0;i<musicNodes.length;i++)musicNodes[i].gain.gain.setTargetAtTime(p[4+i],ctx.currentTime,.65);if(waterPan)waterPan.pan.setTargetAtTime(targetPan,ctx.currentTime,.12)}
+if(moving){stepDistance+=distance;if(stepDistance>=.46){stepDistance%=.46;const surface=celestiaFootSurface(...pos);if(oneShot('step'+surface,.12,steps%2?1.035:.975)){steps++;lastStep=surface;stepKinds[surface]++}}}else if(distance<.001)stepDistance=0;
 if(quiet&&!wasQuiet&&oneShot('bell',.38))bells++}else stepDistance=0;wasQuiet=quiet}
 function reset(){stepDistance=0;wasQuiet=false;horizonBells=horizonGain=horizonPan=0;for(const n of voices){try{n.stop()}catch{}}}
-function dispose(){if(disposed)return;disposed=true;reset();for(const name of ['pointerdown','pointerup','touchend','keydown'])window.removeEventListener(name,gesture,true);document.removeEventListener('visibilitychange',visibility);for(const {node} of Object.values(loops))try{node.stop()}catch{};if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});refresh()}
-refresh();return {update,reset,chime,horizonBell,dispose,inspect(){return {horizonBells,horizonGain,horizonPan,enabled,available:!!AC,state:ctx?.state||'locked',hidden,disposed,error,steps,bells,chimes,voices:voices.size,loops:Object.keys(loops).length,sky:sceneSky,waterDistance,targetWater,targetPan,pan:waterPan?.pan.value||0,stereo:!!waterPan,master:master?.gain.value||0,gains:Object.fromEntries(Object.entries(loops).map(([n,v])=>[n,v.gain.gain.value])),sampleRate:ctx?.sampleRate||0}}}
+function dispose(){if(disposed)return;disposed=true;reset();for(const name of ['pointerdown','pointerup','touchend','keydown'])window.removeEventListener(name,gesture,true);document.removeEventListener('visibilitychange',visibility);for(const {node} of [...Object.values(loops),...musicNodes])try{node.stop()}catch{};if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});refresh()}
+refresh();return {update,reset,chime,horizonBell,dispose,inspect(){return {sceneZone,environmentLevel:environmentBus?.gain.value||0,stepKinds:{...stepKinds},lastStep,music:{loops:musicNodes.length,seconds:musicSeconds,gains:musicNodes.map(x=>x.gain.gain.value),targets:soundProfiles[sceneZone].slice(4)},horizonBells,horizonGain,horizonPan,enabled,available:!!AC,state:ctx?.state||'locked',hidden,disposed,error,steps,bells,chimes,voices:voices.size,loops:Object.keys(loops).length,sky:sceneSky,waterDistance,targetWater,targetPan,pan:waterPan?.pan.value||0,stereo:!!waterPan,master:master?.gain.value||0,gains:Object.fromEntries(Object.entries(loops).map(([n,v])=>[n,v.gain.gain.value])),sampleRate:ctx?.sampleRate||0}}}
 }
 const islandAudio=createIslandAudio($('soundMode'));
 
@@ -344,7 +376,11 @@ function lantern(x,z){cyl('post',[x,.42,z],[.085,.80,.085],ink,groups,1,1,8);box
 lantern(11.0,7.8);lantern(13.8,7.8);lantern(11.5,11.7);lantern(13.3,13.1);
 // Continuous bridge, small contiguous planks and six rainbow colors on the visible outer strips.
 const colors=[rose,gold,cream,cyan,lavender];
-for(let i=0;i<20;i++){const z=bridgeStart+(bridgeEnd-bridgeStart)*i/19;box('bridge plank',[cx,-.055,z],[2.86,.14,.31],cream,bridge);for(const s of [-1,1])box('rainbow rim',[cx+s*1.35,.031,z],[.16,.045,.31],colors[i%colors.length],bridge)}
+// Continuous substrate top .037; separated decorative panels top .056.
+// Previous top .015 coincided with both islands; repeated .31m planks overlapped.
+const deckA=bridgeStart-.155,deckB=bridgeEnd+.155,deckLen=deckB-deckA,panelLen=deckLen/20;
+box('continuous rainbow substrate',[cx,-.033,(deckA+deckB)/2],[2.86,.14,deckLen],cream,bridge);
+for(let i=0;i<20;i++){const z=deckA+(i+.5)*panelLen;box('rainbow panel',[cx,.047,z],[2.86,.018,panelLen-.008],cream,bridge);for(const s of [-1,1])box('rainbow rim',[cx+s*1.35,.070,z],[.16,.022,panelLen-.008],colors[i%colors.length],bridge)}
 for(const s of [-1,1]){tube('rail',[[cx+s*1.43,.42,bridgeStart],[cx+s*1.43,.42,bridgeEnd]],.055,ink,bridge);for(let i=0;i<7;i++){const z=bridgeStart+i*(bridgeEnd-bridgeStart)/6;box('rail post',[cx+s*1.43,.23,z],[.09,.45,.09],ink,bridge);ball('rail light',[cx+s*1.43,.46,z],[.14,.14,.14],gold,bridge,4)}}
 merge(groups,'island');merge(bridge,'bridge');
 // Individually animated low-poly luminous fireflies; fixed pool, no per-frame allocation of meshes.
@@ -409,14 +445,15 @@ for(let i=0;i<5;i++){const a=.4+i*1.21,x=3.25*Math.cos(a),z=cz+3.5*Math.sin(a);i
 // Open viewing plaza; posts set outside the safe center path.
 for(const x of [-2.65,2.65])for(const z of [12.8,13.5]){cyl('view post',[x,.30,z],[.16,.56,.16],trim,groups,1,1,8);ball('post cap',[x,.61,z],[.22,.15,.22],gold,groups,5);obstacles.push([x,z,.12])}
 // Star bridge (east-west) and home bridge (north-south), full continuous deck.
+const petal=mat('starway petal',[.94,.69,.78],.13),blush=mat('starway ivory',[.98,.87,.82],.12),lilac=mat('starway lilac',[.88,.77,.93],.14),starwayParts=new Map();
 function bridge(name,a,b,axis){const len=b-a,N=Math.ceil(len/.30),step=len/N;
-for(let i=0;i<N;i++){const v=a+step*(i+.5),p=axis==='x'?[v,-.055,9.0]:[0,-.055,v],s=axis==='x'?[step+.012,.14,2.94]:[2.94,.14,step+.012];box(name+' deck',p,s,white)}
+if(axis==='x'){box('starway continuous substrate',[(a+b)/2,-.033,9],[len,.14,2.94],blush,starwayParts);const palette=[petal,blush,petal,lilac];for(let i=0;i<N;i++){const v=a+step*(i+.5);box('starway panel',[v,.047,9],[step-.008,.018,2.94],palette[i%4],starwayParts)}}else for(let i=0;i<N;i++){const v=a+step*(i+.5);box(name+' deck',[0,-.055,v],[2.94,.14,step+.012],white)}
 for(const side of [-1,1]){const v=side*1.43,pt=(u,y)=>axis==='x'?[u,y,9+v]:[v,y,u];tube(name+' rail',[pt(a,.43),pt(b,.43)],.048,trim);for(let i=0;i<=7;i++){const u=a+len*i/7;box(name+' post',pt(u,.22),[.09,.44,.09],white);ball(name+' cap',pt(u,.47),[.13,.13,.13],gold,groups,4)}}}
 bridge('starway',3.25,9.1,'x');bridge('homeway',3.46,7.18,'z');
 // Bell group anchored under eaves; physical visual swing is independent of collision.
 const bellRoot=new B.TransformNode('HORIZON_BELL_ROOT',scene);bellRoot.position.set(bell[0],2.42,bell[1]);
 tube('bell cord',[[0,0,0],[0,-.31,0]],.022,deep,bellParts);cyl('bell crown',[0,-.37,0],[.27,.18,.27],bronze,bellParts,.62,1,18);cyl('bell body',[0,-.52,0],[.39,.23,.39],bronze,bellParts,.63,1,24);cyl('bell lip',[0,-.65,0],[.48,.075,.48],bronze,bellParts,.83,1,24);ball('clapper',[0,-.70,0],[.09,.12,.09],deep,bellParts,6);
-merge(groups,'static');merge(bellParts,'bell',bellRoot);
+merge(groups,'static');merge(starwayParts,'starway');merge(bellParts,'bell',bellRoot);
 for(let i=0;i<7;i++){const a=.25+i*2.399963,x=cx+4.35*Math.cos(a),z=cz+4.20*Math.sin(a),m=B.MeshBuilder.CreateSphere('HORIZON_cloud_'+i,{diameter:1,segments:7},scene);m.material=cloud;m.isPickable=false;m.scaling.set(1.75+(i%3)*.35,.55+(i%2)*.15,1.08);meshes.push(m);clouds.push({m,x,z,y:-.68-(i%3)*.25,a})}
 function onIsland(x,z){return (x/4.08)**2+((z-cz)/3.98)**2<=1&&!obstacles.some(([u,v,r])=>Math.hypot(x-u,z-v)<r)}
 function onStar(x,z){return x>=3.25&&x<=9.1&&Math.abs(z-9)<=1.24}
