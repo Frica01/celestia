@@ -1,0 +1,33 @@
+name: CELESTIA Living Soul II budget final
+on:
+  push:
+    branches: [fix/living-soul-ii-budget]
+permissions:
+  contents: read
+jobs:
+  pond-ab:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [0]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      KOI_BASELINE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: cb85dde543b5642268d117da8cc868d0cdc0553b
+          path: baseline-world-v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check game.js && node --check tools/test-living-soul-ii.cjs && node tools/test-living-soul-ii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-soul-ii-budget-${{ matrix.mode }}
+          path: evidence-living-soul-ii/
