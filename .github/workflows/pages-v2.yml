@@ -1,0 +1,80 @@
+name: CELESTIA Pages V2
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Independent from the legacy dynamic Pages workflow.
+# Retain serialization of our own production deploys.
+concurrency:
+  group: celestia-pages-v2
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and package exact static game files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, shutil
+          root = pathlib.Path.cwd()
+          out = root / '_site'
+          lock = json.loads((root / 'assets-lock.json').read_text())
+          shell = ['index.html', 'mobile.css', 'mobile.js', 'assets-lock.json',
+                   'rig.js', 'game.js', 'sw.js', 'manifest.webmanifest', 'icon.svg',
+                   '.nojekyll', 'vendor/THIRD-PARTY.txt']
+          for name, expected in lock.items():
+              p = root / name
+              assert p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root), name
+              data = p.read_bytes()
+              assert len(data) == expected['size'], name
+              assert hashlib.sha256(data).hexdigest() == expected['sha256'], name
+          files = sorted(set(shell) | set(lock))
+          for name in files:
+              p = root / name
+              assert p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root), name
+              dest = out / name
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(p, dest)
+              assert dest.read_bytes() == p.read_bytes(), name
+          sw = (out / 'sw.js').read_text()
+          version = re.search(r"celestia-shell-[\w-]+", sw)
+          assert version, 'cache version missing'
+          release = {'commit': os.environ['GITHUB_SHA'], 'cache': version.group(),
+                     'game_sha256': lock['game.js']['sha256'], 'files': len(files)}
+          (out / 'release.json').write_text(json.dumps(release, indent=2) + '\n')
+          print(json.dumps(release))
+          PY
+      - name: Upload official Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Publish exact verified artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
