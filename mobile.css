@@ -33,3 +33,6 @@
 #flowAction{position:absolute;right:var(--safe-r);bottom:calc(var(--safe-b) + 100px);min-width:106px;height:42px;border-radius:22px;padding:0 12px;background:#d7f3e6;color:#326a62;box-shadow:0 3px 14px #508ba94a;font-weight:bold;font-size:13px;z-index:4}#flowAction[hidden]{display:none}#flowAction:disabled{opacity:.72}#stage.portrait-stage #flowAction{bottom:calc(var(--safe-b) + 155px)}
 
 #dreamAction{position:absolute;right:var(--safe-r);bottom:calc(var(--safe-b) + 100px);min-width:106px;height:42px;border-radius:22px;padding:0 12px;background:#f5e3bf;color:#66527b;box-shadow:0 3px 14px #695da34a;font-weight:bold;font-size:13px;z-index:4}#dreamAction[hidden]{display:none}#dreamAction:disabled{opacity:.72}#stage.portrait-stage #dreamAction{bottom:calc(var(--safe-b) + 155px)}
+
+/* IMMERSION: one compact camera-mode control; native fullscreen state stays explicit. */
+#panMode{font-size:11px;min-width:46px;padding:0 7px}#panMode[aria-pressed=true]{background:#d4eee5;color:#315d59;box-shadow:inset 0 0 0 1px #78aaa3}#full[aria-pressed=true]{background:#d4eee5;color:#315d59}#stage.portrait-stage #controls{max-width:155px}#stage.landscape-stage #controls{max-width:calc(100% - 148px - var(--safe-l) - var(--safe-r))}#stage.landscape-stage #hint{pointer-events:none}#stage #rotatePrompt .panel{max-width:min(90%,440px)}
