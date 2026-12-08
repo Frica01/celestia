@@ -307,3 +307,7 @@ User reported terrace color and bridge penetration after accepted Pages V2 48012
 
 ## LIVING SOUL I · 万物有灵 — Bloom micro lab
 Stable owner five-item accepted 0624a0b, Pages 48022293046, stable/art-hotfix-final. Original peach rabbit (articulated body/head/ears/feet), one renewable dandelion with fixed 14-seed pool, short nonreward proximity interaction and new soft synthesized wind cue, local safe Ayun curiosity while seeds fly, daytime roaming/sniff/curiosity and night return/rest. No new assets/dependencies/collision/task/points, no map expansion; active only Bloom, existing environment toggle and reduced motion honored. Explicit art candidate budget <=60 new meshes/<=16000 triangles, no per-frame mesh allocation; actual route/pose/seed/audio and browser A/B required, physical phone subjective pending. Main and all original art fixes protected; no deploy/Skill/Codex/paid API.
+
+
+## LIVING SOUL II · 锦鲤逐波
+Human feedback on I: experienced and very lively; stable/living-soul-i exact cb85dde, Pages 48028163113. II selects existing Flow pond only: three original stylized surface-swimming koi, fixed mesh pool, bank approach causes local gathering and ripple rings, soft water cue and Ayun safe curiosity; night reduced activity. No new rewards, input, collisions, route or map. Target <=30 added meshes and <=10000 triangles; compare actual normal/close views, trajectories, PCM and matched software-WebGL; phone subjective pending. Main protected, no deploy, no Skill change, no paid API/Codex.
