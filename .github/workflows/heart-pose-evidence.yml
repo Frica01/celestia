@@ -1,0 +1,28 @@
+name: HEART actual pose evidence
+on:
+  push:
+    branches: [evidence/heart-poses]
+permissions:
+  contents: read
+jobs:
+  pose-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Use runner Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Exact accepted candidate game fingerprint
+        run: sha256sum game.js && git diff --exit-code e73e4856b00a98d7f22838b20d952a0a9901b446 -- game.js mobile.js mobile.css index.html assets-lock.json sw.js
+      - run: node tools/test-heart-poses.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: heart-active-pose-evidence
+          path: evidence-heart-poses/
