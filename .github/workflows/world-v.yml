@@ -1,0 +1,151 @@
+name: WORLD V six-island ring acceptance
+on:
+  push:
+    branches: [experiment/world-v]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Use runner Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-mini-vii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-v-regression-evidence
+          path: evidence-mini-vii/
+
+  sound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Use runner Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-mini-viii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-v-audio-evidence
+          path: evidence-mini-viii/
+
+  companion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Use runner Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-soul-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-v-companion-evidence
+          path: evidence-soul-i/
+
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Use runner Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-v-journey-evidence
+          path: evidence-world-i/
+
+  flight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Use runner Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-ii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-v-flight-evidence
+          path: evidence-world-ii/
+
+  ferry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Use runner Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-iii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-v-ferry-evidence
+          path: evidence-world-iii/
+
+  dream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Use runner Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-iv.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-v-dream-evidence
+          path: evidence-world-iv/
+
+  horizon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Use runner Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-v.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-v-horizon-evidence
+          path: evidence-world-v/
