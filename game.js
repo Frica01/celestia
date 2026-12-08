@@ -586,20 +586,22 @@ fin('dorsal_'+i,[[0,.072,.10],[0,.135,-.04],[0,.068,-.15]],[0,1,2],n,silk);
 fin('tail_'+i,[[0,0,0],[-.15,.006,-.21],[0,0,-.14],[.15,.006,-.21]],[0,1,2,0,2,3],tail,silk);
 fish.push({n,tail,x:pool[0],z:pool[1],heading:0,phase:i*tau/3,travel:0})}
 for(let i=0;i<3;i++){const q=B.MeshBuilder.CreateTorus('KOI_wave_'+i,{diameter:1,thickness:.025,tessellation:24},scene);q.parent=root;q.position.y=.069;q.material=water;q.isPickable=false;meshes.push(q);rings.push(q)}
-let visible=false,near=false,visits=0,clock=0,blend=0,play=null,ringPhase=-1,sky='day';
-function reset(){visible=near=false;visits=clock=blend=0;play=null;ringPhase=-1;sky='day';root.setEnabled(false);for(const [i,f] of fish.entries()){f.x=pool[0]+.61*Math.cos(f.phase);f.z=pool[1]+.33*Math.sin(f.phase);f.heading=0;f.travel=0;f.n.position.set(f.x,.121,f.z);f.tail.rotation.y=0}for(const r of rings)r.setEnabled(false)}
+let visible=false,near=false,bankLatched=false,visits=0,clock=0,blend=0,play=null,ringPhase=-1,sky='day';
+function reset(){visible=near=bankLatched=false;visits=clock=blend=0;play=null;ringPhase=-1;sky='day';root.setEnabled(false);for(const [i,f] of fish.entries()){f.x=pool[0]+.61*Math.cos(f.phase);f.z=pool[1]+.33*Math.sin(f.phase);f.heading=0;f.travel=0;f.n.position.set(f.x,.121,f.z);f.tail.rotation.y=0}for(const r of rings)r.setEnabled(false)}
 function update(t,dt,p,moving,mood,busy,audio,enabled){
  visible=enabled&&!busy&&flowWorld.onFlow(...p);root.setEnabled(visible);play=null;if(!visible){near=false;return}
  sky=mood.sky;const night=sky==='night',d=Math.hypot(p[0]-pool[0],p[1]-pool[1]),atBank=p[0]<13.22&&p[0]>12.22&&Math.abs(p[1]+2)<1.15&&d<2.5;
- const was=near;near=atBank&&!night&&!reduced;
- if(near&&!was){visits++;ringPhase=0;audio.koi()}
+ const outsideBank=p[0]<11.92||p[0]>13.48||Math.abs(p[1]+2)>1.50||d>2.85;
+ if(outsideBank)bankLatched=false;
+ near=(atBank||(bankLatched&&!outsideBank))&&!night&&!reduced;
+ if(near&&!bankLatched){bankLatched=true;visits++;ringPhase=0;audio.koi()}
  clock+=dt*(night?.38:1);blend+=(Number(near)-blend)*(1-Math.exp(-2.1*dt));
  for(const [i,f] of fish.entries()){const a=clock*.72+f.phase,rx=.61,rz=.32,tx=pool[0]+Math.cos(a)*rx*(1-.6*blend)-.47*blend,tz=pool[1]+Math.sin(a)*rz*(1-.4*blend)+(.22*(i-1))*blend;
  const dx=tx-f.x,dz=tz-f.z,step=1-Math.exp(-3*dt),nx=f.x+dx*step,nz=f.z+dz*step;f.travel+=Math.hypot(nx-f.x,nz-f.z);f.x=nx;f.z=nz;const h=Math.atan2(dx,dz);if(Math.hypot(dx,dz)>.008)f.heading+=Math.atan2(Math.sin(h-f.heading),Math.cos(h-f.heading))*(1-Math.exp(-6*dt));f.n.position.set(nx,.12+(reduced?0:.013*Math.sin(clock*5+i)),nz);f.n.rotation.y=f.heading;f.n.rotation.z=reduced?0:.045*Math.sin(clock*5+i);f.tail.rotation.y=reduced?0:(night?.12:.38)*Math.sin(clock*8+i*1.7)}
  if(ringPhase>=0){ringPhase+=dt;for(let i=0;i<rings.length;i++){const q=ringPhase-i*.35,r=rings[i],on=q>=0&&q<1.5;r.setEnabled(on);if(on){r.position.set(pool[0]-.47,.069,pool[1]);r.scaling.setAll(.17+q*.42);r.scaling.y=1}}if(ringPhase>2.2){ringPhase=-1;for(const r of rings)r.setEnabled(false)}}
  if(near&&!moving)play=[pool[0]-.48,pool[1]];
 }
-reset();return {reset,update,get play(){return play},inspect(){return {visible,near,sky,visits,blend,play:play&&[...play],rings:rings.filter(r=>r.isEnabled()).length,fish:fish.map(f=>({position:f.n.position.asArray(),heading:f.heading,tail:f.tail.rotation.y,travel:f.travel})),meshCount:meshes.length,triangles:meshes.reduce((a,m)=>a+m.getTotalIndices()/3,0),reduced}}}
+reset();return {reset,update,get play(){return play},inspect(){return {visible,near,bankLatched,sky,visits,blend,play:play&&[...play],rings:rings.filter(r=>r.isEnabled()).length,fish:fish.map(f=>({position:f.n.position.asArray(),heading:f.heading,tail:f.tail.rotation.y,travel:f.travel})),meshCount:meshes.length,triangles:meshes.reduce((a,m)=>a+m.getTotalIndices()/3,0),reduced}}}
 }
 
 const bloomSoul=createBloomSoul(BABYLON,scene,matchMedia('(prefers-reduced-motion: reduce)').matches);
