@@ -1,7 +1,7 @@
 'use strict';
 const {menuControl,fixedPad}=require('./heart-fixture.cjs');
 const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const labRoot=path.resolve(__dirname,'..'),root=labRoot,dpr=Number(process.env.CRYSTAL_DPR||2),out=path.join(labRoot,'evidence-crystal-vision',String(dpr));assert([2,3].includes(dpr));fs.mkdirSync(out,{recursive:true});
+const labRoot=path.resolve(__dirname,'..'),root=labRoot,dpr=Number(process.env.CRYSTAL_DPR||2),out=path.join(labRoot,'evidence-crystal-remaining',String(dpr));assert.equal(dpr,3);fs.mkdirSync(out,{recursive:true});
 const lock=JSON.parse(fs.readFileSync(path.join(root,'assets-lock.json')));for(const [n,m] of Object.entries(lock)){const b=fs.readFileSync(path.join(root,n));assert.equal(b.length,m.size,n);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),m.sha256,n)}
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.glb':'model/gltf-binary','.txt':'text/plain','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');if(!u.pathname.startsWith('/celestia/')){res.writeHead(404);return res.end()}const name=u.pathname.slice(10)||'index.html',file=path.resolve(root,name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end()}res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res)});
@@ -29,13 +29,28 @@ report.policy={...policy,observedAuto:originalAuto,notes:'A actual measured auto
 assert(policy.crystal>policy.high);
 const phases=[['a1',originalAuto],['b1-high',policy.high],['b2-crystal',policy.crystal],['a2',originalAuto]];
 async function setScale(scale){await page.evaluate(v=>window.__crystalOverride=v,scale);await frameCount(5);const q=await inspect();assert(Math.abs(q.scale-scale)<1e-6);assert(Math.abs(q.canvas[0]-q.css[0]*scale)<2&&Math.abs(q.canvas[1]-q.css[1]*scale)<2);assert.deepEqual(q.buffer,q.canvas);assert(q.glError===0&&q.defaultFramebuffer);return q}
-async function zoomTo(z){await page.locator('#viewReset').tap();await wait(()=>Math.abs(window.celestiaState().zoom-1)<.0001);await page.mouse.move(420,195);if(z===.75)await page.mouse.wheel(0,600);if(z===2.4){await page.mouse.wheel(0,-600);await page.mouse.wheel(0,-600)}await page.waitForFunction(z=>Math.abs(window.celestiaState().zoom-z)<.0001&&Math.abs(window.celestiaState().targetZoom-z)<.0001,z,{timeout:45000});await settle()}
+async function zoomTo(z){
+const trace={target:z,steps:[]};report.zoomTrace=report.zoomTrace||[];report.zoomTrace.push(trace);
+const snap=async(label)=>{const q=await state(),r={label,frame:q.frames,zoom:q.zoom,targetZoom:q.targetZoom,menu:q.menuOpen,position:q.position,viewPointers:q.viewPointers,scale:q.scale};trace.steps.push(r);console.log('CRYSTAL_ZOOM '+JSON.stringify({target:z,...r}));return q};
+try{
+await snap('before-reset');await page.locator('#viewReset').tap();await frameCount(3);await snap('after-reset');
+await wait(()=>Math.abs(window.celestiaState().zoom-1)<.0001&&Math.abs(window.celestiaState().targetZoom-1)<.0001);
+const pt=await page.evaluate(()=>{const c=document.getElementById('view'),r=c.getBoundingClientRect();for(const [u,v] of [[.5,.5],[.4,.4],[.6,.4],[.35,.55],[.65,.55]]){const x=r.left+u*r.width,y=r.top+v*r.height;if(document.elementFromPoint(x,y)===c)return [x,y]}return null});assert(pt,'no unobstructed canvas wheel point');trace.point=pt;
+await page.mouse.move(...pt);
+for(let i=0;i<5;i++){const q=await snap('before-wheel-'+i);if(Math.abs(q.targetZoom-z)<.0001)break;
+const delta=z>q.targetZoom?-400:400;await page.mouse.wheel(0,delta);await frameCount(3);const a=await snap('after-wheel-'+i);
+if(Math.abs(a.targetZoom-z)<.0001)break;
+}
+const q=await snap('target-check');assert(Math.abs(q.targetZoom-z)<.0001,'real wheel input did not reach requested zoom');
+await page.waitForFunction(z=>Math.abs(window.celestiaState().zoom-z)<.0001&&Math.abs(window.celestiaState().targetZoom-z)<.0001,z,{timeout:45000});await settle();await snap('settled');
+}catch(e){await snap('failure');trace.failure=String(e);throw e}}
+
 async function visual(name){const q=await inspect();const png=await page.evaluate(()=>document.getElementById('view').toDataURL('image/png').split(',')[1]);const buf=Buffer.from(png,'base64');assert.equal(buf.readUInt32BE(16),q.buffer[0]);assert.equal(buf.readUInt32BE(20),q.buffer[1]);fs.writeFileSync(path.join(out,name+'-native.png'),buf);await page.screenshot({path:path.join(out,name+'-device.png'),scale:'device'});return {...q,pngSHA256:crypto.createHash('sha256').update(buf).digest('hex')}}
 async function perf(){return page.evaluate(()=>new Promise(resolve=>{const s=BABYLON.EngineStore.LastCreatedScene,rows=[];let last=performance.now(),n=0;const obs=s.onAfterRenderObservable.add(()=>{const now=performance.now(),dt=now-last;last=now;n++;if(n>12)rows.push(dt);if(rows.length===60){s.onAfterRenderObservable.remove(obs);resolve(rows)}})}))}
 for(const sky of ['day','night']){
  if(sky==='night'){await menuControl(page,'skyMode','tap');await wait(()=>window.celestiaState().atmosphere.sky==='dusk');await menuControl(page,'skyMode','tap');await wait(()=>window.celestiaState().atmosphere.sky==='night')}
  await frameCount(30);
- for(const z of [.75,1,2.4]){
+ for(const z of (sky==='day'?[2.4]:[.75,1,2.4])){
   await zoomTo(z);await setScale(originalAuto);await frameCount(10);
   const label=sky+'-z'+String(z).replace('.','p'),entry={label,sky,zoom:z,visual:[],performance:[]};report.cases.push(entry);
   // Freeze only logical RAF timestamps for the screenshots, not the browser or GPU. Frame rendering remains live.
@@ -47,5 +62,5 @@ for(const sky of ['day','night']){
   console.log('CRYSTAL_CASE '+JSON.stringify({label,visual:entry.visual.map(v=>({name:v.name,buffer:v.buffer,msaa:v.msaa,player:v.player,crane:v.crane,hash:v.pngSHA256})),performance:entry.performance.map(p=>({name:p.name,p50:p.p50,p95:p.p95}))}));fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));
  }
 }
-await page.evaluate(()=>{window.__crystalOverride=null;window.CELESTIA_PLATFORM.scale=window.__crystalOriginalScale});await page.locator('#viewReset').tap();await wait(()=>Math.abs(window.celestiaState().zoom-1)<.0001);await go(0,7.4,.10,.55);await go(0,5.2,.10,.55);await go(0,3.65,.065,.35);await settle();await go(0,2.45,.08,.35);await settle();await wait(()=>window.celestiaState().horizon.mix===0);const home=await state();assert(home.walkable&&home.ayun.safe&&!home.horizonSoul.visible);assert.deepEqual(home.got,initial.got);assert.equal(home.quality,'auto');assert.deepEqual(report.errors,[]);assert.equal(report.cases.length,6);report.checks.push('actual default auto history and existing smooth/high UI modes','same logical timestamp, camera, scene and MSAA visual A/B1/B2/A restore, actual native framebuffer and physical browser PNG','60 raw live frame intervals per profile, two sky states and three zooms, no art/geometry changes','real homeway round trip, original scale function restored, unchanged rewards and zero WebGL errors');report.result='pass';
+await page.evaluate(()=>{window.__crystalOverride=null;window.CELESTIA_PLATFORM.scale=window.__crystalOriginalScale});await page.locator('#viewReset').tap();await wait(()=>Math.abs(window.celestiaState().zoom-1)<.0001);await go(0,7.4,.10,.55);await go(0,5.2,.10,.55);await go(0,3.65,.065,.35);await settle();await go(0,2.45,.08,.35);await settle();await wait(()=>window.celestiaState().horizon.mix===0);const home=await state();assert(home.walkable&&home.ayun.safe&&!home.horizonSoul.visible);assert.deepEqual(home.got,initial.got);assert.equal(home.quality,'auto');assert.deepEqual(report.errors,[]);assert.equal(report.cases.length,4);report.checks.push('actual default auto history and existing smooth/high UI modes','same logical timestamp, camera, scene and MSAA visual A/B1/B2/A restore, actual native framebuffer and physical browser PNG','60 raw live frame intervals per profile, remaining four DPR3 cases, no art/geometry changes','real homeway round trip, original scale function restored, unchanged rewards and zero WebGL errors');report.result='pass';
 }catch(e){report.result='fail';report.failure=String(e);process.exitCode=1}finally{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({result:report.result,failure:report.failure,checks:report.checks,errors:report.errors,cases:report.cases.length,policy:report.policy}));await browser?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
