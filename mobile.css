@@ -55,3 +55,6 @@ html,body,#stage{touch-action:auto}#view,#pad{touch-action:none}
 #stage #settingsMenu .settingRow button,#stage #settingsMenu #menuClose,#stage #settingsMenu #advancedToggle{position:static!important;inset:auto!important;transform:none!important;width:auto!important;min-width:96px;height:42px!important;margin:0!important;padding:0 10px;font-size:13px;flex-shrink:0;touch-action:pan-y}
 #stage #settingsMenu #advancedToggle{width:100%!important;margin-top:8px!important}
 #settingsMenu #rotateToggle[hidden]{display:none}#settingsMenu #full[aria-pressed=true]{background:#d4eee5}
+
+/* Living sky, behind the transparent WebGL canvas; no extra draw calls. */
+.celestialDisc{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;z-index:0;width:clamp(24px,5.6vmin,64px);aspect-ratio:1;overflow:hidden}.celestialDisc[hidden]{display:none!important}#skySun{background:radial-gradient(circle,#fffbd8 0%,#ffedaa 73%,#ffd07b 100%);box-shadow:0 0 38px 12px #ffda8c77}#skyMoon{width:clamp(20px,4.4vmin,52px);background:#e8edff;box-shadow:0 0 24px 5px #d9e6ff55}#skyMoon:after{content:'';position:absolute;inset:-2%;border-radius:50%;background:#344873;transform:translateX(var(--moon-shade,65%));opacity:.86}
