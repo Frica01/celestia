@@ -1,0 +1,49 @@
+name: CELESTIA Night pond pavilion focus
+on:
+  push:
+    branches: [fix/night-pond-pavilion-focus]
+permissions:
+  contents: read
+jobs:
+  art-focus-ab:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [0, 1]
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      NIGHT_BASELINE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: a1e4c816b3254348ca62e81239033c1a9634a843
+          path: baseline-world-v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check game.js && node --check tools/test-night-pond-focus.cjs && node tools/test-night-pond-focus.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: night-pond-focus-${{ matrix.mode }}
+          path: evidence-night-focus/
+  mobile-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-heart-ux.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: night-pond-mobile
+          path: evidence-heart-ux/
