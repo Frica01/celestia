@@ -1,0 +1,50 @@
+name: CELESTIA Living Soul I micro lab
+on:
+  push:
+    branches: [experiment/living-soul-i]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bloom-ab:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [0, 1]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SOUL_BASELINE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 0624a0bae41c3a8e69adcbba91d3e68d050d16cd
+          path: baseline-world-v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check game.js && node --check tools/test-living-soul.cjs && node tools/test-living-soul.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-soul-bloom-${{ matrix.mode }}
+          path: evidence-living-soul/
+  mobile-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check sw.js && node tools/test-heart-ux.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-soul-mobile
+          path: evidence-heart-ux/
