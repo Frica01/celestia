@@ -1,0 +1,59 @@
+name: CELESTIA Night focus boot repair
+on:
+  push:
+    branches: [fix/night-focus-boot-repair]
+permissions:
+  contents: read
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check game.js && node tools/test-night-boot.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: night-focus-boot-repair
+          path: evidence-boot-diagnostic/
+  art-focus:
+    needs: boot
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      NIGHT_BASELINE: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check tools/test-night-pond-focus.cjs && node tools/test-night-pond-focus.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: night-focus-repair-art
+          path: evidence-night-focus/
+  mobile-regression:
+    needs: boot
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-heart-ux.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: night-focus-repair-mobile
+          path: evidence-heart-ux/
