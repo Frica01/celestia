@@ -1,0 +1,25 @@
+name: CELESTIA Dream visibility repair
+on:
+  push:
+    branches: [fix/dream-soul-visibility]
+permissions:
+  contents: read
+jobs:
+  dream-visibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      DREAM_BASELINE: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check game.js && node --check tools/test-living-soul-iv.cjs && node tools/test-living-soul-iv.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dream-visibility-repair
+          path: evidence-dream-visibility/
