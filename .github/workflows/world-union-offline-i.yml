@@ -1,0 +1,27 @@
+name: CELESTIA World Union offline-only proof
+on:
+  push:
+    branches: [verify/world-union-offline-i]
+permissions:
+  contents: read
+jobs:
+  offline-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code 005cbcdf61cec9cb1219adfb058bc8d322f8192f HEAD -- . ':!tools/test-world-union-offline-i.cjs' ':!.github/workflows/world-union-offline-i.yml' ':!design/WORLD-UNION-I.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-world-union-offline-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-union-offline-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-union-offline-i-evidence
+          path: evidence-world-union-offline-i/
