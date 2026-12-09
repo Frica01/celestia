@@ -1,0 +1,27 @@
+name: CELESTIA Snow Soul I isolated art evidence
+on:
+  push:
+    branches: [evidence/snow-soul-art-final]
+permissions:
+  contents: read
+jobs:
+  art-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code b73fa94856971d2ba6ec7f99810b62bd0610d2d8 HEAD -- snow peach assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js release.json .github/workflows/peach-pages-preview.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-snow-soul-art-final.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-soul-art-final.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-soul-art-final-evidence
+          path: evidence-snow-soul-art-final/
