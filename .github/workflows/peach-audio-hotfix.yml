@@ -1,0 +1,27 @@
+name: CELESTIA Peach Audio Hotfix I
+on:
+  push:
+    branches: [fix/peach-audible-unlock]
+permissions:
+  contents: read
+jobs:
+  audio-hotfix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preserve all original game assets and world
+        run: git diff --exit-code 4d23b045695fdd54a74a230309c9c7f75979bf3c HEAD -- peach/world.js assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check peach/sound.js && node --check peach/boot.js && node --check tools/test-peach-audio-hotfix.cjs && node tools/test-peach-audio-hotfix.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-audio-hotfix-evidence
+          path: evidence-peach-audio-hotfix/
