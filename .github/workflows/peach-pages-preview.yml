@@ -1,0 +1,73 @@
+name: CELESTIA · Peach Art I Pages Preview
+on:
+  push:
+    branches: [preview/peach-art-i]
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a9871f765ff918bcbf854b84e70f0040089e9206
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact accepted candidate and unchanged stable shell
+        run: |
+          test "$(git rev-parse HEAD)" = "a9871f765ff918bcbf854b84e70f0040089e9206"
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess,shutil,re
+          root=pathlib.Path.cwd()
+          out=root/'_site'
+          stable='f128e7aefc57c44a25f173d4cafa4232c0c917db'
+          candidate='a9871f765ff918bcbf854b84e70f0040089e9206'
+          shell=['index.html','mobile.css','mobile.js','assets-lock.json','rig.js','game.js','sw.js','manifest.webmanifest','icon.svg','.nojekyll','vendor/THIRD-PARTY.txt']
+          lock=json.loads((root/'assets-lock.json').read_text())
+          assert len(lock)==16
+          original=sorted(set(shell)|set(lock))
+          peach={'peach/index.html':'a6203668192a98a695093fae64ed08a0377e3d1e','peach/boot.js':'eb612fd452766bab691c9a7c1ab007b4797ce0ad','peach/world.js':'fe2a4fa4000c0dcd7ecd3ab930d3efba79b18e4e'}
+          def data(name):
+              p=root/name
+              assert p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root),name
+              return p.read_bytes()
+          for name,expected in lock.items():
+              raw=data(name)
+              assert len(raw)==expected['size'] and hashlib.sha256(raw).hexdigest()==expected['sha256'],name
+          for name in original:
+              assert data(name)==subprocess.check_output(['git','show',stable+':'+name]),name
+          for name,blob in peach.items():
+              raw=data(name)
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==blob,name
+          for name in original+list(peach):
+              dest=out/name
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              dest.write_bytes(data(name))
+              assert dest.read_bytes()==data(name)
+          release={'commit':stable,'cache':re.search(r'celestia-shell-[\w-]+',(out/'sw.js').read_text()).group(),'game_sha256':lock['game.js']['sha256'],'files':len(original)}
+          (out/'release.json').write_text(json.dumps(release,indent=2)+'\n')
+          preview={'candidate':candidate,'stable':stable,'verified_ci':48229354995,'files':{name:hashlib.sha256(data(name)).hexdigest() for name in peach}}
+          (out/'peach/release.json').write_text(json.dumps(preview,indent=2)+'\n')
+          print(json.dumps({'stable':release,'preview':preview}))
+          PY
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment
