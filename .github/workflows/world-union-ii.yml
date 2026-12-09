@@ -1,0 +1,27 @@
+name: CELESTIA World Union II
+on:
+  push:
+    branches: [chapter/world-union-ii]
+permissions:
+  contents: read
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code 0cc958b248b58ebebf6fe56db473cd19b758d45c HEAD -- . ':!index.html' ':!peach/index.html' ':!snow/index.html' ':!sw.js' ':!world-gates.js' ':!tools/test-world-union-ii.cjs' ':!.github/workflows/world-union-ii.yml' ':!design/WORLD-UNION-II.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check world-gates.js && node --check sw.js && node --check tools/test-world-union-ii.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-union-ii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-union-ii-evidence
+          path: evidence-world-union-ii/
