@@ -1,0 +1,51 @@
+name: CELESTIA Snow Sound final bus and cache repair
+on:
+  push:
+    branches: [fix/snow-sound-final-bus]
+permissions:
+  contents: read
+jobs:
+  verify-scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preserve original worlds and previously verified snow geometry/route
+        run: git diff --exit-code 5a31f1d68133573f4d0477bbf7439516bc7501d2 HEAD -- snow/world.js snow/ice.js snow/release.json peach assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js release.json .github/workflows/peach-pages-preview.yml
+      - run: node --check snow/sound.js && node --check snow/boot.js && node --check tools/test-snow-sound-pcm.cjs && node --check tools/test-snow-sound-final-integration.cjs
+  native-audio:
+    needs: verify-scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-sound-pcm.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-sound-final-native-pcm
+          path: evidence-snow-sound-pcm/
+  cache-and-input:
+    needs: verify-scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-sound-final-integration.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-sound-final-integration
+          path: evidence-snow-sound-final-integration/
