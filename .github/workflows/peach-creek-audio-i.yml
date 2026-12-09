@@ -1,0 +1,31 @@
+name: CELESTIA Peach Creek I audio-only completion
+on:
+  push:
+    branches: [fix/peach-creek-audio-i]
+permissions:
+  contents: read
+jobs:
+  scoped-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code d2eab9d7d4e40d76df2d8fb9b80ab2f8def8d8cc HEAD -- snow assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js release.json peach/release.json peach/world.js peach/fish.js .github/workflows/peach-pages-preview.yml tools/test-peach-living-creek-i.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/sound.js && node --check peach/boot.js && node --check tools/test-peach-creek-pcm.cjs && node --check tools/test-peach-creek-audio-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-creek-pcm.cjs
+      - run: node tools/test-peach-creek-audio-i.cjs
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-creek-audio-i-evidence
+          path: |
+            evidence-peach-creek-pcm/
+            evidence-peach-creek-audio-i/

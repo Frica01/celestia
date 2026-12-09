@@ -16,7 +16,7 @@ function createPeachSound(){
  function save(){try{sessionStorage.setItem('celestia-peach-sound',JSON.stringify(settings))}catch{}}
  function ramp(node,target,seconds=.16){if(!node||!ctx||ctx.state==='closed')return;const p=node.gain,t=ctx.currentTime;p.cancelScheduledValues(t);p.setTargetAtTime(target,t,seconds/3)}
  function setPan(node,target){if(!node||!ctx||ctx.state==='closed')return;const t=ctx.currentTime;node.pan.cancelScheduledValues(t);node.pan.setTargetAtTime(clamp(target,-.72,.72),t,.08)}
- function setBuses(){for(const k of Object.keys(settings))ramp(buses[k],settings[k]&&!suspended?1:0)}
+ function setBuses(){for(const k of Object.keys(settings)){const target=settings[k]&&!suspended?1:0,node=buses[k];if(k==='character'&&node&&ctx&&ctx.state!=='closed'){/* Cue-only bus may be unpulled: set the native parameter explicitly. */const p=node.gain;p.cancelScheduledValues(ctx.currentTime);p.value=target;}else ramp(node,target)}}
  function killVoices(){for(const v of voices){try{v.source.stop();v.source.disconnect();v.gain.disconnect()}catch{}}voices.clear()}
  function seeded(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296*2-1}}
  function make(name,duration,fill,channels=1){const b=ctx.createBuffer(channels,Math.round(duration*rate),rate);for(let c=0;c<channels;c++){const out=b.getChannelData(c);fill(out,c);for(let i=0;i<out.length;i++)if(!Number.isFinite(out[i]))throw Error('nonfinite '+name)}buffers[name]=b;return b}
