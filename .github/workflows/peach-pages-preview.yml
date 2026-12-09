@@ -35,12 +35,12 @@ jobs:
           assert len(lock)==16
           original=sorted(set(shell)|set(lock))
           assert len(original)==release['files']==25 and release['union_root_files']==26
-          union='005cbcdf61cec9cb1219adfb058bc8d322f8192f'
-          union_expected={"index.html":"b30614cf885e5a7748520be047ae8b31504e1cce5b59212387509fa3c7c4c4d0","peach/index.html":"0a3099845b8a768e05da79aee124723eda899051f7938086771a6f6d80e16c10","snow/index.html":"3e407a39fef5b02e381a7cb648dd5593a62b47a416afd9d6fc896aac3b9886d3","world-gates.js":"1bcca6a9f0b54332a1f2a15156a7ee2d3c83a25ee489d4408d9fbbc3fcb5189e","sw.js":"aa7e12c5aa9bcba98f60a3eaebd380b4f50fe2ac1a120b44874975f17e94b641"}
+          union='ed9c5f49592e1598e390c37cd2586e279e47ba40'
+          union_expected={"index.html":"72ac28a9ea500107f90b6f41ccb503af4107597ae6a432fa1030fa84534a65d6","peach/index.html":"36d352967dd351070759aacea559ed48deaa097544762fbdec66658a3f253297","snow/index.html":"17b14c6be0e817c6eb5f5afc358037c984a7942371934d5b9df719c09dcb6f7d","world-gates.js":"4603a3edee78a19cf7de951ca99666376180c07b78b3fc518f0c78c218b97680","sw.js":"c404d1260bbd57e6388e971304dedb5411f391fe5e5d2c4655feef28d1b3c13f"}
           assert release['union_files']==union_expected
           for manifest in [release,preview]:
-              assert manifest['world_union']['candidate']==union and manifest['world_union']['offline_candidate']=='6c989c8ce16d07129e14deeca6551f663668bb77' and manifest['world_union']['offline_verified_ci']==48374691622 and manifest['world_union']['integration_ci']==48371636966
-          expected={"peach/index.html":"0a3099845b8a768e05da79aee124723eda899051f7938086771a6f6d80e16c10","peach/boot.js":"a901f942392ee6498f3fa38f87fe4dd31a7eb03cb4b85a332892a85b7f516e7e","peach/world.js":"14e322174f15397b538918eaa2505f03be172ba8b1a02845abf4f92e9eca1cbd","peach/sound.js":"d4c36dbbf91855bdc398e76459e4ab11e298fa683c3e7dfdae3f107c70ffc770","peach/fish.js":"4bdd8764c540220647384eb4b32966b6ef498f4d2d74aaf8dc45f9920a49d478","peach/swing.js":"ab1ec11abaa1f0f61f445669e4b99a264836070d60c00c6ab95065fcae2e19e8"}
+              assert manifest['world_union']['candidate']=='005cbcdf61cec9cb1219adfb058bc8d322f8192f' and manifest['world_union']['offline_candidate']=='6c989c8ce16d07129e14deeca6551f663668bb77' and manifest['world_union']['offline_verified_ci']==48374691622 and manifest['world_union']['integration_ci']==48371636966
+          expected={"peach/index.html":"36d352967dd351070759aacea559ed48deaa097544762fbdec66658a3f253297","peach/boot.js":"a901f942392ee6498f3fa38f87fe4dd31a7eb03cb4b85a332892a85b7f516e7e","peach/world.js":"14e322174f15397b538918eaa2505f03be172ba8b1a02845abf4f92e9eca1cbd","peach/sound.js":"d4c36dbbf91855bdc398e76459e4ab11e298fa683c3e7dfdae3f107c70ffc770","peach/fish.js":"4bdd8764c540220647384eb4b32966b6ef498f4d2d74aaf8dc45f9920a49d478","peach/swing.js":"ab1ec11abaa1f0f61f445669e4b99a264836070d60c00c6ab95065fcae2e19e8"}
           assert preview['files']==expected
           def data(name):
               p=root/name
@@ -53,21 +53,24 @@ jobs:
               if name not in union_expected: assert data(name)==subprocess.check_output(['git','show',stable+':'+name]),name
           for name,h in union_expected.items():
               raw=data(name)
-              assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',union+':'+name]) and raw==subprocess.check_output(['git','show','6c989c8ce16d07129e14deeca6551f663668bb77:'+name]),name
+              assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',union+':'+name]),name
           for name,h in expected.items():
               raw=data(name)
               assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',(union if name in union_expected else candidate)+':'+name]),name
-          assert hashlib.sha256(data('release.json')).hexdigest()=='cfd06b790ff503c902530a0b22d1dfa010d901a3ee4dac81165beded922ebfdd'
-          assert hashlib.sha256(data('peach/release.json')).hexdigest()=='930d8f3dab29f0fc2360f52f26084dbdf075950481d17b656ad78d204d917eb3'
+          assert hashlib.sha256(data('release.json')).hexdigest()=='e2eda80788cdfaaf01a33d677bb2b47270f6abbad2a27f91131df0fbbc93540e'
+          assert hashlib.sha256(data('peach/release.json')).hexdigest()=='6ed9d0b82b32fcc62009af563c501a7506b596c7cbd69dda1c5d1c3dc6d42bda'
           snow_candidate='e8fe30c1ed87ed85b116038255312d4cca5fb968'
           snow=json.loads(data('snow/release.json'))
-          snow_expected={"snow/index.html":"3e407a39fef5b02e381a7cb648dd5593a62b47a416afd9d6fc896aac3b9886d3","snow/boot.js":"42d1ca4ed35e61cab7d3624c33a9a6e4f3e6732b466933aaade8d615248d5ae4","snow/world.js":"bfe9f0a18a8a3b1402a05df4ae1c9cf616586d4b6c94d29fa9d01a7bd65f3c46","snow/ice.js":"9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297","snow/sound.js":"9c85995f68e2803a09d55ca034e39a1dc0e355cd09c8f6a6b8aa0a78e4e0b303","snow/rabbit.js":"72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd","snow/tracks.js":"732bd3a1e1fac8f8b28983b75ac9d90904ec61c3ebabfbb82276af36747d7721"}
+          snow_expected={"snow/index.html":"17b14c6be0e817c6eb5f5afc358037c984a7942371934d5b9df719c09dcb6f7d","snow/boot.js":"42d1ca4ed35e61cab7d3624c33a9a6e4f3e6732b466933aaade8d615248d5ae4","snow/world.js":"bfe9f0a18a8a3b1402a05df4ae1c9cf616586d4b6c94d29fa9d01a7bd65f3c46","snow/ice.js":"9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297","snow/sound.js":"9c85995f68e2803a09d55ca034e39a1dc0e355cd09c8f6a6b8aa0a78e4e0b303","snow/rabbit.js":"72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd","snow/tracks.js":"732bd3a1e1fac8f8b28983b75ac9d90904ec61c3ebabfbb82276af36747d7721"}
           assert snow['candidate']==snow_candidate and snow['stable']==stable and snow['peach']=='10f189cfa48ed6b1c87d682304adbe10b0532d2f' and snow['verified_ci']==48309244313 and snow['functional_verified_ci']==48307481007 and snow['functional_candidate']=='07f0de82fa0a64ca0fbb553ebca613c7e50e7670' and snow['art_verified_ci']==48302727556 and snow['art_candidate']=='bf1ac7cefbaaf60ed2b54dc22d28a74b21e5c6d8' and snow['files']==snow_expected
-          assert hashlib.sha256(data('snow/release.json')).hexdigest()=='96bb041af1a2f39dcabdef9377b63284767ca5b43829f1100b6590ac72d6e6e6'
+          assert hashlib.sha256(data('snow/release.json')).hexdigest()=='26df7336df503a3bd66a8f15e0175e60b4ae78aa0ac0effee6ca4202f918b8ff'
           for name,h in snow_expected.items():
               raw=data(name)
               assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',(union if name in union_expected else snow_candidate)+':'+name]),name
           assert snow['world_union']==release['world_union']==preview['world_union']
+          assert snow['world_union_ii']==release['world_union_ii']==preview['world_union_ii']
+          assert release['world_union_ii']['candidate']==union and release['world_union_ii']['handoff_candidate']=='154726fafd60bca3bd1baa0042e23e496865ba12' and release['world_union_ii']['handoff_ci']==48377987080 and release['world_union_ii']['lifecycle_verified_ci']==48379958638
+          assert release['cache']=='celestia-shell-world-union-ii-life-v1'
           for name in original+list(expected)+list(snow_expected)+['world-gates.js','release.json','peach/release.json','snow/release.json']:
               dest=out/name
               dest.parent.mkdir(parents=True,exist_ok=True)
@@ -116,7 +119,7 @@ jobs:
           for name in sorted(set(shell)|set(json.loads((root/'assets-lock.json').read_bytes()))): paths[name]=name
           paths.update({'snow/':'snow/index.html','snow/index.html':'snow/index.html','snow/boot.js?v=snow-trace-visible-i':'snow/boot.js','snow/world.js?v=snow-trace-i':'snow/world.js','snow/tracks.js?v=snow-trace-visible-i':'snow/tracks.js','snow/rabbit.js?v=snow-soul-framing-i':'snow/rabbit.js','snow/ice.js?v=snow-sound-final-i':'snow/ice.js','snow/sound.js?v=snow-sound-final-i':'snow/sound.js','snow/release.json':'snow/release.json'})
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
-          paths['world-gates.js?v=world-union-status-i']='world-gates.js'
+          paths['world-gates.js?v=world-union-ii-life']='world-gates.js'
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
           assert len(paths)==44
           attempts=[]
@@ -137,7 +140,7 @@ jobs:
                           if name in ['index.html','peach/index.html','snow/index.html']:
                               kind={'index.html':'home','peach/index.html':'peach','snow/index.html':'snow'}[name]
                               text=raw.decode('utf-8')
-                              row['gate_markers']={k:k in text for k in ['world-gates.js?v=world-union-status-i','data-world="'+kind+'"']}
+                              row['gate_markers']={k:k in text for k in ['world-gates.js?v=world-union-ii-life','data-world="'+kind+'"']}
                               row['matches']=row['matches'] and all(row['gate_markers'].values())
                           if name=='peach/index.html':
                               text=raw.decode('utf-8')
@@ -154,7 +157,7 @@ jobs:
                   rows.append(row)
               ok=all(row.get('matches',False) for row in rows)
               attempts.append({'attempt':attempt,'rows':rows,'passed':ok})
-              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'0f5ba5e64e53477dc4f3bd4ecebcee2739abd720','fixed_url':base+'peach/','snow_fixed_url':base+'snow/','snow_candidate':'e8fe30c1ed87ed85b116038255312d4cca5fb968','world_union_candidate':'005cbcdf61cec9cb1219adfb058bc8d322f8192f','world_union_offline_candidate':'6c989c8ce16d07129e14deeca6551f663668bb77','passed':ok,'attempts':attempts}
+              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'0f5ba5e64e53477dc4f3bd4ecebcee2739abd720','fixed_url':base+'peach/','snow_fixed_url':base+'snow/','snow_candidate':'e8fe30c1ed87ed85b116038255312d4cca5fb968','world_union_candidate':'005cbcdf61cec9cb1219adfb058bc8d322f8192f','world_union_offline_candidate':'6c989c8ce16d07129e14deeca6551f663668bb77','world_union_ii_candidate':'ed9c5f49592e1598e390c37cd2586e279e47ba40','passed':ok,'attempts':attempts}
               (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
               print(json.dumps({'attempt':attempt,'passed':ok,'count':len(rows),'mismatches':[r for r in rows if not r.get('matches',False)]},ensure_ascii=False),flush=True)
               if ok: break

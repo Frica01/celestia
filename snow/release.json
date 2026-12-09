@@ -28,7 +28,7 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "3e407a39fef5b02e381a7cb648dd5593a62b47a416afd9d6fc896aac3b9886d3",
+    "snow/index.html": "17b14c6be0e817c6eb5f5afc358037c984a7942371934d5b9df719c09dcb6f7d",
     "snow/boot.js": "42d1ca4ed35e61cab7d3624c33a9a6e4f3e6732b466933aaade8d615248d5ae4",
     "snow/world.js": "bfe9f0a18a8a3b1402a05df4ae1c9cf616586d4b6c94d29fa9d01a7bd65f3c46",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
@@ -48,5 +48,17 @@
       16319370572
     ],
     "previous_publisher": "962d59d758e71d1dc32ee1ccd4d5b5bc634b786f"
+  },
+  "world_union_ii": {
+    "candidate": "ed9c5f49592e1598e390c37cd2586e279e47ba40",
+    "handoff_candidate": "154726fafd60bca3bd1baa0042e23e496865ba12",
+    "handoff_ci": 48377987080,
+    "handoff_scope": "four successful crossings and 16 preference comparisons; later disposal recorder assertion failed",
+    "lifecycle_verified_ci": 48379958638,
+    "evidence_artifacts": [
+      16323272132,
+      16324130377
+    ],
+    "previous_publisher": "0cc958b248b58ebebf6fe56db473cd19b758d45c"
   }
 }
