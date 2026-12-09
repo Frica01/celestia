@@ -1,0 +1,29 @@
+name: CELESTIA Peach Creek PCM FINAL only
+on:
+  push:
+    branches: [verify/peach-creek-pcm-final]
+permissions:
+  contents: read
+jobs:
+  pcm-final:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify all production and previously passed test inputs unchanged
+        run: |
+          git diff --exit-code 93e620cc22384444e655c8b0915e4fe34a9e6bb1 HEAD -- . ':!tools/test-peach-creek-pcm.cjs' ':!design/PEACH-LIVING-CREEK-I.md' ':!.github/workflows/peach-creek-pcm-final.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-peach-creek-pcm.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-creek-pcm.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-creek-pcm-final-evidence
+          path: evidence-peach-creek-pcm/
