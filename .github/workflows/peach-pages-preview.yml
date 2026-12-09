@@ -51,12 +51,20 @@ jobs:
               assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',candidate+':'+name]),name
           assert hashlib.sha256(data('release.json')).hexdigest()=='d23f557414a1aeb7c20b35813f489c3cf624bb0609d144e35e1b33a329f92ace'
           assert hashlib.sha256(data('peach/release.json')).hexdigest()=='a2bd5ad235d71b045fd2c1422cc8a52d46db405144993097184b88773522e55c'
-          for name in original+list(expected)+['release.json','peach/release.json']:
+          snow_candidate='5957c793ba3ad562c395b5c24db2bd677d6e3182'
+          snow=json.loads(data('snow/release.json'))
+          snow_expected={"snow/index.html":"c508f5a3fae7aed238ac501802aaae91665100339c0f07e13e96c9dffc77e9d4","snow/boot.js":"92be06813dfa136fc294a0a3ff0c1efb3a1aa5199dab1d36fcece9a715dcaafd","snow/world.js":"950646161779794d7da55ad3cda36dc4c02fa6519478fd213222d8ba412d7db2"}
+          assert snow['candidate']==snow_candidate and snow['stable']==stable and snow['peach']==candidate and snow['verified_ci']==48268719813 and snow['files']==snow_expected
+          assert hashlib.sha256(data('snow/release.json')).hexdigest()=='3f82be44f5541b1901a61dfe6182aca6d42e4fd062d9008a7eec839c2f23c8d3'
+          for name,h in snow_expected.items():
+              raw=data(name)
+              assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',snow_candidate+':'+name]),name
+          for name in original+list(expected)+list(snow_expected)+['release.json','peach/release.json','snow/release.json']:
               dest=out/name
               dest.parent.mkdir(parents=True,exist_ok=True)
               dest.write_bytes(data(name))
               assert dest.read_bytes()==data(name)
-          print(json.dumps({'publisher':os.environ['GITHUB_SHA'],'stable':release,'preview':preview,'source_artifact_identical':True}))
+          print(json.dumps({'publisher':os.environ['GITHUB_SHA'],'stable':release,'preview':preview,'snow':snow,'source_artifact_identical':True}))
           PY
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -97,7 +105,9 @@ jobs:
           paths={'peach/':'peach/index.html','peach/index.html':'peach/index.html','peach/boot.js?v=peach-dream-final':'peach/boot.js','peach/world.js?v=peach-dream-final':'peach/world.js','peach/sound.js?v=sound-hotfix-i':'peach/sound.js','peach/release.json':'peach/release.json','release.json':'release.json','':'index.html'}
           shell=['index.html','mobile.css','mobile.js','assets-lock.json','rig.js','game.js','sw.js','manifest.webmanifest','icon.svg','vendor/THIRD-PARTY.txt']
           for name in sorted(set(shell)|set(json.loads((root/'assets-lock.json').read_bytes()))): paths[name]=name
+          paths.update({'snow/':'snow/index.html','snow/index.html':'snow/index.html','snow/boot.js?v=snow-art-i':'snow/boot.js','snow/world.js?v=snow-art-i':'snow/world.js','snow/release.json':'snow/release.json'})
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
+          assert len(paths)==37
           attempts=[]
           deadline=time.monotonic()+720
           attempt=0
@@ -117,14 +127,18 @@ jobs:
                               text=raw.decode('utf-8')
                               row['markers']={k:k in text for k in ['桃源归梦','sound-music','sound-environment','sound-character','peachSoundUnlock','boot.js?v=peach-dream-final','dreamMode','dreamExit']}
                               row['matches']=row['matches'] and all(row['markers'].values())
-                          if name=='peach/release.json':
+                          if name=='snow/index.html':
+                              text=raw.decode('utf-8')
+                              row['markers']={k:k in text for k in ['雪隐境','雪隐初见','dreamMode','dreamExit','boot.js?v=snow-art-i']}
+                              row['matches']=row['matches'] and all(row['markers'].values())
+                          if name in ['peach/release.json','snow/release.json']:
                               row['release']=json.loads(raw)
                           (out/f'latest-{i:02d}.bin').write_bytes(raw)
                   except Exception as e: row.update(matches=False,error=str(e))
                   rows.append(row)
               ok=all(row.get('matches',False) for row in rows)
               attempts.append({'attempt':attempt,'rows':rows,'passed':ok})
-              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'10f189cfa48ed6b1c87d682304adbe10b0532d2f','fixed_url':base+'peach/','passed':ok,'attempts':attempts}
+              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'10f189cfa48ed6b1c87d682304adbe10b0532d2f','fixed_url':base+'peach/','snow_fixed_url':base+'snow/','snow_candidate':'5957c793ba3ad562c395b5c24db2bd677d6e3182','passed':ok,'attempts':attempts}
               (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
               print(json.dumps({'attempt':attempt,'passed':ok,'count':len(rows),'mismatches':[r for r in rows if not r.get('matches',False)]},ensure_ascii=False),flush=True)
               if ok: break
