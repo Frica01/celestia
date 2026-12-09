@@ -1,0 +1,23 @@
+name: CELESTIA Peach Living Sound I
+on:
+  push:
+    branches: [chapter/peach-living-sound]
+permissions:
+  contents: read
+jobs:
+  living-sound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check peach/boot.js && node --check peach/sound.js && node --check peach/world.js && node --check tools/test-peach-living-sound.cjs && node tools/test-peach-living-sound.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-living-sound-evidence
+          path: evidence-peach-living-sound/
