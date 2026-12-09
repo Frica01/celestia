@@ -1,0 +1,27 @@
+name: CELESTIA Peach Living Creek I
+on:
+  push:
+    branches: [chapter/peach-living-creek-i]
+permissions:
+  contents: read
+jobs:
+  creek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code ccebff60abc673fa66ab7a58b300056d19db322a HEAD -- snow assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js release.json peach/release.json peach/sound.js .github/workflows/peach-pages-preview.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/fish.js && node --check peach/world.js && node --check peach/boot.js && node --check tools/test-peach-living-creek-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-living-creek-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-living-creek-i-evidence
+          path: evidence-peach-living-creek-i/
