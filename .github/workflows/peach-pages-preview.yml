@@ -1,4 +1,4 @@
-name: CELESTIA · Peach Audio Hotfix I Pages Preview
+name: CELESTIA Pages delivery hotfix and public verification
 on:
   push:
     branches: [preview/peach-art-i]
@@ -14,45 +14,49 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 18999bfec63d9f54669f5dd66b4fec37c395b760
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify exact accepted candidate and unchanged stable shell
+      - name: Prove publication source and artifact contain identical accepted files
         run: |
-          test "$(git rev-parse HEAD)" = "18999bfec63d9f54669f5dd66b4fec37c395b760"
           python3 - <<'PY'
-          import hashlib,json,pathlib,subprocess,shutil,re
+          import hashlib,json,pathlib,subprocess,os
           root=pathlib.Path.cwd()
           out=root/'_site'
           stable='f128e7aefc57c44a25f173d4cafa4232c0c917db'
           candidate='18999bfec63d9f54669f5dd66b4fec37c395b760'
+          assert subprocess.check_output(['git','rev-parse','HEAD']).decode().strip()==os.environ['GITHUB_SHA']
+          release=json.loads((root/'release.json').read_bytes())
+          preview=json.loads((root/'peach/release.json').read_bytes())
+          assert release['commit']==stable and preview['stable']==stable and preview['candidate']==candidate
+          assert preview['verified_ci']==48247838393
           shell=['index.html','mobile.css','mobile.js','assets-lock.json','rig.js','game.js','sw.js','manifest.webmanifest','icon.svg','.nojekyll','vendor/THIRD-PARTY.txt']
-          lock=json.loads((root/'assets-lock.json').read_text())
+          lock=json.loads((root/'assets-lock.json').read_bytes())
           assert len(lock)==16
           original=sorted(set(shell)|set(lock))
-          peach={'peach/index.html':'9ab2d88b3fe56e4e96a99e6f099e6bad5e4d4512','peach/boot.js':'7502c6a65c72be671a2d92b0ca8405727adf538f','peach/world.js':'95282229360550dd332fefb25d91083b2b56d551','peach/sound.js':'937a7458fc9f159540ec03b9caa5a47b0b3864c1'}
+          assert len(original)==release['files']==25
+          expected={'peach/index.html':'e7c915a0c1f09004964884fd97a2c8116183c519a11dda08f37781a69e82bc83','peach/boot.js':'fce35573e6970f05f32c1bdad9f0cea8b73245dead97ac5d2cbcc3943fb4a38f','peach/world.js':'99bbb38fb5c4ca204218e55b39c1c8a38db48d47f0b80b5f09fb58df538967a7','peach/sound.js':'62595919f5a7bd70b332d425a33543e311d2de3e7bb4a1c72f1dabe111832939'}
+          assert preview['files']==expected
           def data(name):
               p=root/name
               assert p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root),name
               return p.read_bytes()
-          for name,expected in lock.items():
+          for name,meta in lock.items():
               raw=data(name)
-              assert len(raw)==expected['size'] and hashlib.sha256(raw).hexdigest()==expected['sha256'],name
+              assert len(raw)==meta['size'] and hashlib.sha256(raw).hexdigest()==meta['sha256'],name
           for name in original:
               assert data(name)==subprocess.check_output(['git','show',stable+':'+name]),name
-          for name,blob in peach.items():
+          for name,h in expected.items():
               raw=data(name)
-              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==blob,name
-          for name in original+list(peach):
+              assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',candidate+':'+name]),name
+          assert hashlib.sha256(data('release.json')).hexdigest()=='d23f557414a1aeb7c20b35813f489c3cf624bb0609d144e35e1b33a329f92ace'
+          assert hashlib.sha256(data('peach/release.json')).hexdigest()=='822c37bd389d49d2dbc74ebc6c0fa838c5e0c665a52038ee3df188ed2f768da2'
+          for name in original+list(expected)+['release.json','peach/release.json']:
               dest=out/name
               dest.parent.mkdir(parents=True,exist_ok=True)
               dest.write_bytes(data(name))
               assert dest.read_bytes()==data(name)
-          release={'commit':stable,'cache':re.search(r'celestia-shell-[\w-]+',(out/'sw.js').read_text()).group(),'game_sha256':lock['game.js']['sha256'],'files':len(original)}
-          (out/'release.json').write_text(json.dumps(release,indent=2)+'\n')
-          preview={'candidate':candidate,'stable':stable,'verified_ci':48247838393,'cumulative_evidence_ci':[48243533156,48244623473,48247838393],'files':{name:hashlib.sha256(data(name)).hexdigest() for name in peach}}
-          (out/'peach/release.json').write_text(json.dumps(preview,indent=2)+'\n')
-          print(json.dumps({'stable':release,'preview':preview}))
+          print(json.dumps({'publisher':os.environ['GITHUB_SHA'],'stable':release,'preview':preview,'source_artifact_identical':True}))
           PY
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -71,3 +75,64 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deployment
+  public-verification:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify actual fixed public URL and exact script URLs (not just deployment status)
+        run: |
+          mkdir -p evidence-public
+          python3 - <<'PY'
+          import hashlib,json,pathlib,urllib.request,urllib.error,time,os
+          root=pathlib.Path.cwd()
+          out=root/'evidence-public'
+          base='https://frica01.github.io/celestia/'
+          paths={'peach/':'peach/index.html','peach/index.html':'peach/index.html','peach/boot.js?v=sound-hotfix-i':'peach/boot.js','peach/world.js?v=living-sound-i':'peach/world.js','peach/sound.js?v=sound-hotfix-i':'peach/sound.js','peach/release.json':'peach/release.json','release.json':'release.json','':'index.html'}
+          shell=['index.html','mobile.css','mobile.js','assets-lock.json','rig.js','game.js','sw.js','manifest.webmanifest','icon.svg','vendor/THIRD-PARTY.txt']
+          for name in sorted(set(shell)|set(json.loads((root/'assets-lock.json').read_bytes()))): paths[name]=name
+          expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
+          attempts=[]
+          deadline=time.monotonic()+720
+          attempt=0
+          while True:
+              attempt+=1
+              rows=[]
+              # A normal request must pass; no cache-busting query on the player entry.
+              for i,(url,name) in enumerate(paths.items()):
+                  row={'path':url,'local':name,'expected':expected[url]}
+                  try:
+                      req=urllib.request.Request(base+url,headers={'User-Agent':'CELESTIA-Public-Gate/1','Accept-Encoding':'identity'})
+                      with urllib.request.urlopen(req,timeout=12) as res:
+                          raw=res.read()
+                          row.update(status=res.status,url=res.url,sha256=hashlib.sha256(raw).hexdigest(),size=len(raw),headers={k:res.headers.get(k) for k in ['Cache-Control','Age','ETag','Last-Modified','X-Cache','Content-Type']})
+                          row['matches']=res.status==200 and res.url==base+url and row['sha256']==expected[url]
+                          if name=='peach/index.html':
+                              text=raw.decode('utf-8')
+                              row['markers']={k:k in text for k in ['声音修复 I','sound-music','sound-environment','sound-character','peachSoundUnlock','boot.js?v=sound-hotfix-i']}
+                              row['matches']=row['matches'] and all(row['markers'].values())
+                          if name=='peach/release.json':
+                              row['release']=json.loads(raw)
+                          (out/f'latest-{i:02d}.bin').write_bytes(raw)
+                  except Exception as e: row.update(matches=False,error=str(e))
+                  rows.append(row)
+              ok=all(row.get('matches',False) for row in rows)
+              attempts.append({'attempt':attempt,'rows':rows,'passed':ok})
+              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'18999bfec63d9f54669f5dd66b4fec37c395b760','fixed_url':base+'peach/','passed':ok,'attempts':attempts}
+              (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+              print(json.dumps({'attempt':attempt,'passed':ok,'count':len(rows),'mismatches':[r for r in rows if not r.get('matches',False)]},ensure_ascii=False),flush=True)
+              if ok: break
+              if time.monotonic()>=deadline: raise SystemExit('Public bytes still differ from accepted publication source')
+              time.sleep(30)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-delivery-public-evidence
+          path: evidence-public/
