@@ -1,0 +1,27 @@
+name: CELESTIA Peach Dream Final
+on:
+  push:
+    branches: [chapter/peach-dream-final]
+permissions:
+  contents: read
+jobs:
+  quiet-view:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preserve accepted audio and all original world resources
+        run: git diff --exit-code 18999bfec63d9f54669f5dd66b4fec37c395b760 HEAD -- peach/sound.js assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check peach/world.js && node --check peach/boot.js && node --check tools/test-peach-dream-final.cjs && node tools/test-peach-dream-final.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-dream-final-evidence
+          path: evidence-peach-dream-final/
