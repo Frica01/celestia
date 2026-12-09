@@ -7,7 +7,7 @@ const hemi=new B.HemisphericLight('Winter sky',V(0,1,0),scene),sun=new B.Directi
 const shadow=new B.ShadowGenerator(1024,sun);shadow.usePercentageCloserFiltering=true;shadow.filteringQuality=B.ShadowGenerator.QUALITY_LOW;shadow.bias=.0008;shadow.normalBias=.018;
 const mat=(name,hex,shine=.04,em=0)=>{const m=new B.StandardMaterial('SNOW_'+name,scene);m.diffuseColor=C(hex);m.specularColor=new B.Color3(shine,shine,shine);m.specularPower=28;m.emissiveColor=C(hex).scale(em);return m};
 const mats={snow:mat('powder','#e9f2f3',.035,.045),snow2:mat('snow-cap','#f8fbf7',.03,.055),rock:mat('cliff','#7792a6'),rock2:mat('lower-cliff','#536f87'),path:mat('packed-snow','#b8ccd5'),ice:mat('frozen-lake','#91c7d6',.25,.045),iceEdge:mat('ice-edge','#c8e4e9',.16,.05),iceCrack:mat('ice-fissure','#b3dce4',.04,.08),bark:mat('timber','#83624f'),trim:mat('dark-timber','#524b4e'),plank:mat('cedar','#ac8162'),wall:mat('paper-wall','#f4e7d2'),roof:mat('roof-slate','#597486'),gold:mat('warm-light','#ffd294',.04,.6),bamboo:mat('bamboo-jade','#688d83'),joint:mat('bamboo-joint','#9ab4a0'),leaf:mat('winter-leaf','#739d98'),cloud:mat('cloud','#edf4f5',0,.18),stone:mat('hearth-stone','#8496a4'),ember:mat('ember','#ff9858',0,.8),flame:mat('warm-flame','#ffd38c',0,.9),flake:mat('snowflakes','#fffef7',0,.8)};
-mats.flake.backFaceCulling=false;
+mats.flake.backFaceCulling=false;mats.leaf.backFaceCulling=false;
 let seed=719031;const rand=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};const groups=new Map(),dynamic=[],staticMeshes=[];
 function group(m,material,cast=false){m.material=material;m.isPickable=false;const key=material.name+'|'+cast;if(!groups.has(key))groups.set(key,{material,cast,meshes:[]});groups.get(key).meshes.push(m);return m}
 function box(name,x,y,z,w,h,d,m,cast=false,rot=0){const q=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);q.position.set(x,y,z);q.rotation.y=rot;return group(q,m,cast)}
@@ -16,15 +16,15 @@ function custom(name,p,idx,material,cast=false,up=false){const n=[];B.VertexData
 function grid(name,rows,material,cast=false,up=true){const p=rows.flat(2),idx=[],w=rows[0].length;for(let j=0;j<rows.length-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i,b=a+1,c=a+w,d=c+1;idx.push(a,c,b,b,c,d)}return custom(name,p,idx,material,cast,up)}
 
 const rx=8.2,rz=6.3,TAU=Math.PI*2;
-const grove=[[-5.95,-2.4,1.05],[-5.95,2.25,1.05],[5.8,-2.9,1.0],[5.95,2.6,.9],[-.2,-4.95,.85]];
-const hx=2.75,hz=-2.75,px=-1.65,pz=-.05,prx=2.0,prz=1.43;
+const grove=[[-5.95,-2.4,1.05],[-5.95,2.25,1.05],[6.45,-2.6,1.0],[5.95,2.6,.9],[-1.1,-5.35,.85]];
+const hx=2.75,hz=-2.75,px=-1.65,pz=-.05,prx=2.0,prz=1.43,seats=[[3.38,.1],[1.46,1.21],[2.50,1.38]],lanterns=[[-3.8,2.8],[5.15,1.5],[.3,-2.85]];
 function bridgeAt(){return false}
 function height(){return 0}
 function walkable(x,z){
  if(!Number.isFinite(x+z)||(x/(rx-.40))**2+(z/(rz-.40))**2>1)return false;
  if(((x-px)/(prx+.24))**2+((z-pz)/(prz+.24))**2<1)return false;
  if(Math.abs(x-hx)<1.88&&z>hz-1.58&&z<hz+1.7)return false;
- if(Math.hypot(x-2.1,z-.1)<.78)return false;
+ if(Math.hypot(x-2.1,z-.1)<.78||seats.some(([a,b])=>Math.hypot(x-a,z-b)<.48)||lanterns.some(([a,b])=>Math.hypot(x-a,z-b)<.35))return false;
  if(grove.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.18))return false;
  if(Math.abs(z-4.55)<.36&&Math.abs(Math.abs(x)-1.05)<.27)return false;
  return true;
@@ -47,7 +47,7 @@ function bamboo(x,z,h,lean){
  for(let j=1;j<n;j++){const [a,y,c]=pts[j];const q=B.MeshBuilder.CreateCylinder('bamboo-node',{height:.047,diameter:.17-.06*j/n,tessellation:7},scene);q.position.set(a,y,c);group(q,mats.joint,true)}
  for(let j=2;j<n+1;j++){const [a,y,c]=pts[j],theta=rand()*TAU,len=.45+rand()*.42,ex=a+Math.cos(theta)*len,ez=c+Math.sin(theta)*len;limb('bamboo-twig',[[a,y,c],[(a+ex)/2,y+.17,(c+ez)/2],[ex,y+.18,ez]],[.028,.02,.008],mats.bamboo,true,5);
   for(let k=0;k<3;k++){const u=.45+k*.2,ax=a+(ex-a)*u,az=c+(ez-c)*u,ay=y+.18*u,theta2=theta+(k%2?-.72:.82),lx=Math.cos(theta2)*.42,lz=Math.sin(theta2)*.42,wx=-Math.sin(theta2)*.08,wz=Math.cos(theta2)*.08;
-  custom('bamboo-lance-leaf',[ax,ay,az,ax+lx*.52+wx,ay+.09,az+lz*.52+wz,ax+lx,ay+.04,az+lz,ax+lx*.5-wx,ay+.05,az+lz*.5-wz],[0,1,2,0,2,3,0,2,1,0,3,2],mats.leaf,true,true);}
+  custom('bamboo-lance-leaf',[ax,ay,az,ax+lx*.52+wx,ay+.09,az+lz*.52+wz,ax+lx,ay+.04,az+lz,ax+lx*.5-wx,ay+.05,az+lz*.5-wz],[0,1,2,0,2,3],mats.leaf,true,true);}
   if(j%2===0)orb('bamboo-snow',ex,y+.26,ez,.24,.065,.15,mats.snow2,true,4);
  }
 }
@@ -69,11 +69,11 @@ const fx=2.1,fz=.1;
 const bowl=B.MeshBuilder.CreateCylinder('hearth-bowl',{height:.28,diameterTop:.85,diameterBottom:.56,tessellation:12},scene);bowl.position.set(fx,.20,fz);group(bowl,mats.stone,true);
 const coal=B.MeshBuilder.CreateCylinder('hearth-coal',{height:.045,diameter:.72,tessellation:12},scene);coal.position.set(fx,.348,fz);group(coal,mats.ember);
 for(let i=0;i<3;i++)box('hearth-log',fx,.37,fz,.61,.09,.10,mats.trim,true,i*1.05);
-for(let i=0;i<3;i++){const a=i*TAU/3;const x=fx+Math.cos(a)*1.28,z=fz+Math.sin(a)*1.28;box('hearth-seat',x,.23,z,.58,.46,.43,mats.plank,true,a);orb('seat-snow',x,.48,z,.24,.045,.17,mats.snow2,true,4)}
+for(let i=0;i<seats.length;i++){const [x,z]=seats[i],a=Math.atan2(z-fz,x-fx);box('hearth-seat',x,.23,z,.58,.46,.43,mats.plank,true,a);orb('seat-snow',x,.48,z,.24,.045,.17,mats.snow2,true,4)}
 // Gate and warm path accents.
 for(const s of [-1,1]){const x=s*1.05;box('gate-snow-base',x,.09,4.55,.50,.18,.50,mats.stone,true);box('gate-pillar',x,.9,4.55,.19,1.60,.20,mats.trim,true);orb('gate-lantern',x+s*.25,1.28,4.55,.12,.22,.12,mats.gold,true,5)}
 box('gate-crossbar',0,1.79,4.55,2.55,.16,.25,mats.bark,true);limb('gate-cap',[[-1.45,2.08,4.55],[-1.03,1.98,4.55],[0,1.94,4.55],[1.03,1.98,4.55],[1.45,2.08,4.55]],[.065,.08,.09,.08,.065],mats.snow2);
-for(const [x,z] of [[-3.8,2.8],[4.6,1.5],[.3,-3.75]]){box('path-lantern-base',x,.14,z,.30,.28,.30,mats.stone,true);box('path-lantern-glow',x,.37,z,.19,.19,.19,mats.gold,true);box('path-lantern-cap',x,.51,z,.32,.10,.32,mats.snow2,true)}
+for(const [x,z] of lanterns){box('path-lantern-base',x,.14,z,.30,.28,.30,mats.stone,true);box('path-lantern-glow',x,.37,z,.19,.19,.19,mats.gold,true);box('path-lantern-cap',x,.51,z,.32,.10,.32,mats.snow2,true)}
 for(let i=0;i<30;i++){const x=(rand()*2-1)*7.4,z=(rand()*2-1)*5.5;if(!walkable(x,z)||Math.abs(Math.hypot(x/4.65,z/3.8)-1)<.25||Math.hypot(x,z-4.55)<1.8||Math.hypot(x-fx,z-fz)<2.2)continue;orb('powder-drift',x,.035,z,.18+rand()*.32,.06+rand()*.04,.25+rand()*.3,mats.snow2,false,4)}
 for(const [key,g] of groups){const q=B.Mesh.MergeMeshes(g.meshes,true,true,undefined,false,true);if(!q)throw Error('merge '+key);q.name='SNOW_ART_'+key;q.material=g.material;q.isPickable=false;q.receiveShadows=true;if(g.cast)shadow.addShadowCaster(q);staticMeshes.push(q)}
 
