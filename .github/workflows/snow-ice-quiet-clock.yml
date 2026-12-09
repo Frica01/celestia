@@ -1,0 +1,28 @@
+name: CELESTIA Living Ice remaining quiet and route gates
+on:
+  push:
+    branches: [fix/snow-ice-quiet-clock]
+permissions:
+  contents: read
+jobs:
+  remaining-ice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Bind exact unchanged runtime to prior verified pixels and preflight
+        run: git diff --exit-code c5dd5a400f1862cc38ff2f62781fca73f4d70f56 HEAD -- snow peach assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-snow-living-ice-i.cjs && node --check tools/test-snow-ice-quiet-clock.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-ice-quiet-clock.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-ice-quiet-clock-evidence
+          path: evidence-snow-ice-quiet-clock/
