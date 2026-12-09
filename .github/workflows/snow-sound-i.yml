@@ -1,0 +1,28 @@
+name: CELESTIA Snow & Sound I
+on:
+  push:
+    branches: [chapter/snow-sound-i]
+permissions:
+  contents: read
+jobs:
+  audio-and-winter-route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preserve both other worlds and shared runtime
+        run: git diff --exit-code a0999a3572c52443d542b9a8078fbd3f2affb87d HEAD -- peach assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js release.json snow/release.json .github/workflows/peach-pages-preview.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/sound.js && node --check snow/world.js && node --check snow/boot.js && node --check snow/ice.js && node --check tools/test-snow-sound-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-sound-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-sound-i-route-evidence
+          path: evidence-snow-sound-i/
