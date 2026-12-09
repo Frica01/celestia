@@ -1,0 +1,27 @@
+name: CELESTIA Snow Trace I bounded footprint effects
+on:
+  push:
+    branches: [chapter/snow-trace-i]
+permissions:
+  contents: read
+jobs:
+  snow-trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code 5f4aa3b0b8ee77369099cd682733b8a83c814ef0 HEAD -- peach assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js release.json snow/release.json snow/ice.js snow/sound.js snow/rabbit.js .github/workflows/peach-pages-preview.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/tracks.js && node --check snow/world.js && node --check snow/boot.js && node --check tools/test-snow-trace-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-trace-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-trace-i-evidence
+          path: evidence-snow-trace-i/
