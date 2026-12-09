@@ -9,20 +9,20 @@ function createSnowRabbit(B,scene,walkable,shadow){
  function shape(name,parent,x,y,z,sx,sy,sz,m,segments=8,cast=false){const q=B.MeshBuilder.CreateSphere('XUETUAN_'+name,{diameter:1,segments},scene);q.parent=parent;q.position.set(x,y,z);q.scaling.set(sx*2,sy*2,sz*2);q.material=m;q.isPickable=false;q.receiveShadows=true;meshes.push(q);if(cast){shadow.addShadowCaster(q);casters.push(q)}return q}
  shape('round_body',body,0,.235,-.055,.245,.225,.31,cream,10,true);
  shape('head',head,0,.035,.055,.235,.218,.219,ivory,10,true);
- shape('muzzle',head,0,-.05,.231,.139,.085,.058,ivory,8);
- shape('nose',head,0,-.026,.282,.047,.031,.022,nose,6);
+ shape('muzzle',head,0,-.05,.231,.139,.085,.058,ivory,6);
+ shape('nose',head,0,-.026,.282,.047,.031,.022,nose,4);
  shape('tail',body,0,.28,-.33,.107,.102,.108,ivory,8);
  const ears=[],eyes=[],feet=[];
  for(const sign of [-1,1]){
   const ear=new B.TransformNode('XUETUAN_ear_'+sign,scene);ear.parent=head;ear.position.set(sign*.113,.199,.008);ear.rotation.z=-sign*.16;
   shape('outer_ear_'+sign,ear,0,.148,0,.077,.19,.062,cream,9,true);
-  shape('inner_ear_'+sign,ear,0,.155,.046,.043,.139,.019,inner,7);ears.push(ear);
+  shape('inner_ear_'+sign,ear,0,.155,.046,.043,.139,.019,inner,5);ears.push(ear);
   const e=shape('eye_'+sign,head,sign*.12,.055,.231,.037,.044,.026,eye,8);e.rotation.y=sign*.29;eyes.push(e);
-  shape('eye_glint_'+sign,head,sign*.112,.071,.252,.011,.012,.007,ivory,5);
+  shape('eye_glint_'+sign,head,sign*.112,.071,.252,.011,.012,.007,ivory,3);
   feet.push(shape('front_paw_'+sign,body,sign*.11,.069,.155,.075,.058,.115,ivory,7));
   feet.push(shape('hind_paw_'+sign,body,sign*.165,.081,-.155,.115,.070,.165,cream,8));
  }
- const collar=B.MeshBuilder.CreateTorus('XUETUAN_scarf_ring',{diameter:.337,thickness:.078,tessellation:20},scene);collar.parent=body;collar.position.set(0,.385,.108);collar.scaling.z=1.04;collar.material=scarf;collar.isPickable=false;meshes.push(collar);
+ const collar=B.MeshBuilder.CreateTorus('XUETUAN_scarf_ring',{diameter:.337,thickness:.078,tessellation:16},scene);collar.parent=body;collar.position.set(0,.385,.108);collar.scaling.z=1.04;collar.material=scarf;collar.isPickable=false;meshes.push(collar);
  const knot=shape('scarf_knot',body,.145,.386,.235,.073,.065,.057,scarfLight,7);
  const ribbon=shape('scarf_tail',body,.19,.29,.219,.048,.12,.045,scarf,7);ribbon.rotation.z=.25;
  // The entire patrol is a bounded triangle on walkable snow, away from seats, lanterns and ice.

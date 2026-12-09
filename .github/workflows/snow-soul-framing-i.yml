@@ -1,0 +1,28 @@
+name: CELESTIA Snow Soul I framing and geometry repair
+on:
+  push:
+    branches: [fix/snow-soul-framing-i]
+permissions:
+  contents: read
+jobs:
+  winter-life:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preserve other worlds, original audio and ice, release contract
+        run: git diff --exit-code 4b901e9a563ae58b811e535421f54b26b206c0cf HEAD -- peach assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js release.json snow/release.json snow/sound.js snow/ice.js .github/workflows/peach-pages-preview.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/rabbit.js && node --check snow/world.js && node --check snow/boot.js && node --check tools/test-snow-soul-framing-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-soul-framing-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-soul-framing-i-evidence
+          path: evidence-snow-soul-framing-i/
