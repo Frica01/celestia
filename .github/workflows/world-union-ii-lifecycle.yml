@@ -1,0 +1,27 @@
+name: CELESTIA World Union II lifecycle-only completion
+on:
+  push:
+    branches: [verify/world-union-ii-lifecycle]
+permissions:
+  contents: read
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code 154726fafd60bca3bd1baa0042e23e496865ba12 HEAD -- . ':!tools/test-world-union-ii-lifecycle.cjs' ':!.github/workflows/world-union-ii-lifecycle.yml' ':!design/WORLD-UNION-II.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-world-union-ii-lifecycle.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-union-ii-lifecycle.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-union-ii-lifecycle-evidence
+          path: evidence-world-union-ii-lifecycle/
