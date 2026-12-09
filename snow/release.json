@@ -1,0 +1,12 @@
+{
+  "candidate": "5957c793ba3ad562c395b5c24db2bd677d6e3182",
+  "stable": "f128e7aefc57c44a25f173d4cafa4232c0c917db",
+  "peach": "10f189cfa48ed6b1c87d682304adbe10b0532d2f",
+  "verified_ci": 48268719813,
+  "evidence_artifact": 16265444657,
+  "files": {
+    "snow/index.html": "c508f5a3fae7aed238ac501802aaae91665100339c0f07e13e96c9dffc77e9d4",
+    "snow/boot.js": "92be06813dfa136fc294a0a3ff0c1efb3a1aa5199dab1d36fcece9a715dcaafd",
+    "snow/world.js": "950646161779794d7da55ad3cda36dc4c02fa6519478fd213222d8ba412d7db2"
+  }
+}
