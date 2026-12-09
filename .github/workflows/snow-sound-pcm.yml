@@ -1,0 +1,27 @@
+name: CELESTIA Snow Sound native PCM evidence
+on:
+  push:
+    branches: [evidence/snow-sound-pcm-i]
+permissions:
+  contents: read
+jobs:
+  native-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code d8340f51b7dc55aa669671e4d18cbe47dd29f26a HEAD -- snow peach assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/sound.js && node --check tools/test-snow-sound-pcm.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-sound-pcm.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-sound-native-pcm
+          path: evidence-snow-sound-pcm/
