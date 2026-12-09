@@ -1,0 +1,45 @@
+name: CELESTIA Peach public read-only version check
+on:
+  push:
+    branches: [diagnostic/peach-live-version]
+permissions:
+  contents: read
+jobs:
+  public-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Read public Pages bytes, normal and revalidation requests
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import urllib.request, urllib.error, hashlib, json, pathlib
+          base='https://frica01.github.io/celestia/'
+          expected={'peach/':'e7c915a0c1f09004964884fd97a2c8116183c519a11dda08f37781a69e82bc83','peach/index.html':'e7c915a0c1f09004964884fd97a2c8116183c519a11dda08f37781a69e82bc83','peach/boot.js?v=sound-hotfix-i':'fce35573e6970f05f32c1bdad9f0cea8b73245dead97ac5d2cbcc3943fb4a38f','peach/world.js?v=living-sound-i':'99bbb38fb5c4ca204218e55b39c1c8a38db48d47f0b80b5f09fb58df538967a7','peach/sound.js?v=sound-hotfix-i':'62595919f5a7bd70b332d425a33543e311d2de3e7bb4a1c72f1dabe111832939'}
+          rows=[]
+          paths=list(expected)+['peach/release.json','release.json']
+          for i,p in enumerate(paths):
+              for mode in ['normal','revalidate']:
+                  h={'User-Agent':'CELESTIA-ReadOnly-Version-Check/1'}
+                  if mode=='revalidate': h['Cache-Control']='no-cache'
+                  row={'path':p,'mode':mode}
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(base+p,headers=h),timeout=15) as r:
+                          b=r.read(2000000)
+                          row.update(status=r.status,url=r.url,sha256=hashlib.sha256(b).hexdigest(),size=len(b),headers={k:r.headers.get(k) for k in ['Content-Type','Cache-Control','Age','ETag','Last-Modified','X-Cache','Via']})
+                          if p in expected: row['matches']=row['sha256']==expected[p]
+                          if p in ['peach/','peach/index.html']:
+                              s=b.decode('utf-8',errors='replace')
+                              row['markers']={k:k in s for k in ['声音修复 I','sound-music','sound-environment','sound-character','peachSoundUnlock','boot.js?v=sound-hotfix-i']}
+                          if p.endswith('release.json'): row['release']=json.loads(b)
+                          pathlib.Path(f'evidence/{i}-{mode}.bin').write_bytes(b)
+                  except Exception as e: row['error']=str(e)
+                  rows.append(row)
+          pathlib.Path('evidence/report.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          print(json.dumps(rows,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-live-version-evidence
+          path: evidence/
