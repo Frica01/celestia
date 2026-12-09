@@ -1,7 +1,7 @@
-name: CELESTIA World Union II lifecycle-only completion
+name: CELESTIA World Union II diagnostic lifecycle hotfix
 on:
   push:
-    branches: [verify/world-union-ii-lifecycle]
+    branches: [fix/world-union-ii-diagnostics]
 permissions:
   contents: read
 jobs:
@@ -12,16 +12,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: git diff --exit-code 154726fafd60bca3bd1baa0042e23e496865ba12 HEAD -- . ':!tools/test-world-union-ii-lifecycle.cjs' ':!.github/workflows/world-union-ii-lifecycle.yml' ':!design/WORLD-UNION-II.md'
+      - run: git diff --exit-code 7e81d6710c9a5e1d4b51fc4aa5e2ba7b1a0bdfea HEAD -- . ':!world-gates.js' ':!index.html' ':!peach/index.html' ':!snow/index.html' ':!sw.js' ':!tools/test-world-union-ii-lifecycle.cjs' ':!.github/workflows/world-union-ii-lifecycle.yml' ':!design/WORLD-UNION-II.md'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check tools/test-world-union-ii-lifecycle.cjs
+      - run: node --check world-gates.js && node --check sw.js && node --check tools/test-world-union-ii-lifecycle.cjs
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
       - run: node tools/test-world-union-ii-lifecycle.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: world-union-ii-lifecycle-evidence
-          path: evidence-world-union-ii-lifecycle/
+          name: world-union-ii-life-fix-evidence
+          path: evidence-world-union-ii-life-fix/
