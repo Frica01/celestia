@@ -24,18 +24,18 @@ jobs:
           root=pathlib.Path.cwd()
           out=root/'_site'
           stable='f128e7aefc57c44a25f173d4cafa4232c0c917db'
-          candidate='10f189cfa48ed6b1c87d682304adbe10b0532d2f'
+          candidate='93e620cc22384444e655c8b0915e4fe34a9e6bb1'
           assert subprocess.check_output(['git','rev-parse','HEAD']).decode().strip()==os.environ['GITHUB_SHA']
           release=json.loads((root/'release.json').read_bytes())
           preview=json.loads((root/'peach/release.json').read_bytes())
           assert release['commit']==stable and preview['stable']==stable and preview['candidate']==candidate
-          assert preview['verified_ci']==48255685856
+          assert preview['verified_ci']==48338489536 and preview['pcm_candidate']=='44f1088f6ffe8c96c5c3dd2886d7494dc7bd0255' and preview['scene_audio_ci']==48335485693 and preview['functional_candidate']=='d2eab9d7d4e40d76df2d8fb9b80ab2f8def8d8cc' and preview['functional_ci']==48329261323
           shell=['index.html','mobile.css','mobile.js','assets-lock.json','rig.js','game.js','sw.js','manifest.webmanifest','icon.svg','.nojekyll','vendor/THIRD-PARTY.txt']
           lock=json.loads((root/'assets-lock.json').read_bytes())
           assert len(lock)==16
           original=sorted(set(shell)|set(lock))
           assert len(original)==release['files']==25
-          expected={'peach/index.html':'268425e4bd450a651c07700d95799971ba7841b5bed59e56bf1642afec6419d4','peach/boot.js':'593050a85527affd4cd1a5ba68908e2bb636d6d94fa574b151eb9dd912c4b289','peach/world.js':'1e2381e60344c992f4b9ce5768418424ea429cd08219822b05d92110abef64c7','peach/sound.js':'62595919f5a7bd70b332d425a33543e311d2de3e7bb4a1c72f1dabe111832939'}
+          expected={"peach/index.html":"f44f7cc5343fbff3157afe77120f5c742bdeb2d1e0f7589e3c98db1f2f2d7c6c","peach/boot.js":"9b9ce3d1bfbc8cbdf9fed369e1247a53c64d6e560672e2384b42794715cac198","peach/world.js":"ff6d947dbdf5567569ba11f1277f2b003f734c590d8a09230c08d40aac526309","peach/sound.js":"d4c36dbbf91855bdc398e76459e4ab11e298fa683c3e7dfdae3f107c70ffc770","peach/fish.js":"4bdd8764c540220647384eb4b32966b6ef498f4d2d74aaf8dc45f9920a49d478"}
           assert preview['files']==expected
           def data(name):
               p=root/name
@@ -50,11 +50,11 @@ jobs:
               raw=data(name)
               assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',candidate+':'+name]),name
           assert hashlib.sha256(data('release.json')).hexdigest()=='d23f557414a1aeb7c20b35813f489c3cf624bb0609d144e35e1b33a329f92ace'
-          assert hashlib.sha256(data('peach/release.json')).hexdigest()=='a2bd5ad235d71b045fd2c1422cc8a52d46db405144993097184b88773522e55c'
+          assert hashlib.sha256(data('peach/release.json')).hexdigest()=='4586ce86d6a246e3c22ef6db5c83c1d14e05d7dde5777cfc5763c21e60f4535d'
           snow_candidate='e8fe30c1ed87ed85b116038255312d4cca5fb968'
           snow=json.loads(data('snow/release.json'))
           snow_expected={"snow/index.html":"7c17a9312b886e592956609b018038d7085cb9196b22d0a41b0f2b775ae68c83","snow/boot.js":"42d1ca4ed35e61cab7d3624c33a9a6e4f3e6732b466933aaade8d615248d5ae4","snow/world.js":"bfe9f0a18a8a3b1402a05df4ae1c9cf616586d4b6c94d29fa9d01a7bd65f3c46","snow/ice.js":"9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297","snow/sound.js":"9c85995f68e2803a09d55ca034e39a1dc0e355cd09c8f6a6b8aa0a78e4e0b303","snow/rabbit.js":"72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd","snow/tracks.js":"732bd3a1e1fac8f8b28983b75ac9d90904ec61c3ebabfbb82276af36747d7721"}
-          assert snow['candidate']==snow_candidate and snow['stable']==stable and snow['peach']==candidate and snow['verified_ci']==48309244313 and snow['functional_verified_ci']==48307481007 and snow['functional_candidate']=='07f0de82fa0a64ca0fbb553ebca613c7e50e7670' and snow['art_verified_ci']==48302727556 and snow['art_candidate']=='bf1ac7cefbaaf60ed2b54dc22d28a74b21e5c6d8' and snow['files']==snow_expected
+          assert snow['candidate']==snow_candidate and snow['stable']==stable and snow['peach']=='10f189cfa48ed6b1c87d682304adbe10b0532d2f' and snow['verified_ci']==48309244313 and snow['functional_verified_ci']==48307481007 and snow['functional_candidate']=='07f0de82fa0a64ca0fbb553ebca613c7e50e7670' and snow['art_verified_ci']==48302727556 and snow['art_candidate']=='bf1ac7cefbaaf60ed2b54dc22d28a74b21e5c6d8' and snow['files']==snow_expected
           assert hashlib.sha256(data('snow/release.json')).hexdigest()=='35ad2d29d15d7dd3b50093d7929fe98dc254b11a15265c9ac4a8c69ed2e44df2'
           for name,h in snow_expected.items():
               raw=data(name)
@@ -102,12 +102,12 @@ jobs:
           root=pathlib.Path.cwd()
           out=root/'evidence-public'
           base='https://frica01.github.io/celestia/'
-          paths={'peach/':'peach/index.html','peach/index.html':'peach/index.html','peach/boot.js?v=peach-dream-final':'peach/boot.js','peach/world.js?v=peach-dream-final':'peach/world.js','peach/sound.js?v=sound-hotfix-i':'peach/sound.js','peach/release.json':'peach/release.json','release.json':'release.json','':'index.html'}
+          paths={'peach/':'peach/index.html','peach/index.html':'peach/index.html','peach/boot.js?v=peach-creek-audio-i':'peach/boot.js','peach/world.js?v=peach-living-creek-i':'peach/world.js','peach/sound.js?v=creek-audio-i':'peach/sound.js','peach/fish.js?v=peach-living-creek-i':'peach/fish.js','peach/release.json':'peach/release.json','release.json':'release.json','':'index.html'}
           shell=['index.html','mobile.css','mobile.js','assets-lock.json','rig.js','game.js','sw.js','manifest.webmanifest','icon.svg','vendor/THIRD-PARTY.txt']
           for name in sorted(set(shell)|set(json.loads((root/'assets-lock.json').read_bytes()))): paths[name]=name
           paths.update({'snow/':'snow/index.html','snow/index.html':'snow/index.html','snow/boot.js?v=snow-trace-visible-i':'snow/boot.js','snow/world.js?v=snow-trace-i':'snow/world.js','snow/tracks.js?v=snow-trace-visible-i':'snow/tracks.js','snow/rabbit.js?v=snow-soul-framing-i':'snow/rabbit.js','snow/ice.js?v=snow-sound-final-i':'snow/ice.js','snow/sound.js?v=snow-sound-final-i':'snow/sound.js','snow/release.json':'snow/release.json'})
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
-          assert len(paths)==41
+          assert len(paths)==42
           attempts=[]
           deadline=time.monotonic()+720
           attempt=0
@@ -125,7 +125,7 @@ jobs:
                           row['matches']=res.status==200 and res.url==base+url and row['sha256']==expected[url]
                           if name=='peach/index.html':
                               text=raw.decode('utf-8')
-                              row['markers']={k:k in text for k in ['桃源归梦','sound-music','sound-environment','sound-character','peachSoundUnlock','boot.js?v=peach-dream-final','dreamMode','dreamExit']}
+                              row['markers']={k:k in text for k in ['游鱼有情','sound-music','sound-environment','sound-character','peachSoundUnlock','boot.js?v=peach-creek-audio-i','dreamMode','dreamExit']}
                               row['matches']=row['matches'] and all(row['markers'].values())
                           if name=='snow/index.html':
                               text=raw.decode('utf-8')
@@ -138,7 +138,7 @@ jobs:
                   rows.append(row)
               ok=all(row.get('matches',False) for row in rows)
               attempts.append({'attempt':attempt,'rows':rows,'passed':ok})
-              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'10f189cfa48ed6b1c87d682304adbe10b0532d2f','fixed_url':base+'peach/','snow_fixed_url':base+'snow/','snow_candidate':'e8fe30c1ed87ed85b116038255312d4cca5fb968','passed':ok,'attempts':attempts}
+              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'93e620cc22384444e655c8b0915e4fe34a9e6bb1','fixed_url':base+'peach/','snow_fixed_url':base+'snow/','snow_candidate':'e8fe30c1ed87ed85b116038255312d4cca5fb968','passed':ok,'attempts':attempts}
               (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
               print(json.dumps({'attempt':attempt,'passed':ok,'count':len(rows),'mismatches':[r for r in rows if not r.get('matches',False)]},ensure_ascii=False),flush=True)
               if ok: break
