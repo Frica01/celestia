@@ -1,0 +1,40 @@
+/* CELESTIA WORLD UNION I — three independent documents; no second engine or world preload. */
+'use strict';
+(()=>{const script=document.currentScript,kind=script?.dataset.world,root=new URL('./',script.src),$=id=>document.getElementById(id),stage=$('stage');if(!['home','peach','snow'].includes(kind)||!stage)return;
+const site=kind==='home'?[-1.65,1.65]:[0,4.55],radius=kind==='home'?1.35:1.30;
+const destinations={home:{label:'归心岛',url:root.href},peach:{label:'世外桃源',url:new URL('peach/',root).href},snow:{label:'雪隐境',url:new URL('snow/',root).href}};
+const choices=kind==='home'?['peach','snow']:['home'];let scene=null,observer=null,raf=0,stopped=false,ready=false,near=false,reason='loading',last=0,meshList=[],mats=[];
+const style=document.createElement('style');style.textContent=`
+#worldGate{position:absolute;right:var(--safe-r,12px);bottom:calc(var(--safe-b,10px) + 54px);z-index:4;max-width:calc(100% - 24px);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#worldGate[hidden]{display:none!important}#worldGate .gateLabel{font-size:11px;color:#405e61;background:#fff9eced;padding:4px 10px;border-radius:11px;pointer-events:none}
+#worldGate .gateChoices{display:flex;gap:6px}#worldGate button,#worldGateMenu button{height:44px;min-width:94px;padding:0 12px;border-radius:16px;font-size:13px;font-weight:700;touch-action:manipulation}
+#worldGate button[data-to="peach"],#worldGateMenu button[data-to="peach"]{background:#fae3e4;color:#784b63}#worldGate button[data-to="snow"],#worldGateMenu button[data-to="snow"]{background:#e0f0f6;color:#3d6179}
+#worldGate button[data-to="home"],#worldGateMenu button[data-to="home"]{background:#e4efd9;color:#456249}#worldGateMenu{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0 10px;border-bottom:1px solid #b5c6b580;margin-bottom:6px}
+#worldGateMenu span{flex:1;min-width:70px;font-size:12px}#stage[data-dream="true"] #worldGate,#stage[data-swing="true"] #worldGate{display:none!important}
+#worldGateNotice{position:absolute;left:50%;top:24%;transform:translateX(-50%);max-width:86%;z-index:9;background:#fff9ed;color:#405e61;border-radius:12px;padding:9px 14px;font-size:13px;pointer-events:none}#worldGateNotice[hidden]{display:none}
+@media(max-width:480px){#worldGate .gateChoices{flex-wrap:wrap;justify-content:flex-end}#worldGate button{min-width:84px;padding:0 8px}}
+`;document.head.append(style);
+const panel=document.createElement('section');panel.id='worldGate';panel.hidden=true;panel.setAttribute('aria-label',kind==='home'?'云门 · 选择去处':'归途云门');
+const title=document.createElement('span');title.className='gateLabel';title.textContent=kind==='home'?'云门 · 随心往返':'云门 · 归心';panel.append(title);const buttons=document.createElement('div');buttons.className='gateChoices';panel.append(buttons);stage.append(panel);
+const notice=document.createElement('div');notice.id='worldGateNotice';notice.hidden=true;notice.setAttribute('role','status');stage.append(notice);let noticeTimer=0;
+function state(){return kind==='home'?window.celestiaState?.():kind==='peach'?window.peachState?.():window.snowState?.()}
+function available(s){return !!s&&s.frames>0&&!s.menuOpen&&!s.done&&!s.dream&&stage.dataset.swing!=='true'&&!s.life?.dialog&&!document.hidden&&$('loading')?.hidden&&$('rotatePrompt')?.hidden}
+function travel(to,viaMenu){const s=state();if(!choices.includes(to)||!ready||stopped||!s||s.dream||stage.dataset.swing==='true')return;if(!viaMenu&&(!available(s)||Math.hypot(s.position[0]-site[0],s.position[1]-site[1])>radius+.05))return;
+if(navigator.onLine===false){notice.textContent='云路暂歇 · 联网后再前往';notice.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>notice.hidden=true,2600);return}
+for(const b of document.querySelectorAll('#worldGate button,#worldGateMenu button'))b.disabled=true;location.assign(destinations[to].url)}
+function makeButton(to,viaMenu){const b=document.createElement('button');b.type='button';b.id=(viaMenu?'gateMenu-':'gate-')+to;b.dataset.to=to;b.textContent=(to==='home'?'返回':'前往')+destinations[to].label;b.addEventListener('click',()=>travel(to,viaMenu));return b}
+for(const to of choices)buttons.append(makeButton(to,false));const menu=document.createElement('div');menu.id='worldGateMenu';const label=document.createElement('span');label.textContent='三境云门';menu.append(label);for(const to of choices)menu.append(makeButton(to,true));$('settingsMenu')?.querySelector('.settingsScroll')?.prepend(menu);
+function makeHomeGate(B,s){const V=B.Vector3,C=B.Color3,mat=(name,color,glow)=>{const m=new B.StandardMaterial('UNION_'+name,s);m.diffuseColor=C.FromHexString(color);m.emissiveColor=m.diffuseColor.scale(glow);m.specularColor=new C(.12,.12,.12);mats.push(m);return m},jade=mat('jade','#D5E7D3',.14),gold=mat('rim','#DDBE83',.20),pink=mat('peach','#F0ABC5',.22),ice=mat('snow','#BBDDF4',.25);
+const put=(q,x,y,z,m)=>{q.name='UNION_'+q.name;q.position.set(x,y,z);q.material=m;q.isPickable=false;q.receiveShadows=true;meshList.push(q);return q};
+const [x,z]=site;put(B.MeshBuilder.CreateTorus('floor-ring',{diameter:1.27,thickness:.045,tessellation:24},s),x,.055,z,gold);
+put(B.MeshBuilder.CreateTorus('moon-gate',{diameter:1.22,thickness:.095,tessellation:24},s),x,.94,z,jade).rotation.x=Math.PI/2;
+for(const sign of [-1,1]){const p=put(B.MeshBuilder.CreateSphere(sign<0?'peach-light':'snow-light',{diameter:.23,segments:6},s),x+sign*.47,1.42,z,sign<0?pink:ice);p.scaling.y=1.25;put(B.MeshBuilder.CreateSphere('footstone',{diameter:1,segments:5},s),x+sign*.56,.085,z,gold).scaling.set(.23,.16,.25)}
+}
+function tick(){if(stopped||!scene)return;const now=performance.now();if(now-last<120)return;last=now;const s=state();if(!s)return;near=s.walkable&&Math.hypot(s.position[0]-site[0],s.position[1]-site[1])<=radius;const ok=available(s);reason=!ok?'busy':near?'near':'far';panel.hidden=!ok||!near;}
+function start(){if(stopped)return;const s=state(),B=window.BABYLON;if(!s||!s.frames||!B||!B.EngineStore.LastCreatedScene){if($('retry')?.hidden===false){reason='load-failed';return}raf=requestAnimationFrame(start);return}
+scene=B.EngineStore.LastCreatedScene;if(kind==='home')makeHomeGate(B,scene);ready=true;observer=scene.onAfterRenderObservable.add(tick);tick();}
+window.celestiaGateState=()=>({kind,ready,near,reason,visible:!panel.hidden,site:[...site],radius,stopped,meshes:meshList.length,triangles:meshList.reduce((n,m)=>n+(m.isDisposed()?0:m.getTotalIndices()/3),0),materials:mats.length,geometry:meshList.map(m=>({name:m.name,position:m.position.asArray(),triangles:m.isDisposed()?0:m.getTotalIndices()/3,finite:m.isDisposed()?true:m.getVerticesData(BABYLON.VertexBuffer.PositionKind).every(Number.isFinite),pickable:m.isPickable}))});
+addEventListener('pagehide',()=>{stopped=true;cancelAnimationFrame(raf);clearTimeout(noticeTimer);if(scene&&observer)scene.onAfterRenderObservable.remove(observer);panel.hidden=true;},{once:true});
+// Original runtimes dispose on pagehide; a BFCache restore must create a new valid document.
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});raf=requestAnimationFrame(start);
+})();
