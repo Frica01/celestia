@@ -1,0 +1,27 @@
+name: CELESTIA Snow Retreat I art sample
+on:
+  push:
+    branches: [chapter/snow-retreat-i]
+permissions:
+  contents: read
+jobs:
+  winter-art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Protect all accepted original worlds and shared resources
+        run: git diff --exit-code 10f189cfa48ed6b1c87d682304adbe10b0532d2f HEAD -- peach assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check snow/boot.js && node --check snow/world.js && node --check tools/test-snow-retreat-i.cjs && node tools/test-snow-retreat-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-retreat-i-evidence
+          path: evidence-snow-retreat-i/
