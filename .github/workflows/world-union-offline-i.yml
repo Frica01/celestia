@@ -1,7 +1,7 @@
-name: CELESTIA World Union offline-only proof
+name: CELESTIA World Union origin-cutoff final proof
 on:
   push:
-    branches: [verify/world-union-offline-i]
+    branches: [verify/world-union-offline-final]
 permissions:
   contents: read
 jobs:
@@ -23,5 +23,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: world-union-offline-i-evidence
-          path: evidence-world-union-offline-i/
+          name: world-union-offline-final-evidence
+          path: evidence-world-union-offline-final/
