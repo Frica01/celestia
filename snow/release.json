@@ -28,12 +28,25 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "7c17a9312b886e592956609b018038d7085cb9196b22d0a41b0f2b775ae68c83",
+    "snow/index.html": "3e407a39fef5b02e381a7cb648dd5593a62b47a416afd9d6fc896aac3b9886d3",
     "snow/boot.js": "42d1ca4ed35e61cab7d3624c33a9a6e4f3e6732b466933aaade8d615248d5ae4",
     "snow/world.js": "bfe9f0a18a8a3b1402a05df4ae1c9cf616586d4b6c94d29fa9d01a7bd65f3c46",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
     "snow/sound.js": "9c85995f68e2803a09d55ca034e39a1dc0e355cd09c8f6a6b8aa0a78e4e0b303",
     "snow/rabbit.js": "72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd",
     "snow/tracks.js": "732bd3a1e1fac8f8b28983b75ac9d90904ec61c3ebabfbb82276af36747d7721"
+  },
+  "world_union": {
+    "candidate": "005cbcdf61cec9cb1219adfb058bc8d322f8192f",
+    "offline_candidate": "6c989c8ce16d07129e14deeca6551f663668bb77",
+    "integration_ci": 48371636966,
+    "integration_scope": "two attempts passed six crossings, engine disposal and cache hash assertions; both failed final test harness context creation",
+    "offline_verified_ci": 48374691622,
+    "evidence_artifacts": [
+      16318427125,
+      16318541318,
+      16319370572
+    ],
+    "previous_publisher": "962d59d758e71d1dc32ee1ccd4d5b5bc634b786f"
   }
 }

@@ -1,6 +1,27 @@
 {
   "commit": "f128e7aefc57c44a25f173d4cafa4232c0c917db",
-  "cache": "celestia-shell-living-soul-v-v1",
+  "cache": "celestia-shell-world-union-i-v1",
   "game_sha256": "77004e893a94c6b298e4eb62d243c9b15df86c5a47ae0e1b2406ce3806da0360",
-  "files": 25
+  "files": 25,
+  "world_union": {
+    "candidate": "005cbcdf61cec9cb1219adfb058bc8d322f8192f",
+    "offline_candidate": "6c989c8ce16d07129e14deeca6551f663668bb77",
+    "integration_ci": 48371636966,
+    "integration_scope": "two attempts passed six crossings, engine disposal and cache hash assertions; both failed final test harness context creation",
+    "offline_verified_ci": 48374691622,
+    "evidence_artifacts": [
+      16318427125,
+      16318541318,
+      16319370572
+    ],
+    "previous_publisher": "962d59d758e71d1dc32ee1ccd4d5b5bc634b786f"
+  },
+  "union_files": {
+    "index.html": "b30614cf885e5a7748520be047ae8b31504e1cce5b59212387509fa3c7c4c4d0",
+    "peach/index.html": "0a3099845b8a768e05da79aee124723eda899051f7938086771a6f6d80e16c10",
+    "snow/index.html": "3e407a39fef5b02e381a7cb648dd5593a62b47a416afd9d6fc896aac3b9886d3",
+    "world-gates.js": "1bcca6a9f0b54332a1f2a15156a7ee2d3c83a25ee489d4408d9fbbc3fcb5189e",
+    "sw.js": "aa7e12c5aa9bcba98f60a3eaebd380b4f50fe2ac1a120b44874975f17e94b641"
+  },
+  "union_root_files": 26
 }

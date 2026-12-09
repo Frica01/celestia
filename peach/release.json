@@ -30,7 +30,7 @@
     16310666452
   ],
   "files": {
-    "peach/index.html": "c296980ae01607cd37d04323c6b5b8a9f5c1c8e2f2ef89695e4c502b6792249c",
+    "peach/index.html": "0a3099845b8a768e05da79aee124723eda899051f7938086771a6f6d80e16c10",
     "peach/boot.js": "a901f942392ee6498f3fa38f87fe4dd31a7eb03cb4b85a332892a85b7f516e7e",
     "peach/world.js": "14e322174f15397b538918eaa2505f03be172ba8b1a02845abf4f92e9eca1cbd",
     "peach/sound.js": "d4c36dbbf91855bdc398e76459e4ab11e298fa683c3e7dfdae3f107c70ffc770",
@@ -44,5 +44,18 @@
   "swing_art_candidate": "566bfd63ff6f45e8ba6671c9bee3dd6df1d8b1a0",
   "swing_art_verified_ci": 48353635414,
   "swing_transfer_candidate": "0f5ba5e64e53477dc4f3bd4ecebcee2739abd720",
-  "swing_transfer_verified_ci": 48355866392
+  "swing_transfer_verified_ci": 48355866392,
+  "world_union": {
+    "candidate": "005cbcdf61cec9cb1219adfb058bc8d322f8192f",
+    "offline_candidate": "6c989c8ce16d07129e14deeca6551f663668bb77",
+    "integration_ci": 48371636966,
+    "integration_scope": "two attempts passed six crossings, engine disposal and cache hash assertions; both failed final test harness context creation",
+    "offline_verified_ci": 48374691622,
+    "evidence_artifacts": [
+      16318427125,
+      16318541318,
+      16319370572
+    ],
+    "previous_publisher": "962d59d758e71d1dc32ee1ccd4d5b5bc634b786f"
+  }
 }
