@@ -1,7 +1,7 @@
-name: CELESTIA World Union I
+name: CELESTIA World Union status correction
 on:
   push:
-    branches: [chapter/world-union-i]
+    branches: [fix/world-union-status-i]
 permissions:
   contents: read
 jobs:
@@ -23,5 +23,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: world-union-i-evidence
-          path: evidence-world-union-i/
+          name: world-union-status-i-evidence
+          path: evidence-world-union-status-i/
