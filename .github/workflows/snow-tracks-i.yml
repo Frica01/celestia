@@ -1,0 +1,31 @@
+name: CELESTIA Snow Tracks I
+on:
+  push:
+    branches: [chapter/snow-tracks-i]
+permissions:
+  contents: read
+jobs:
+  tracks-and-hare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Protect accepted ice, worlds and shared resources
+        run: git diff --exit-code 83dfb57a47a603bcb9df65622e5a58d8d8068d33 HEAD -- snow/ice.js peach assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and locked-engine preflight
+        run: node --check snow/boot.js && node --check snow/world.js && node --check snow/tracks.js && node --check tools/test-snow-tracks-i.cjs && node tools/test-snow-tracks-preflight.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-tracks-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-tracks-i-evidence
+          path: |
+            evidence-snow-tracks-preflight/
+            evidence-snow-tracks-i/
