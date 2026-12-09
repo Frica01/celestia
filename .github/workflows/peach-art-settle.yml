@@ -1,0 +1,34 @@
+name: CELESTIA Peach Art I settled route
+on:
+  push:
+    branches: [fix/peach-art-i-settle]
+permissions:
+  contents: read
+jobs:
+  peach-art-settle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check peach/boot.js && node --check peach/world.js && node --check tools/test-peach-art.cjs && node tools/test-peach-art.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-art-settle-evidence
+          path: evidence-peach-art-settle/
+      - name: Package independent preview with optional original entrance
+        run: |
+          mkdir -p preview
+          cp -r peach assets vendor preview/
+          cp index.html mobile.js mobile.css game.js rig.js assets-lock.json sw.js manifest.webmanifest icon.svg preview/
+          printf '%s\n' 'Extract, then serve this directory using python -m http.server 8080 and open http://localhost:8080/peach/. For physical phone use a secure HTTPS origin (SubtleCrypto asset verification requires a secure context); localhost is on the device itself. Original six-island entry is optional. No public deployment.' > preview/README.txt
+          (cd preview && zip -q -r ../peach-art-preview.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: peach-art-settle-preview
+          path: peach-art-preview.zip
