@@ -1,0 +1,27 @@
+name: CELESTIA Peach Swing transfer-only completion
+on:
+  push:
+    branches: [fix/peach-swing-transfer-i]
+permissions:
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code 566bfd63ff6f45e8ba6671c9bee3dd6df1d8b1a0 HEAD -- . ':!peach/swing.js' ':!peach/index.html' ':!peach/boot.js' ':!tools/test-peach-swing-transfer-i.cjs' ':!.github/workflows/peach-swing-transfer-i.yml' ':!design/PEACH-SWING-ART-HOTFIX.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/swing.js && node --check peach/boot.js && node --check tools/test-peach-swing-transfer-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-swing-transfer-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-swing-transfer-i-evidence
+          path: evidence-peach-swing-transfer-i/

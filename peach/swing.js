@@ -22,7 +22,7 @@ function createPeachSwing(B,scene,player,parts,rig,reduced){
  const sk=parts[0].mesh.skeleton,bones=Object.fromEntries(sk.bones.map(b=>[b.name,b]));
  const names=['Torso','Head','Shoulder.L','Shoulder.R','Foot.L','Foot.R'];rig.reset();const rest=Object.fromEntries(names.map(n=>[n,bones[n].getPosition(B.Space.LOCAL).clone()]));
  const changes={'Torso':[0,-.10,0,0,0,0],'Head':[0,0,0,-.035,0,0],'Shoulder.L':[-.08,.12,-.035,0,0,0],'Shoulder.R':[.08,.12,-.035,0,0,0],'Foot.L':[0,-.17,.46,0,0,0],'Foot.R':[0,-.17,.46,0,0,0]};
- let mode='idle',theta=0,phase=0,time=0,blend=0,anchor=null,anchorYaw=0,from=null,fromYaw=0,disposed=false,rides=0,exits=0;
+ let mode='idle',theta=0,phase=0,time=0,blend=0,anchor=null,anchorYaw=0,from=null,fromYaw=0,disposed=false,rides=0,exits=0,travel=0,landingFrom=1;
  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  // The source toy has robe + two shoes, no leg geometry. Keep the existing rig and exact walking buffers.
  const K=B.VertexBuffer,robe=parts.find(o=>o.name==='Robe').mesh;robe.makeGeometryUnique();
@@ -59,21 +59,28 @@ function createPeachSwing(B,scene,player,parts,rig,reduced){
  function localPose(a){for(const n of names){const d=changes[n],b=bones[n];b.setPosition(rest[n].add(V(d[0]*a,d[1]*a,d[2]*a)),B.Space.LOCAL);b.setRotation(V(d[3]*a,d[4]*a,d[5]*a),B.Space.LOCAL)}shape(a);sk.prepare(true);blend=a}
  function target(){pivot.computeWorldMatrix(true);return B.Vector3.TransformCoordinates(V(0,-L+TOP-HEM,0),pivot.getWorldMatrix())}
  function place(a,p,yaw){const t=target();player.position.copyFrom(B.Vector3.Lerp(p,t,a));player.rotation.set(theta*a,yaw+angleDelta(yaw,0)*a,0);localPose(a)}
+ // Lift, travel over the board while forming the seated pose, then descend.
+ // Reverse the same continuous path on exit; at no time translate a low shoe through the board.
+ function transfer(progress){travel=Math.max(0,Math.min(1,progress));const t=target(),h=Math.max(from.y,t.y)+.30;
+  const rise=ease(travel/.30),across=ease((travel-.30)/.42),down=ease((travel-.72)/.28);
+  player.position.copyFrom(B.Vector3.Lerp(from,t,across));player.position.y=travel<=.30?from.y+(h-from.y)*rise:travel<=.72?h:h+(t.y-h)*down;
+  player.rotation.set(0,fromYaw+angleDelta(fromYaw,0)*across,0);localPose(across)
+ }
  function blocked(x,z){return Math.abs(x-X)<.96&&Math.abs(z-Z)<.76}
  function near(p){return Math.hypot(p[0]-X,p[1]-Z)<1.55&&!blocked(...p)}
- function start(p,yaw){if(disposed||mode!=='idle'||!near(p))return false;anchor=[...p];anchorYaw=yaw;from=player.position.clone();fromYaw=yaw;time=phase=theta=0;pivot.rotation.x=0;rig.reset();mode='boarding';rides++;return true}
- function leave(){if(mode==='boarding'||mode==='riding'){mode='settling';time=0;return true}return false}
- function cancel(){mode='idle';theta=phase=time=blend=0;pivot.rotation.x=0;anchor=null;player.rotation.x=0;shape(0);rig.reset()}
+ function start(p,yaw){if(disposed||mode!=='idle'||!near(p))return false;anchor=[...p];anchorYaw=yaw;from=player.position.clone();fromYaw=yaw;time=phase=theta=travel=0;landingFrom=1;pivot.rotation.x=0;rig.reset();mode='boarding';rides++;return true}
+ function leave(){if(mode==='boarding'){landingFrom=travel;mode='landing';time=0;return true}if(mode==='riding'){mode='settling';time=0;return true}return false}
+ function cancel(){mode='idle';theta=phase=time=blend=travel=0;landingFrom=1;pivot.rotation.x=0;anchor=null;player.rotation.x=0;shape(0);rig.reset()}
  function update(dt,paused){if(disposed||mode==='idle'||paused)return false;time+=dt;
-  if(mode==='boarding'){const a=ease(time/.60);place(a,from,fromYaw);if(a===1){mode='riding';time=0}return false}
+  if(mode==='boarding'){transfer(time/1.15);if(travel===1){mode='riding';time=0}return false}
   if(mode==='riding'){if(!reduced)phase+=dt*TAU/3.8;theta=reduced?0:.22*Math.sin(phase)*ease(time/1.4);pivot.rotation.x=theta;place(1,from,fromYaw);return false}
-  if(mode==='settling'){theta*=Math.exp(-5*dt);pivot.rotation.x=theta;place(1,from,fromYaw);if(Math.abs(theta)<.004){theta=0;pivot.rotation.x=0;mode='landing';time=0}return false}
-  if(mode==='landing'){const a=1-ease(time/.62);place(a,from,anchorYaw);if(a===0){exits++;cancel();return true}}
+  if(mode==='settling'){theta*=Math.exp(-5*dt);pivot.rotation.x=theta;place(1,from,fromYaw);if(Math.abs(theta)<.004){theta=0;pivot.rotation.x=0;transfer(1);landingFrom=1;mode='landing';time=0}return false}
+  if(mode==='landing'){transfer(landingFrom-time/1.15);if(travel===0){exits++;cancel();return true}}
   return false
  }
  function inspect(raw=false){const active=mode!=='idle';const p=target(),inv=pivot.getWorldMatrix().clone().invert();let robeMin=Infinity,shoeMin=Infinity,handDistances=[],finite=true;
   if(active)for(const o of parts){if(!/Robe|Shoe|Hand/.test(o.name))continue;const a=o.mesh.getPositionData(true,false),w=o.mesh.computeWorldMatrix(true),center=V(0,0,0);for(let i=0;i<a.length;i+=3){const q=B.Vector3.TransformCoordinates(B.Vector3.TransformCoordinates(V(a[i],a[i+1],a[i+2]),w),inv);finite=finite&&Number.isFinite(q.x+q.y+q.z);if(o.name==='Robe')robeMin=Math.min(robeMin,q.y-(-L+TOP));if(o.name==='Shoe')shoeMin=Math.min(shoeMin,q.z);center.addInPlace(q)}if(o.name==='Hand'){center.scaleInPlace(3/a.length);handDistances.push(Math.hypot(Math.abs(center.x)-ROPE,center.z))}}
-  return {mode,active,theta,phase,time,blend,site:[X,Z],anchor:anchor?.slice()||null,seatTarget:p.asArray(),rider:player.position.asArray(),riderRotation:player.rotation.asArray(),contact:active?robeMin:null,shoeForward:active?shoeMin:null,handDistances,finite,rides,exits,disposed,art:disposed?null:actualGeometry(inv,raw===true),meshes:disposed?0:meshes.length,triangles:disposed?0:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)}
+  return {mode,active,theta,phase,time,blend,travel,site:[X,Z],anchor:anchor?.slice()||null,seatTarget:p.asArray(),rider:player.position.asArray(),riderRotation:player.rotation.asArray(),contact:active?robeMin:null,shoeForward:active?shoeMin:null,handDistances,finite,rides,exits,disposed,art:disposed?null:actualGeometry(inv,raw===true),meshes:disposed?0:meshes.length,triangles:disposed?0:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)}
  }
  function dispose(){if(disposed)return;cancel();disposed=true;for(const q of meshes)q.dispose(false,false);pivot.dispose();for(const m of materials)m.dispose()}
  const TAU=2*Math.PI;return {meshes,blocked,near,start,leave,cancel,update,inspect,dispose,get active(){return mode!=='idle'},get mode(){return mode}}
