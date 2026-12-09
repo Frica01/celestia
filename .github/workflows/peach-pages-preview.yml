@@ -1,4 +1,4 @@
-name: CELESTIA · Peach Living Words I Pages Preview
+name: CELESTIA · Peach Living Sound I Pages Preview
 on:
   push:
     branches: [preview/peach-art-i]
@@ -14,23 +14,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a6008989e76a592e30bed6e9e11a437c6e136ebd
+          ref: 4d23b045695fdd54a74a230309c9c7f75979bf3c
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact accepted candidate and unchanged stable shell
         run: |
-          test "$(git rev-parse HEAD)" = "a6008989e76a592e30bed6e9e11a437c6e136ebd"
+          test "$(git rev-parse HEAD)" = "4d23b045695fdd54a74a230309c9c7f75979bf3c"
           python3 - <<'PY'
           import hashlib,json,pathlib,subprocess,shutil,re
           root=pathlib.Path.cwd()
           out=root/'_site'
           stable='f128e7aefc57c44a25f173d4cafa4232c0c917db'
-          candidate='a6008989e76a592e30bed6e9e11a437c6e136ebd'
+          candidate='4d23b045695fdd54a74a230309c9c7f75979bf3c'
           shell=['index.html','mobile.css','mobile.js','assets-lock.json','rig.js','game.js','sw.js','manifest.webmanifest','icon.svg','.nojekyll','vendor/THIRD-PARTY.txt']
           lock=json.loads((root/'assets-lock.json').read_text())
           assert len(lock)==16
           original=sorted(set(shell)|set(lock))
-          peach={'peach/index.html':'23e09f014440609af12f2cb6e7c6634e3ef6b46b','peach/boot.js':'a87bf7cc3d16e6021d7a65e20184112b7434210d','peach/world.js':'28346640a17a3311e54a11df2dd2c683995029ae'}
+          peach={'peach/index.html':'39cff487efccaa04259e129f1d13c3be193921fd','peach/boot.js':'6e9c9c4811aa24735b8254b539c9d30b16eb41c2','peach/world.js':'95282229360550dd332fefb25d91083b2b56d551','peach/sound.js':'097ffe67b23d8d7fad7fa445ae2e5b788df4ab06'}
           def data(name):
               p=root/name
               assert p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root),name
@@ -50,7 +50,7 @@ jobs:
               assert dest.read_bytes()==data(name)
           release={'commit':stable,'cache':re.search(r'celestia-shell-[\w-]+',(out/'sw.js').read_text()).group(),'game_sha256':lock['game.js']['sha256'],'files':len(original)}
           (out/'release.json').write_text(json.dumps(release,indent=2)+'\n')
-          preview={'candidate':candidate,'stable':stable,'verified_ci':48233854785,'files':{name:hashlib.sha256(data(name)).hexdigest() for name in peach}}
+          preview={'candidate':candidate,'stable':stable,'verified_ci':48244623473,'cumulative_evidence_ci':[48243533156,48244623473],'files':{name:hashlib.sha256(data(name)).hexdigest() for name in peach}}
           (out/'peach/release.json').write_text(json.dumps(preview,indent=2)+'\n')
           print(json.dumps({'stable':release,'preview':preview}))
           PY
