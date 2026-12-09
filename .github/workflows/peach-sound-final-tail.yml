@@ -1,0 +1,28 @@
+name: CELESTIA Peach Living Sound I remaining gates
+on:
+  push:
+    branches: [fix/peach-sound-final-tail]
+permissions:
+  contents: read
+jobs:
+  remaining-sound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Bind unchanged runtime to prior actual evidence
+        run: |
+          git diff --exit-code 3c016da226787468a2adecdc5b77258621a3f880 HEAD -- peach assets vendor assets-lock.json rig.js mobile.css game.js index.html sw.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --check tools/test-peach-living-sound.cjs && node --check tools/test-peach-sound-final-tail.cjs && node tools/test-peach-sound-final-tail.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-sound-final-tail-evidence
+          path: evidence-peach-sound-final-tail/
