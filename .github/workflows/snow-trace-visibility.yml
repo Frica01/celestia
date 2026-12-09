@@ -1,0 +1,27 @@
+name: CELESTIA Snow Trace I visibility only
+on:
+  push:
+    branches: [fix/snow-trace-visibility]
+permissions:
+  contents: read
+jobs:
+  snow-trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code 07f0de82fa0a64ca0fbb553ebca613c7e50e7670 HEAD -- peach assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js release.json snow/world.js snow/release.json snow/ice.js snow/sound.js snow/rabbit.js .github/workflows/peach-pages-preview.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/tracks.js && node --check snow/world.js && node --check snow/boot.js && node --check tools/test-snow-trace-visibility.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-trace-visibility.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-trace-visibility-evidence
+          path: evidence-snow-trace-visibility/
