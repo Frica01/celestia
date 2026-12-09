@@ -1,0 +1,31 @@
+name: CELESTIA Living Ice I
+on:
+  push:
+    branches: [chapter/snow-living-ice-i]
+permissions:
+  contents: read
+jobs:
+  living-ice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Protect accepted worlds and shared resources
+        run: git diff --exit-code 5957c793ba3ad562c395b5c24db2bd677d6e3182 HEAD -- peach assets vendor assets-lock.json rig.js mobile.css game.js index.html mobile.js sw.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and locked-engine preflight before browser
+        run: node --check snow/boot.js && node --check snow/world.js && node --check snow/ice.js && node --check tools/test-snow-living-ice-i.cjs && node tools/test-living-ice-preflight.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-living-ice-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-living-ice-evidence
+          path: |
+            evidence-snow-ice-preflight/
+            evidence-snow-living-ice-i/
