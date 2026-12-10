@@ -28,9 +28,9 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "9a35826cac3c112fa35d701fbfc0c66f5b61e0422a6e2e119189179b6a4a8690",
-    "snow/boot.js": "3c56df0e5bd15f3ef667a74839598bb64fa556ab2882ce2d07157a96b751e554",
-    "snow/world.js": "df5a08707c996ed1ebfa10ac9c50a87423c10deca17c8da0422bb54a76a293a0",
+    "snow/index.html": "4a2b978dad8437cb8f5bf0f72fc958586321989a965e53f283050edd89a68c45",
+    "snow/boot.js": "81e149c640b76fa95afcd891f061f34cb0d5f28dafd808abb188c4a14bb312f6",
+    "snow/world.js": "0f401ba24e02f2449fd8cb70fd71709cbb1e0e70090da16cc09b0ab250d8285b",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
     "snow/sound.js": "9c85995f68e2803a09d55ca034e39a1dc0e355cd09c8f6a6b8aa0a78e4e0b303",
     "snow/rabbit.js": "72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd",
@@ -191,5 +191,21 @@
       "snow/vista.js": "fa01c0b7b0fad722997d54c857ccd5d2ca65e97885b4d481010161c4b9265b89"
     },
     "scope": "A/B/C 183 frames, 19 full captures, exact raw RGBA zero drift and identical endpoint PNG, max pitch step 0.007821704201853408 rad, near clearance 0.25069186814697075, 96 rays, 10 guards, 44860/45000; physical phone comfort pending"
+  },
+  "snow_rest_i_trial": {
+    "candidate": "e899d2477c795729e314d9592b41c15fb3f3c73b",
+    "verified_ci": 48536920046,
+    "evidence_artifacts": [
+      16402255422
+    ],
+    "previous_publisher": "ea1f622c5218d1f9db3a2ceca22a2961567b4a62",
+    "rollback_ref": "release/snow-vista-final-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/index.html": "4a2b978dad8437cb8f5bf0f72fc958586321989a965e53f283050edd89a68c45",
+      "snow/boot.js": "81e149c640b76fa95afcd891f061f34cb0d5f28dafd808abb188c4a14bb312f6",
+      "snow/world.js": "0f401ba24e02f2449fd8cb70fd71709cbb1e0e70090da16cc09b0ab250d8285b"
+    },
+    "scope": "2 stone lanterns, 132 added triangles, 44992/45000; 96 terrain rays + 2 site rays; 10 original guards + 24 new guard samples; 2 stationary quiet encounters and return; 61 stable continuous frames, zero raw background difference, identical endpoint PNG; 85 image hashes verified; phone art and performance pending"
   }
 }
