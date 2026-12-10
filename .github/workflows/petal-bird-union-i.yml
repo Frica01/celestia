@@ -1,0 +1,31 @@
+name: CELESTIA · PETAL BIRD UNION I · 花鸟相闻
+on:
+  push:
+    branches: [experiment/petal-bird-union-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code f7b7e0e7cb22c1eb89308c07bc92a2ea4592f35d HEAD -- . ':!peach/world.js' ':!peach/boot.js' ':!peach/index.html' ':!snow/world.js' ':!snow/sound.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-petal-bird-union-i.cjs' ':!.github/workflows/petal-bird-union-i.yml'
+      - run: |
+          for p in peach/world.js peach/boot.js peach/index.html; do git show 1924a8b09b21b0679d6c66074633d064b5323c5e:$p | cmp - "$p" || exit 1; done
+          for p in snow/world.js snow/sound.js snow/boot.js snow/index.html; do git show 31153e4472f52f02af7e3759bcb6c3c6d5093a38:$p | cmp - "$p" || exit 1; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-petal-bird-union-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-petal-bird-union-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: petal-bird-union-i-evidence
+          path: evidence-petal-bird-union-i/
