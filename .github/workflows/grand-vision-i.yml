@@ -1,0 +1,28 @@
+name: CELESTIA GRAND VISION I · actual snow vista
+on:
+  push:
+    branches: [chapter/grand-vision-i]
+permissions:
+  contents: read
+jobs:
+  snow-vista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code a35202100bf2b87b52e819121be5e2596de533f3 HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!snow/vista.js' ':!tools/test-grand-vision-i.cjs' ':!.github/workflows/grand-vision-i.yml' ':!.github/workflows/grand-vision-i-triposr.yml' ':!design/GRAND-VISION-I.md' ':!CONTEXT.md' ':!research/grand-vision-i/*'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/vista.js && node --check snow/world.js && node --check snow/boot.js && node --check tools/test-grand-vision-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-grand-vision-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grand-vision-i-vista-evidence
+          path: evidence-grand-vision-i/

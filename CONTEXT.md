@@ -28,4 +28,4 @@
 
 ## 按需索引
 上版完整CONTEXT固定于1a9cc8112ee2eb1fba9d2f829a4b83df909ebcb6:CONTEXT.md（blob 06a438bec2d79636322d5485dd40a98b20f35b32；SHA256 46b3da250c707664b0565f34fe721a9fd4399f26ffa1f909583651c5b00961c8），§1–3项目合同、§4开放风险、§5证据索引；仍有效细节按影响读取，历史状态不作新指令。原始八万字档案design/history/CONTEXT-pre-convergence.md，旧发布归档design/history/pages-v2-legacy.yml；三境release.json为运行哈希/证据索引。保留全部历史与失败，不默认全文加载。
-下一步：正常创作，用户可感知的新体验优先。
+下一步：GRAND VISION I 天地无垠（开发候选，待验）。为什么：雪隐境画幅小；解决：原小可玩区外新增三层真实三维山脉与暖亭，独立雪岩CPU图生3D；修改：snow/vista.js及加载、专项CI与research/grand-vision-i；详情design/GRAND-VISION-I.md。原发布不变。
