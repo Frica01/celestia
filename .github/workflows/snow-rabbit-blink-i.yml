@@ -1,0 +1,28 @@
+name: CELESTIA · SNOW RABBIT BLINK I · 雪团凝眸
+on:
+  push:
+    branches: [experiment/snow-rabbit-blink-i]
+permissions:
+  contents: read
+jobs:
+  rabbit-blink:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 7a6c744f422b47774b43232dc02838bd2cc53fd0 HEAD -- . ':!snow/rabbit.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-rabbit-blink-i.cjs' ':!.github/workflows/snow-rabbit-blink-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/rabbit.js && node --check snow/boot.js && node --check tools/test-snow-rabbit-blink-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-rabbit-blink-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-rabbit-blink-i-evidence
+          path: evidence-snow-rabbit-blink-i/

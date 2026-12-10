@@ -29,10 +29,11 @@ function createSnowRabbit(B,scene,walkable,shadow){
  const route=[[1.50,3.40],[1.15,2.62],[.25,2.83]],hopDuration=.56;
  function safe(x,z){return [[0,0],[.38,0],[-.38,0],[0,.38],[0,-.38]].every(([a,b])=>walkable(x+a,z+b))}
  for(let i=0;i<route.length;i++)for(let k=0;k<=20;k++){const a=route[i],b=route[(i+1)%route.length],t=k/20;if(!safe(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))throw Error('rabbit patrol unsafe')}
+ const blinkEnabled=new URLSearchParams(window.location.search).get('rabbitBlink')!=='0';let blinkBlend=0,blinkAmount=0,lastReduced=false;
  let xy=[...route[0]],from=[...xy],to=[...xy],index=1,phase=0,wait=.65,clock=0,yaw=Math.PI,mode='idle',hopping=false,near=false,events=[],disposed=false,hops=0;
  const log=k=>{events.push({kind:k,t:clock});if(events.length>100)events.shift()};
  function setMode(k){if(k!==mode){mode=k;log(k)}}
- function reset(){xy=[...route[0]];from=[...xy];to=[...xy];index=1;phase=0;wait=.65;clock=0;yaw=Math.PI;mode='idle';hopping=false;near=false;hops=0;events=[];root.position.set(xy[0],0,xy[1]);root.rotation.y=yaw}
+ function reset(){xy=[...route[0]];from=[...xy];to=[...xy];index=1;phase=0;wait=.65;clock=0;yaw=Math.PI;mode='idle';hopping=false;near=false;hops=0;events=[];blinkBlend=blinkAmount=0;lastReduced=false;for(const e of eyes)e.scaling.y=.088;root.position.set(xy[0],0,xy[1]);root.rotation.y=yaw}
  function update(dt,player,moving,paused,dream,sky,reduced){if(disposed)return;if(paused)return;clock+=dt;let d=Math.hypot(player[0]-xy[0],player[1]-xy[1]);if(d<1.65&&!near){near=true;log('approach')}else if(d>2.10&&near){near=false;log('leave')}
   const peaceful=dream||sky==='night'||reduced,stop=peaceful||near;let lift=0;
   if(hopping){phase=Math.min(1,phase+dt/hopDuration);const q=phase*phase*(3-2*phase);xy=[from[0]+(to[0]-from[0])*q,from[1]+(to[1]-from[1])*q];lift=.16*Math.sin(Math.PI*phase);if(phase>=1){hopping=false;hops++;log('land');wait=.5;index=(index+1)%route.length;lift=0}}
@@ -42,10 +43,10 @@ function createSnowRabbit(B,scene,walkable,shadow){
   const t=reduced?0:clock,breath=peaceful?.004:.008;body.position.y=breath*(1+Math.sin(t*2.3))/2;
   head.rotation.x=(hopping?-.12*Math.sin(Math.PI*phase):near&&!dream?-.065:0)+.018*Math.sin(t*2.0);head.rotation.z=near&&!dream?.075*Math.sin(t*1.6):.018*Math.sin(t);
   for(let i=0;i<ears.length;i++){const s=i===0?-1:1;ears[i].rotation.x=hopping?-.22*Math.sin(Math.PI*phase):peaceful?.12:.035*Math.sin(t*2+i);ears[i].rotation.z=-s*(near&&!dream?.105:.18)+.025*Math.sin(t*2.1+i)}
-  const blink=Math.pow(Math.max(0,Math.cos(t*TAU/4.7)),48);for(const e of eyes)e.scaling.y=.088*(1-.82*blink);
+  lastReduced=reduced;blinkBlend+=((blinkEnabled&&mode==='companion'&&!reduced?1:0)-blinkBlend)*(1-Math.exp(-3*dt));const original=Math.pow(Math.max(0,Math.cos(t*TAU/4.7)),48),second=blinkBlend*Math.pow(Math.max(0,Math.cos((t-.32)*TAU/4.7)),72);blinkAmount=blinkEnabled?(reduced?0:Math.max(original,second)):original;for(const e of eyes)e.scaling.y=.088*(1-.82*blinkAmount);
   ribbon.rotation.z=.25+.09*Math.sin(t*2.4)+(hopping?.14*Math.sin(Math.PI*phase):0);
  }
- function inspect(){let min=Infinity,max=-Infinity,triangles=0;const parts=[];for(const m of meshes){if(m.isDisposed())continue;m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;min=Math.min(min,b.minimumWorld.y);max=Math.max(max,b.maximumWorld.y);triangles+=m.getTotalIndices()/3;parts.push({name:m.name,triangles:m.getTotalIndices()/3,min:b.minimumWorld.asArray(),max:b.maximumWorld.asArray()})}return {mode,near,hopping,hops,position:[...xy],lift:root.position.y,yaw,safe:safe(...xy),minY:Number.isFinite(min)?min:null,maxY:Number.isFinite(max)?max:null,triangles,meshes:parts.length,parts,events:events.slice(),disposed}}
+ function inspect(){let min=Infinity,max=-Infinity,triangles=0;const parts=[];for(const m of meshes){if(m.isDisposed())continue;m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;min=Math.min(min,b.minimumWorld.y);max=Math.max(max,b.maximumWorld.y);triangles+=m.getTotalIndices()/3;parts.push({name:m.name,triangles:m.getTotalIndices()/3,min:b.minimumWorld.asArray(),max:b.maximumWorld.asArray()})}return {mode,near,hopping,hops,blink:{enabled:blinkEnabled,clock,blend:blinkBlend,amount:blinkAmount,reduced:lastReduced,eyes:disposed?[]:eyes.map(e=>e.scaling.y)},position:[...xy],lift:root.position.y,yaw,safe:safe(...xy),minY:Number.isFinite(min)?min:null,maxY:Number.isFinite(max)?max:null,triangles,meshes:parts.length,parts,events:events.slice(),disposed}}
  function geometry(){return meshes.map(m=>{const p=m.getVerticesData(B.VertexBuffer.PositionKind),n=m.getVerticesData(B.VertexBuffer.NormalKind),i=m.getIndices();return {name:m.name,vertices:p.length/3,triangles:i.length/3,finite:p.every(Number.isFinite)&&n.every(Number.isFinite),validIndices:i.every(j=>j>=0&&j<p.length/3)}})}
  function dispose(){if(disposed)return;disposed=true;for(const m of casters)shadow.removeShadowCaster(m);root.dispose(false,false);for(const m of materials)m.dispose()}
  reset();return {update,reset,inspect,geometry,dispose}
