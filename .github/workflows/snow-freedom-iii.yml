@@ -1,0 +1,28 @@
+name: CELESTIA · SNOW FREEDOM III · Reachable snowfield
+on:
+  push:
+    branches: [experiment/snow-freedom-iii]
+permissions:
+  contents: read
+jobs:
+  snow-roam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code abb2744e0c30e9fb3bc1b62542b8f8aff53a0ce1 HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!tools/test-snow-freedom-iii.cjs' ':!.github/workflows/snow-freedom-iii.yml' ':!CONTEXT.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/world.js && node --check snow/boot.js && node --check tools/test-snow-freedom-iii.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-freedom-iii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-freedom-iii-evidence
+          path: evidence-snow-freedom-iii/
