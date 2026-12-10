@@ -170,7 +170,7 @@ const result=await B.SceneLoader.ImportMeshAsync('','',raw,scene,undefined,'.glb
 const loaded=result.meshes.filter(m=>m.getTotalVertices()>0),player=new B.TransformNode('Player runtime pivot',scene),parts=[];for(const m of loaded){const n=nodes.get(m.name)?.shift();if(!n)throw Error('missing original node '+m.name);if(n.extras.group==='PLAYER'){m.parent=player;m.position.set(0,0,0);m.receiveShadows=true;m.isPickable=false;parts.push({name:n.name,mesh:m,group:'PLAYER'});shadow.addShadowCaster(m)}else m.dispose(false,false)}
 for(const m of result.meshes.filter(m=>!m.getTotalVertices()&&!m.isDisposed()))m.dispose(false,false);
 if(!parts.length)throw Error('original player missing');const rig=createMiniRig(scene,parts,player);
-const smoothCamera=!['legacy','off'].includes(new URLSearchParams(location.search).get('vista'));let priorSafePitch=null;
+const smoothCamera=!['legacy','off'].includes(new URLSearchParams(window.location.search).get('vista'));let priorSafePitch=null;
 let follow=[0,0],cameraSafety={clearance:0,nearClearance:0,effectivePitch:.32,requestedPitch:.32},pos=[0,4.55],vel=[0,0],yaw=Math.PI,angle=.52,targetAngle=.52,pitch=.32,targetPitch=pitch,zoom=.85,targetZoom=.85,pan=[0,0,0],targetPan=[0,0,0],clock=0,prev=0,frames=0,rafSamples=[],requestedScale=1,cw0=0,ch0=0,lastMS=0,sky='day',menuOpen=false,joystick='floating',viewMode='orbit',stick=[0,0],stickId=null,stickOwner=null,stickOrigin=null,gesture=false,pinch=0;const pointers=new Map(),keys=new Set(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=(k,dt)=>1-Math.exp(-k*dt);
 const pad=$('pad'),knob=$('knob'),stage=$('stage');stage.dataset.joystick=joystick;
 
