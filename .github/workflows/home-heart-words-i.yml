@@ -1,0 +1,28 @@
+name: CELESTIA · HOME HEART WORDS I · 归心有语
+on:
+  push:
+    branches: [experiment/home-heart-words-i]
+permissions:
+  contents: read
+jobs:
+  home-words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 3ccd2b842b049c16b90bc806505ca960e9d3725a HEAD -- . ':!game.js' ':!assets-lock.json' ':!CONTEXT.md' ':!tools/test-home-heart-words-i.cjs' ':!.github/workflows/home-heart-words-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check game.js && node --check tools/test-home-heart-words-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-home-heart-words-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: home-heart-words-i-evidence
+          path: evidence-home-heart-words-i/
