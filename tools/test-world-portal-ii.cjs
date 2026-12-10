@@ -39,8 +39,14 @@ async function route(){await page.locator('#viewReset').tap();await wait(()=>Mat
  const exited=await snow();assert(exited.position[1]<4.19&&Math.abs(exited.position[0])<.15);
  await leg('ArrowRight',()=>window.snowState().position[0]>4.12);
  await leg('ArrowUp',()=>window.snowState().position[1]<-.36);
- // Correct only via real key input to the narrow clear corridor between the hearth seats and the porch guard.
- for(let i=0;i<8;i++){const z=(await snow()).position[1];if(z>=-.66&&z<=-.43)break;const k=z<-.66?'ArrowDown':'ArrowUp',f=(await snow()).frames;await page.keyboard.down(k);try{await page.waitForFunction(f=>window.snowState().frames>f,f,{polling:'raf',timeout:10000})}finally{await page.keyboard.up(k)}await wait(()=>Math.hypot(...window.snowState().velocity)<.035);row.stages.push({key:k,state:await snow()})}
+ // Software WebGL frames can be slow: use trusted analog touch rather than full-speed key pulses.
+ const cdp=await context.newCDPSession(page);try{for(let i=0;i<5;i++){const state=await snow(),z=state.position[1];if(z>=-.66&&z<=-.43)break;const sign=z<-.55?1:-1;
+ const pad=await page.evaluate(()=>{const e=document.getElementById('pad'),r=e.getBoundingClientRect(),fixed=snowState().joystick==='fixed';return {x:fixed?r.left+r.width/2:110,y:fixed?r.top+r.height/2:200,r:e.clientWidth/2-23}});
+ const power=.10,m=.12+.88*power;
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pad.x,y:pad.y}]});
+ try{await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:pad.x,y:pad.y+sign*pad.r*m}]});await page.waitForFunction(sign=>snowState().stick[1]*sign>.06,sign,{timeout:5000});
+ await page.waitForFunction(sign=>sign>0?snowState().position[1]>=-.59:snowState().position[1]<=-.51,sign,{polling:'raf',timeout:10000})}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+ await wait(()=>Math.hypot(...snowState().velocity)<.035);row.stages.push({key:'trusted-analog-correction',state:await snow()})}}finally{await cdp.detach()}
  const approach=await snow();assert(approach.position[1]>=-.70&&approach.position[1]<=-.42,JSON.stringify(approach.position));
  await leg('ArrowLeft',()=>window.snowState().position[0]<3.14);
  row.final={state:await snow(),portal:await portal()};await page.waitForFunction(()=>window.snowPortalState().near&&!document.getElementById('snowDoorOpen').hidden,{},{timeout:15000})}
