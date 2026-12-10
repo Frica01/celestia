@@ -19,7 +19,7 @@
   "union_files": {
     "index.html": "5c17f11a36f79d071e2603b5262279ba0b60dac2e4c302f590e29f07a1e57599",
     "peach/index.html": "2f03710c1be612077eece8ff7b68f4bdfc4bbd6fc60c1ae35b9648f527267656",
-    "snow/index.html": "1d53b3fa3665c559332a188c94639ba7c3209017b00fcfc171f15126d4d233bc",
+    "snow/index.html": "a0a276f10a064cc681f7f3dfbdb03b71039f93ddbcb48ea17ea6a81dd8967518",
     "world-gates.js": "3661caf1bc48dd4e759606d920a854d7ab0899f996432268b783047160419349",
     "sw.js": "34190eb2933e9f6103ee3726e8344f3eef7c13aec2d0f05cbea801b5d095f7f5"
   },
@@ -491,5 +491,24 @@
       "peach/index.html": "2f03710c1be612077eece8ff7b68f4bdfc4bbd6fc60c1ae35b9648f527267656"
     },
     "scope": "Independent 58 frames, 120 eye scale values exact. Integration real west bridge and four parking points, dialog/together/goodbye, original wheel/pan controls, open .114 and blink .04634252112188725 (amount .6698760284961659), exact native scales, seven screenshot hashes, three-world handoff, prior glints/fish/ice/rabbit retained, journal and disposal preserved, zero JS/HTTP. Close shots show fox side and tree canopy; screenshots not frame locked to eye sampling; phone/art clarity pending. Failed single-wheel test evidence retained."
+  },
+  "snow_bird_turn_i_trial": {
+    "candidate": "3a655552464f5153045aa4e98722f20e1405c636",
+    "verified_ci": 48626802827,
+    "feature_candidate": "3a1fc152bdd574b0b39c8d12b4ffad106bc89dd1",
+    "feature_ci": 48623590030,
+    "evidence_artifacts": [
+      16444636101,
+      16443119597
+    ],
+    "previous_publisher": "e8d71d9d1b1cb6bcef4c433ba6a71742d712b937",
+    "rollback_ref": "release/peach-fox-blink-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/world.js": "9b8c79156c878e068c6626fb75dd0225e7290882dbebb861b478281c3a42c6cf",
+      "snow/boot.js": "261c17cc50fe074c015664ebcbe8a5f8006e0c4a47a4cd160e8a58da5e8d78c8",
+      "snow/index.html": "a0a276f10a064cc681f7f3dfbdb03b71039f93ddbcb48ea17ea6a81dd8967518"
+    },
+    "scope": "Independent 63 frames, 260 native rotation comparisons exact, 36 hop samples, contact error 1.11e-16, 3 screenshot hashes. Integration 73 frames plus initial/close, 300 rotation comparisons exact, 19 watch and 31 hop samples, contact error 9.71e-17, actual approach and one bird cue, 13 tracks, 4 screenshot hashes, three-world transfer and prior fox/glints/ice/rabbit retained, old journal and disposal preserved, zero JS/HTTP. Near bird still small, physical phone and artistic readability pending."
   }
 }
