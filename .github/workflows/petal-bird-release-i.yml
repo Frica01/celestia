@@ -1,0 +1,34 @@
+name: CELESTIA · PETAL BIRD latest release integration
+on:
+  push:
+    branches: [experiment/petal-bird-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 8d89991e3b5962e5f1f5eb3f9f7f11480ca093d1 HEAD -- . ':!peach/world.js' ':!snow/world.js' ':!snow/sound.js' ':!peach/boot.js' ':!peach/index.html' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-petal-bird-release-i.cjs' ':!.github/workflows/petal-bird-release-i.yml'
+      - run: |
+          for p in peach/world.js snow/world.js snow/sound.js; do git show 4b2db1454b05df4c236a5927fa0e6539d1f8cfd6:$p | cmp - "$p" || exit 1; done
+          git show 8d89991e3b5962e5f1f5eb3f9f7f11480ca093d1:peach/boot.js | sed 's/world.js?v=peach-door-sound-i/world.js?v=peach-petal-response-i/' | cmp - peach/boot.js
+          git show 8d89991e3b5962e5f1f5eb3f9f7f11480ca093d1:peach/index.html | sed 's/boot.js?v=peach-swing-calm-i/boot.js?v=petal-bird-release-i/' | cmp - peach/index.html
+          git show 8d89991e3b5962e5f1f5eb3f9f7f11480ca093d1:snow/boot.js | sed 's/world.js?v=snow-rest-verses-i/world.js?v=snow-bird-call-i/;s/sound.js?v=snow-door-sound-i/sound.js?v=snow-bird-call-i/' | cmp - snow/boot.js
+          git show 8d89991e3b5962e5f1f5eb3f9f7f11480ca093d1:snow/index.html | sed 's/boot.js?v=snow-tracks-fade-i/boot.js?v=petal-bird-release-i/' | cmp - snow/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-petal-bird-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-petal-bird-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: petal-bird-release-i-evidence
+          path: evidence-petal-bird-release-i/

@@ -18,6 +18,9 @@ function createPeachLife(B,scene,engine,camera,player,stage,walkable,reduced,sou
  const petalCount=24,verts=new Float32Array(petalCount*12),indices=[],normals=new Float32Array(verts.length);for(let i=0;i<petalCount;i++){const k=i*4;indices.push(k,k+1,k+2,k,k+2,k+3);for(let j=0;j<4;j++)normals[(k+j)*3+1]=1}
  const petal=new B.Mesh('TAOTAO_petal_pool',scene);petal.material=pink;pink.backFaceCulling=false;pink.emissiveColor=pink.diffuseColor.scale(.11);petal.isPickable=false;petal.alwaysSelectAsActiveMesh=true;
  const vd=new B.VertexData();vd.positions=verts;vd.indices=indices;vd.normals=normals;vd.applyToMesh(petal,true);meshes.push(petal);
+ // Original 24-petal pool: bounded local wake, no new particles.
+ const petalWakeEnabled=new URLSearchParams(window.location.search).get('petalWake')!=='0',wake=new Float32Array(petalCount*2),petalBase=new Float32Array(petalCount*3);
+ let wakeMax=0,wakeCount=0;
  const phase=Array.from({length:petalCount},(_,i)=>({a:(i*2.399963)%6.283,q:(i*.618034)%1,r:.7+((i*17)%23)/23*1.7,s:.027+((i*7)%11)*.003}));
  const ui={hint:$('peachHint'),bubble:$('heroThought'),button:$('foxTalk'),dialog:$('foxDialog'),line:$('foxLine'),yes:$('foxYes'),no:$('foxNo'),close:$('foxClose'),toggle:$('thoughtMode')};
  let time=0,lastThought=-24,thoughtUntil=0,hintUntil=0,dialog=false,togetherUntil=0,goodbyeUntil=0,near=false,enabled=true,activeThought='',state='rest',distance=Infinity,paused=false,visibleThought=false,blocked=false,wasMenu=false,entered=false,lastOcclusion=-1,seen=new Set(),events=[],foxTurn=0,visit=0;
@@ -51,7 +54,14 @@ function createPeachLife(B,scene,engine,camera,player,stage,walkable,reduced,sou
  head.position.set(0,.56+body.position.y+(sniff?-.10:.0)+.012*Math.sin(t*2.3),.19+(sniff?.05:0));head.rotation.x=sniff?.26+.06*Math.sin(t*5):-.05;head.rotation.z=.04*Math.sin(t*.7);head.rotation.y=.10*Math.sin(t*.9);
  const blink=(t%4.7)>4.53;for(const e of eyes)e.scaling.y=blink?.013:.114;
  tail.rotation.y=(goodbyeUntil>time?.57:.20)*Math.sin(t*(goodbyeUntil>time?8:2.4));tail.rotation.x=.09*Math.sin(t*1.5);
- for(let i=0;i<petalCount;i++){const p=phase[i],q=(p.q+t*.075)%1,y=.13+(1-q)*4.35,x=-1.1+p.r*Math.cos(p.a)+.31*Math.sin(q*5+p.a),z=-2.1+p.r*Math.sin(p.a)+q*.58,theta=t*1.4+p.a,c=Math.cos(theta)*p.s,s=Math.sin(theta)*p.s,k=i*12;verts.set([x-c,y,z-s,x+s*.7,y+.021,z-c*.7,x+c,y+.012,z+s,x-s*.7,y-.013,z+c*.7],k)}
+ wakeMax=0;wakeCount=0;const wakeBlend=1-Math.exp(-5*dt);
+ for(let i=0;i<petalCount;i++){const p=phase[i],q=(p.q+t*.075)%1,y=.13+(1-q)*4.35,bx=-1.1+p.r*Math.cos(p.a)+.31*Math.sin(q*5+p.a),bz=-2.1+p.r*Math.sin(p.a)+q*.58,theta=t*1.4+p.a,c=Math.cos(theta)*p.s,s=Math.sin(theta)*p.s,k=i*12,j=i*2;
+  petalBase[i*3]=bx;petalBase[i*3+1]=y;petalBase[i*3+2]=bz;
+  const dx=bx-pos[0],dz=bz-pos[1],d=Math.hypot(dx,dz),u=Math.max(0,1-d/1.55),low=Math.max(0,Math.min(1,(2.35-y)/.95)),weight=petalWakeEnabled&&!reduced&&!paused&&moving&&d>.0001?.34*u*u*(3-2*u)*low:0;
+  if(!petalWakeEnabled||reduced||y>2.7){wake[j]=wake[j+1]=0}else{wake[j]+=(weight*dx/Math.max(d,.0001)-wake[j])*wakeBlend;wake[j+1]+=(weight*dz/Math.max(d,.0001)-wake[j+1])*wakeBlend;}
+  const mag=Math.hypot(wake[j],wake[j+1]);wakeMax=Math.max(wakeMax,mag);if(mag>.01)wakeCount++;const x=bx+wake[j],z=bz+wake[j+1];
+  verts.set([x-c,y,z-s,x+s*.7,y+.021,z-c*.7,x+c,y+.012,z+s,x-s*.7,y-.013,z+c*.7],k)
+ }
  petal.updateVerticesData(B.VertexBuffer.PositionKind,verts,false,false)
  }
  function place(){if(!activeThought||paused||dialog||!ui.hint.hidden){ui.bubble.hidden=true;visibleThought=false;return}
@@ -60,9 +70,9 @@ function createPeachLife(B,scene,engine,camera,player,stage,walkable,reduced,sou
  if(blocked||q.z<0||q.z>1||x<8||x>w-8||y<77||y>sh-65){ui.bubble.hidden=true;visibleThought=false;return}
  ui.bubble.hidden=false;const bw=ui.bubble.offsetWidth,bh=ui.bubble.offsetHeight;ui.bubble.style.left=Math.max(bw/2+12,Math.min(w-bw/2-12,x))+'px';ui.bubble.style.top=Math.max(75,Math.min(sh-78-bh,y-bh-8))+'px';visibleThought=true
  }
- function reset(){clear('return');visit++;idle=0;seen.clear();lastThought=time;hint('已回到云门 · 慢慢游览');log('reset',{visit})}
- function inspect(){return {time,state,near,distance,dialog,together:togetherUntil>time,goodbye:goodbyeUntil>time,thought:activeThought,visibleThought,hint:!ui.hint.hidden,paused,enabled,seen:[...seen],lastThought,visit,events:events.map(e=>({...e})),foxPosition:root.position.asArray(),foxYaw:root.rotation.y,head:head.position.asArray(),tail:tail.rotation.asArray(),pawY:paws.map(p=>{p.computeWorldMatrix(true);return p.getBoundingInfo().boundingBox.minimumWorld.y}),meshes:meshes.length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0),petals:petalCount,petalSample:Array.from(verts.slice(0,12)),finite:verts.every(Number.isFinite)}}
- hint('已抵达 · 世外桃源');return {update,place,reset,clear,inspect,meshes,materials};
+ function reset(){clear('return');wake.fill(0);wakeMax=wakeCount=0;visit++;idle=0;seen.clear();lastThought=time;hint('已回到云门 · 慢慢游览');log('reset',{visit})}
+ function inspect(){return {time,state,near,distance,dialog,together:togetherUntil>time,goodbye:goodbyeUntil>time,thought:activeThought,visibleThought,hint:!ui.hint.hidden,paused,enabled,seen:[...seen],lastThought,visit,events:events.map(e=>({...e})),foxPosition:root.position.asArray(),foxYaw:root.rotation.y,head:head.position.asArray(),tail:tail.rotation.asArray(),pawY:paws.map(p=>{p.computeWorldMatrix(true);return p.getBoundingInfo().boundingBox.minimumWorld.y}),meshes:meshes.length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0),petals:petalCount,petalWake:{enabled:petalWakeEnabled,reduced,max:wakeMax,count:wakeCount},petalSample:Array.from(verts.slice(0,12)),finite:verts.every(Number.isFinite)}}
+ hint('已抵达 · 世外桃源');return {update,place,reset,clear,inspect,meshes,materials,wakeEvidence:()=>({base:Array.from(petalBase),offset:Array.from(wake),max:wakeMax,count:wakeCount,enabled:petalWakeEnabled,reduced})};
 }
 
 (async()=>{'use strict';
@@ -176,7 +186,7 @@ for(const m of result.meshes.filter(m=>!m.getTotalVertices()&&!m.isDisposed()))m
 if(!parts.length)throw Error('original player missing');const rig=createMiniRig(scene,parts,player);
 let pos=[0,4.55],vel=[0,0],yaw=Math.PI,angle=.52,targetAngle=.52,pitch=Math.atan2(10.85,14),targetPitch=pitch,zoom=1,targetZoom=1,pan=[0,0,0],targetPan=[0,0,0],clock=0,prev=0,frames=0,rafSamples=[],requestedScale=1,cw0=0,ch0=0,lastMS=0,sky='day',menuOpen=false,joystick='floating',viewMode='orbit',stick=[0,0],stickId=null,stickOwner=null,stickOrigin=null,gesture=false,pinch=0;const pointers=new Map(),keys=new Set(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=(k,dt)=>1-Math.exp(-k*dt);
 const pad=$('pad'),knob=$('knob'),stage=$('stage');stage.dataset.joystick=joystick;
-const sound=createPeachSound();const life=createPeachLife(B,scene,engine,camera,player,stage,walkable,reduced,sound);window.peachSoundState=sound.inspect;swimmers=createPeachFish(B,scene,river);window.peachFishState=swimmers.inspect;swing=createPeachSwing(B,scene,player,parts,rig,reduced);window.peachSwingState=swing.inspect;for(const m of staticMeshes)if(m.material===mats.water)m.alphaIndex=10;
+const sound=createPeachSound();const life=createPeachLife(B,scene,engine,camera,player,stage,walkable,reduced,sound);window.peachSoundState=sound.inspect;window.peachPetalEvidence=life.wakeEvidence;swimmers=createPeachFish(B,scene,river);window.peachFishState=swimmers.inspect;swing=createPeachSwing(B,scene,player,parts,rig,reduced);window.peachSwingState=swing.inspect;for(const m of staticMeshes)if(m.material===mats.water)m.alphaIndex=10;
 function setSky(v){sky=v;stage.dataset.sky=v;hemi.intensity=v==='night'?.62:v==='dusk'?.53:.58;hemi.diffuse=C(v==='night'?'#bdccf8':v==='dusk'?'#ffe0ce':'#fff9ed');hemi.groundColor=C('#809b92');sun.intensity=v==='night'?.42:v==='dusk'?.57:.65;sun.diffuse=C(v==='night'?'#b8c8ff':v==='dusk'?'#ffd8be':'#fff7ed');mats.gold.emissiveColor=C('#f9d08b').scale(v==='night'?.75:.18);$('skyMode').textContent={day:'晴昼',dusk:'黄昏',night:'星夜'}[v]}
 setSky('day');
 function clearStick(){const id=stickId,owner=stickOwner;stickId=null;stickOwner=null;stickOrigin=null;stick=[0,0];knob.style.transform='';pad.classList.remove('engaged');pad.style.left='';pad.style.top='';pad.style.bottom='';if(id!==null&&owner?.hasPointerCapture(id))owner.releasePointerCapture(id)}
