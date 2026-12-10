@@ -19,7 +19,7 @@
   "union_files": {
     "index.html": "3bf172bf507255c881916406f5852f6a2c620ddb748f319fc5b6d493fa6e06eb",
     "peach/index.html": "d99d02a5b8cb67158a7e01ce5ca3066e2ffb4783e70249756beb17ae9cdb38f0",
-    "snow/index.html": "ca8d4f0a75ce02d9d96fed14fa6eeebba76141f0819ca92afd1223b557cb95a7",
+    "snow/index.html": "9a35826cac3c112fa35d701fbfc0c66f5b61e0422a6e2e119189179b6a4a8690",
     "world-gates.js": "8c851c6a22ed62090bc3fa79c092be5659fe21bbb7d433cf67552fec6d8b70ca",
     "sw.js": "5bd0bb676ad35c307c47dc50c3eee03bec486803cae13e4b5eb0977c197806ce"
   },
@@ -148,5 +148,22 @@
       "snow/world.js": "ed3b0e30af3955b1a49d8fdbc805edfc0f0fed5aea2aa646411847d7b351027e"
     },
     "scope": "96/96 terrain rays, ten ecology guard proxies, outer snowfield travel and bird watching, quiet encounter, 44860/45000 environment triangles, slope footprints, camera boundary and reset; phone and full collision/low-motion coverage pending"
+  },
+  "snow_vista_final_trial": {
+    "candidate": "c0b09bcbb0d1b16ac52e7b9f41a9b94cdb9d08c0",
+    "verified_ci": 48534156968,
+    "evidence_artifacts": [
+      16400507495
+    ],
+    "previous_publisher": "4416742b41221d5a35500eb5424abaa8205771b2",
+    "rollback_ref": "release/snow-freedom-iii-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/index.html": "9a35826cac3c112fa35d701fbfc0c66f5b61e0422a6e2e119189179b6a4a8690",
+      "snow/boot.js": "3c56df0e5bd15f3ef667a74839598bb64fa556ab2882ce2d07157a96b751e554",
+      "snow/world.js": "df5a08707c996ed1ebfa10ac9c50a87423c10deca17c8da0422bb54a76a293a0",
+      "snow/vista.js": "fa01c0b7b0fad722997d54c857ccd5d2ca65e97885b4d481010161c4b9265b89"
+    },
+    "scope": "A/B/C 183 frames, 19 full captures, exact raw RGBA zero drift and identical endpoint PNG, max pitch step 0.007821704201853408 rad, near clearance 0.25069186814697075, 96 rays, 10 guards, 44860/45000; physical phone comfort pending"
   }
 }
