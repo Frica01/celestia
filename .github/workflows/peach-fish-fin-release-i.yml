@@ -1,0 +1,29 @@
+name: CELESTIA · FISH FIN release integration
+on:
+  push:
+    branches: [experiment/peach-fish-fin-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 38b20558cc3a039529eec4a59efc5992993e8ae2 HEAD -- . ':!peach/fish.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-fish-fin-release-i.cjs' ':!.github/workflows/peach-fish-fin-release-i.yml'
+      - run: git show f2ec5bbfce4009f78c2fa310c114c684104af868:peach/fish.js | cmp - peach/fish.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/boot.js && node --check tools/test-peach-fish-fin-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-fish-fin-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-fish-fin-release-i-evidence
+          path: evidence-peach-fish-fin-release-i/
