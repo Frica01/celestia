@@ -1,7 +1,7 @@
 {
   "commit": "f128e7aefc57c44a25f173d4cafa4232c0c917db",
   "cache": "celestia-shell-world-portal-ii-v1",
-  "game_sha256": "77004e893a94c6b298e4eb62d243c9b15df86c5a47ae0e1b2406ce3806da0360",
+  "game_sha256": "e32822b71c4e92d968da57fd018b48659d0e4f16e59eef9933555fbdacd6af7f",
   "files": 25,
   "world_union": {
     "candidate": "005cbcdf61cec9cb1219adfb058bc8d322f8192f",
@@ -267,5 +267,23 @@
       "sw.js": "34190eb2933e9f6103ee3726e8344f3eef7c13aec2d0f05cbea801b5d095f7f5"
     },
     "scope": "463 walkable route samples, 2 reciprocal real transfers, 4 verified screenshot hashes, original door foley exactly once, both old scenes and engines disposed once, 0 residual loops and voices, 6 loops/1 unlock on return, preference equality, journal fixture unchanged, zero JS/HTTP errors; reused portal and PCM evidence; physical phone and subjective sound pending"
+  },
+  "home_heart_words_i_trial": {
+    "candidate": "1ad9fa190209de90032f11613f405f746f9f9d4a",
+    "verified_ci": 48589487103,
+    "feature_candidate": "09b5d3ffa8ba67022eda4e59e54f8aab5760cebb",
+    "feature_ci": 48586814226,
+    "evidence_artifacts": [
+      16425210917,
+      16425562115
+    ],
+    "previous_publisher": "392925e005baa003eb794c7a297c00908f04427d",
+    "rollback_ref": "release/portal-sound-union-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "game.js": "e32822b71c4e92d968da57fd018b48659d0e4f16e59eef9933555fbdacd6af7f",
+      "assets-lock.json": "badcea530f5d49627b4a16eddde8e19d9cbb87cb0f9c28ba4e96f20b11247509"
+    },
+    "scope": "Original Ayun contextual idle phrases, home day/dusk/night actual verification, three world startup and ordinary gates integration, 3 screenshot hashes, zero JS/HTTP errors; five other islands phrases not individually visited; unchanged geometry/audio/gates, lock only game.js record changed"
   }
 }
