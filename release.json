@@ -1,6 +1,6 @@
 {
   "commit": "f128e7aefc57c44a25f173d4cafa4232c0c917db",
-  "cache": "celestia-shell-quiet-journal-ii-v1",
+  "cache": "celestia-shell-world-portal-i-v1",
   "game_sha256": "77004e893a94c6b298e4eb62d243c9b15df86c5a47ae0e1b2406ce3806da0360",
   "files": 25,
   "world_union": {
@@ -17,11 +17,11 @@
     "previous_publisher": "962d59d758e71d1dc32ee1ccd4d5b5bc634b786f"
   },
   "union_files": {
-    "index.html": "3bf172bf507255c881916406f5852f6a2c620ddb748f319fc5b6d493fa6e06eb",
-    "peach/index.html": "d99d02a5b8cb67158a7e01ce5ca3066e2ffb4783e70249756beb17ae9cdb38f0",
-    "snow/index.html": "52ed176da7c981f4b293ed04b755b6a0edcacf75dfea9bc453da69f70bff0d42",
-    "world-gates.js": "8c851c6a22ed62090bc3fa79c092be5659fe21bbb7d433cf67552fec6d8b70ca",
-    "sw.js": "5bd0bb676ad35c307c47dc50c3eee03bec486803cae13e4b5eb0977c197806ce"
+    "index.html": "ba58a935835a0124ef6c8b042cbafdab0b477abf9ed28105e711d5b7a9972e89",
+    "peach/index.html": "2115cfe07e1e9bc2b2f8e1539779feb5976e2d61b73407d44d554b249989f0ef",
+    "snow/index.html": "0efe7d77a1d20537b23a57ece143a78721ea03900665257beb154230ed3d42f0",
+    "world-gates.js": "180a6f655c76137f753866c97cc05f4ba8c5125712ca1b1830d2b0eb68eeec44",
+    "sw.js": "dbc941e8f9e86d2fe8d3fb107db54e099605da1dd8e5d47381dc2c422f5e7bf1"
   },
   "union_root_files": 26,
   "world_union_ii": {
@@ -215,5 +215,29 @@
       "snow/world.js": "9002552ed4f3f247e9f704bfd200f307caed57c53982fd7e21dad35068d2b7ca"
     },
     "scope": "2 optional quiet-site journal saves; 13 screenshot hashes; draft/cancel/reload/12-page limit/corrupt fixture protection; unchanged v1 schema and shared world-gates; 4 zero position/yaw deltas; 844x390 and 667x375; audio running with 6 loops after closing; zero JS/HTTP errors; mobile IME and concurrent tabs not verified"
+  },
+  "world_portal_i_trial": {
+    "candidate": "e914943dd0b2c33dc1aea830db9de65129e45fea",
+    "verified_ci": 48575617078,
+    "evidence_artifacts": [
+      16416365525,
+      16418266092,
+      16418788180,
+      16419806185
+    ],
+    "previous_publisher": "bfd0d537e168cbc67105c93dbcc2b4baca79b262",
+    "rollback_ref": "release/snow-memory-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "index.html": "ba58a935835a0124ef6c8b042cbafdab0b477abf9ed28105e711d5b7a9972e89",
+      "peach/index.html": "2115cfe07e1e9bc2b2f8e1539779feb5976e2d61b73407d44d554b249989f0ef",
+      "snow/index.html": "0efe7d77a1d20537b23a57ece143a78721ea03900665257beb154230ed3d42f0",
+      "world-gates.js": "180a6f655c76137f753866c97cc05f4ba8c5125712ca1b1830d2b0eb68eeec44",
+      "sw.js": "dbc941e8f9e86d2fe8d3fb107db54e099605da1dd8e5d47381dc2c422f5e7bf1",
+      "snow/boot.js": "89661ca58c251addff9a9c16edd732f54c02c52f1a5f015c152fe0037a9043ca",
+      "snow/world.js": "55b4f912c61a40ca252050be22e9b77320611c410f4a6c6bd59bd5727801dbcc",
+      "snow/sound.js": "5b2f64871c3ea6fa806601af0d3fd04c7b2a611d157ed753c8cb204592d718f1"
+    },
+    "scope": "44998/45000 triangles; 430 dense walkable route samples, two real arrivals, 26 sampled hinge frames max error 1.317e-7 and sampled vertex-to-player distance >=.2988; dusk and night captures, 9 verified screenshots; two portals, 8 preference comparisons, original journal and normal gate, offline refusal, 2 scene/engine disposals and audio loops zero, 844x390 and 667x375 touch, no JS/HTTP errors; no full swept volume collision or physical phone validation"
   }
 }

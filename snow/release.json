@@ -28,11 +28,11 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "52ed176da7c981f4b293ed04b755b6a0edcacf75dfea9bc453da69f70bff0d42",
-    "snow/boot.js": "d6f991ede24f3cc0e88fcdb468d4c272e1b9b6c7b3e2176b349448bb79652bfa",
-    "snow/world.js": "9002552ed4f3f247e9f704bfd200f307caed57c53982fd7e21dad35068d2b7ca",
+    "snow/index.html": "0efe7d77a1d20537b23a57ece143a78721ea03900665257beb154230ed3d42f0",
+    "snow/boot.js": "89661ca58c251addff9a9c16edd732f54c02c52f1a5f015c152fe0037a9043ca",
+    "snow/world.js": "55b4f912c61a40ca252050be22e9b77320611c410f4a6c6bd59bd5727801dbcc",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
-    "snow/sound.js": "775ae613bc220c06d39eea233b793a792c8e8bf0f4f3dc2e006ec0af0caa92a7",
+    "snow/sound.js": "5b2f64871c3ea6fa806601af0d3fd04c7b2a611d157ed753c8cb204592d718f1",
     "snow/rabbit.js": "72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd",
     "snow/tracks.js": "296efa363420bf8d0c7c0a7c024b8fff9d5a8d7c886a93c8db6416814b70eec3",
     "snow/vista.js": "fa01c0b7b0fad722997d54c857ccd5d2ca65e97885b4d481010161c4b9265b89"
@@ -241,5 +241,29 @@
       "snow/world.js": "9002552ed4f3f247e9f704bfd200f307caed57c53982fd7e21dad35068d2b7ca"
     },
     "scope": "2 optional quiet-site journal saves; 13 screenshot hashes; draft/cancel/reload/12-page limit/corrupt fixture protection; unchanged v1 schema and shared world-gates; 4 zero position/yaw deltas; 844x390 and 667x375; audio running with 6 loops after closing; zero JS/HTTP errors; mobile IME and concurrent tabs not verified"
+  },
+  "world_portal_i_trial": {
+    "candidate": "e914943dd0b2c33dc1aea830db9de65129e45fea",
+    "verified_ci": 48575617078,
+    "evidence_artifacts": [
+      16416365525,
+      16418266092,
+      16418788180,
+      16419806185
+    ],
+    "previous_publisher": "bfd0d537e168cbc67105c93dbcc2b4baca79b262",
+    "rollback_ref": "release/snow-memory-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "index.html": "ba58a935835a0124ef6c8b042cbafdab0b477abf9ed28105e711d5b7a9972e89",
+      "peach/index.html": "2115cfe07e1e9bc2b2f8e1539779feb5976e2d61b73407d44d554b249989f0ef",
+      "snow/index.html": "0efe7d77a1d20537b23a57ece143a78721ea03900665257beb154230ed3d42f0",
+      "world-gates.js": "180a6f655c76137f753866c97cc05f4ba8c5125712ca1b1830d2b0eb68eeec44",
+      "sw.js": "dbc941e8f9e86d2fe8d3fb107db54e099605da1dd8e5d47381dc2c422f5e7bf1",
+      "snow/boot.js": "89661ca58c251addff9a9c16edd732f54c02c52f1a5f015c152fe0037a9043ca",
+      "snow/world.js": "55b4f912c61a40ca252050be22e9b77320611c410f4a6c6bd59bd5727801dbcc",
+      "snow/sound.js": "5b2f64871c3ea6fa806601af0d3fd04c7b2a611d157ed753c8cb204592d718f1"
+    },
+    "scope": "44998/45000 triangles; 430 dense walkable route samples, two real arrivals, 26 sampled hinge frames max error 1.317e-7 and sampled vertex-to-player distance >=.2988; dusk and night captures, 9 verified screenshots; two portals, 8 preference comparisons, original journal and normal gate, offline refusal, 2 scene/engine disposals and audio loops zero, 844x390 and 667x375 touch, no JS/HTTP errors; no full swept volume collision or physical phone validation"
   }
 }
