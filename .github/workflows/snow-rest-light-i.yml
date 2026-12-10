@@ -1,0 +1,28 @@
+name: CELESTIA · LIVING DETAILS VI · 灯火知心
+on:
+  push:
+    branches: [experiment/snow-rest-light-i]
+permissions:
+  contents: read
+jobs:
+  rest-light:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 38b20558cc3a039529eec4a59efc5992993e8ae2 HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-rest-light-i.cjs' ':!.github/workflows/snow-rest-light-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/world.js && node --check snow/boot.js && node --check tools/test-snow-rest-light-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-rest-light-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-rest-light-i-evidence
+          path: evidence-snow-rest-light-i/
