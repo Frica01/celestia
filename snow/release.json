@@ -28,11 +28,11 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "0efe7d77a1d20537b23a57ece143a78721ea03900665257beb154230ed3d42f0",
-    "snow/boot.js": "89661ca58c251addff9a9c16edd732f54c02c52f1a5f015c152fe0037a9043ca",
+    "snow/index.html": "2f0ae510662c26bfbfa03c9e18e03d1f5f0ade2259c6d20de6467a11f6ad774e",
+    "snow/boot.js": "a185d18d87453ba98f3f4ac8e45dc50b2b6aae00b4052b94d64f6ed761a148a8",
     "snow/world.js": "55b4f912c61a40ca252050be22e9b77320611c410f4a6c6bd59bd5727801dbcc",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
-    "snow/sound.js": "5b2f64871c3ea6fa806601af0d3fd04c7b2a611d157ed753c8cb204592d718f1",
+    "snow/sound.js": "ad7e4d20675f4feeae58ddc8623db175959b7d9c73722756d8ffb566e8060398",
     "snow/rabbit.js": "72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd",
     "snow/tracks.js": "296efa363420bf8d0c7c0a7c024b8fff9d5a8d7c886a93c8db6416814b70eec3",
     "snow/vista.js": "fa01c0b7b0fad722997d54c857ccd5d2ca65e97885b4d481010161c4b9265b89"
@@ -265,5 +265,33 @@
       "snow/sound.js": "5b2f64871c3ea6fa806601af0d3fd04c7b2a611d157ed753c8cb204592d718f1"
     },
     "scope": "44998/45000 triangles; 430 dense walkable route samples, two real arrivals, 26 sampled hinge frames max error 1.317e-7 and sampled vertex-to-player distance >=.2988; dusk and night captures, 9 verified screenshots; two portals, 8 preference comparisons, original journal and normal gate, offline refusal, 2 scene/engine disposals and audio loops zero, 844x390 and 667x375 touch, no JS/HTTP errors; no full swept volume collision or physical phone validation"
+  },
+  "portal_sound_union_i_trial": {
+    "candidate": "16321010bb2c9373800dedb0b2a67bfd9086c617",
+    "verified_ci": 48587312145,
+    "evidence_artifacts": [
+      16424138321,
+      16422578136,
+      16424611626
+    ],
+    "portal_candidate": "563728278348cb8993851e87d058ac1cf7fd2221",
+    "portal_ci": 48586413585,
+    "sound_candidate": "4aff879542bba0690c169e7a851c32851fc7f671",
+    "sound_ci": 48584171130,
+    "previous_publisher": "3ccd2b842b049c16b90bc806505ca960e9d3725a",
+    "rollback_ref": "release/world-portal-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "index.html": "5c17f11a36f79d071e2603b5262279ba0b60dac2e4c302f590e29f07a1e57599",
+      "peach/index.html": "fc6f4a540330e76edb1f1508fb895930a8222c1a1d93ba7189b584c6e8a76fda",
+      "peach/boot.js": "029a3ea14884e095f3e8f5b1244fd9b943ed14bb96e465b0abf4f6f344d3ee53",
+      "peach/world.js": "f8adc36c9efbfd3cc29ec701f0fce91e8c158947e8b0b89af9243b19ff73eaa4",
+      "snow/index.html": "2f0ae510662c26bfbfa03c9e18e03d1f5f0ade2259c6d20de6467a11f6ad774e",
+      "snow/boot.js": "a185d18d87453ba98f3f4ac8e45dc50b2b6aae00b4052b94d64f6ed761a148a8",
+      "snow/sound.js": "ad7e4d20675f4feeae58ddc8623db175959b7d9c73722756d8ffb566e8060398",
+      "world-gates.js": "3661caf1bc48dd4e759606d920a854d7ab0899f996432268b783047160419349",
+      "sw.js": "34190eb2933e9f6103ee3726e8344f3eef7c13aec2d0f05cbea801b5d095f7f5"
+    },
+    "scope": "463 walkable route samples, 2 reciprocal real transfers, 4 verified screenshot hashes, original door foley exactly once, both old scenes and engines disposed once, 0 residual loops and voices, 6 loops/1 unlock on return, preference equality, journal fixture unchanged, zero JS/HTTP errors; reused portal and PCM evidence; physical phone and subjective sound pending"
   }
 }
