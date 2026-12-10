@@ -1,4 +1,4 @@
-/* CELESTIA WORLD UNION III — seasonal echoes on a real return through the cloud gate. */
+/* CELESTIA QUIET JOURNAL II — revisit a remembered world and sky, without changing the journal. */
 'use strict';
 (()=>{const script=document.currentScript,kind=script?.dataset.world,root=new URL('./',script.src),$=id=>document.getElementById(id),stage=$('stage');if(!['home','peach','snow'].includes(kind)||!stage)return;
 const site=kind==='home'?[-1.65,1.65]:[0,4.55],radius=kind==='home'?1.35:1.30;
@@ -34,9 +34,9 @@ function validPrefs(p){return !!p&&Object.keys(allowed).every(k=>allowed[k].incl
 function readPrefs(s){return {quality:s.quality,joystick:kind==='home'?s.joystickMode:s.joystick,sky:kind==='home'?s.atmosphere?.sky:s.sky,view:$('panMode')?.getAttribute('aria-pressed')==='true'?'pan':'orbit'}}
 function showPassage(phase,to){passage.dataset.phase=phase;small.textContent=phase==='departing'?'云门 · 随风而行':'云门 · 已至';heading.textContent=destinations[to].label;line.textContent=phase==='departing'?'云海相送，山水有约':'不必匆忙，且随心漫游';passage.hidden=false;}
 function clearReceipt(){try{sessionStorage.removeItem(handoffKey)}catch{storageOK=false}}
-function takeReceipt(){try{const raw=sessionStorage.getItem(handoffKey);if(!raw)return null;sessionStorage.removeItem(handoffKey);const v=JSON.parse(raw);if(v.v!==2||v.to!==kind||v.from===kind||!destinations[v.from]||!Number.isFinite(v.at)||Date.now()-v.at<0||Date.now()-v.at>120000||!validPrefs(v.prefs))return null;return v}catch{storageOK=false;return null}}
-received=takeReceipt();if(received)showPassage('arriving',kind);
-function restorePrefs(s){if(!received)return;const p=received.prefs;for(const [key,id] of [['quality','quality'],['joystick','joystickMode'],['sky','skyMode'],['view','panMode']]){for(let i=0;i<3&&readPrefs(state()||s)[key]!==p[key];i++){$(id)?.click()}}
+function takeReceipt(){try{const raw=sessionStorage.getItem(handoffKey);if(!raw)return null;sessionStorage.removeItem(handoffKey);if(raw.length>1024)return null;const v=JSON.parse(raw);if(!v||v.v!==2||v.to!==kind||v.from===kind||!Object.hasOwn(destinations,v.from)||!Number.isFinite(v.at)||Date.now()-v.at<0||Date.now()-v.at>120000||!validPrefs(v.prefs))return null;if(v.intent!==undefined&&v.intent!=='journal')return null;if(v.intent!=='journal'&&v.from!=='home'&&kind!=='home')return null;return {v:2,from:v.from,to:kind,at:v.at,prefs:Object.fromEntries(Object.keys(allowed).map(k=>[k,v.prefs[k]])),...(v.intent==='journal'?{intent:'journal'}:{})}}catch{storageOK=false;return null}}
+received=takeReceipt();if(received){showPassage('arriving',kind);if(received.intent==='journal')line.textContent='山水有相逢，故景依然';}
+function restorePrefs(s){if(!received)return;const p=received.prefs;if(received.intent==='journal'&&kind==='home'&&s.atmosphere?.auto===true)$('skyAuto')?.click();for(const [key,id] of [['quality','quality'],['joystick','joystickMode'],['sky','skyMode'],['view','panMode']]){for(let i=0;i<3&&readPrefs(state()||s)[key]!==p[key];i++){$(id)?.click()}}
 applied=readPrefs(state()||s);
 }
 function hidePassage(){clearTimeout(arrivalTimer);passage.dataset.phase='';if(reduce){passage.hidden=true;return}arrivalTimer=setTimeout(()=>{passage.hidden=true},200)}
@@ -47,11 +47,14 @@ function state(){if(stopped||sceneDisposed)return null;return kind==='home'?wind
 // Root dream is the Star Dream Island object; only the two retreats expose a boolean dream flag.
 function quiet(s){return kind==='home'?(s?.atmosphere?.quiet===true||s?.horizon?.quiet===true):s?.dream===true}
 function available(s){return !!s&&s.frames>0&&!s.menuOpen&&!s.done&&!quiet(s)&&stage.dataset.swing!=='true'&&!s.life?.dialog&&!document.hidden&&$('loading')?.hidden&&$('rotatePrompt')?.hidden}
-function travel(to,viaMenu,event){const s=state();if(!choices.includes(to)||!ready||stopped||departing||!s||(kind!=='home'&&quiet(s))||stage.dataset.swing==='true')return;if(!viaMenu&&(!available(s)||Math.hypot(s.position[0]-site[0],s.position[1]-site[1])>radius+.05))return;
+function travel(to,viaMenu,event,revisit=null){const s=state(),isJournal=!!revisit;const permitted=isJournal?event?.isTrusted===true&&journalOpen&&s?.menuOpen&&Object.hasOwn(destinations,to)&&to!==kind&&allowed.sky.includes(revisit.sky)&&revisit.world===to&&!quiet(s)&&!s.done&&!s.life?.dialog:choices.includes(to);if(!permitted||!ready||stopped||departing||!s||(kind!=='home'&&quiet(s))||stage.dataset.swing==='true')return;if(!viaMenu&&(!available(s)||Math.hypot(s.position[0]-site[0],s.position[1]-site[1])>radius+.05))return;
 if(navigator.onLine===false){showNotice('云路暂歇 · 联网后再前往');return}
-departing=true;const prefs=readPrefs(s);lastPrefs=clone(prefs);travelRecord={v:2,from:kind,to,at:Date.now(),prefs};departureSnapshot={from:kind,to,viaMenu,position:[...s.position],walkable:s.walkable,preferences:clone(prefs),trusted:event?.isTrusted===true,at:performance.now()};try{if(validPrefs(prefs))sessionStorage.setItem(handoffKey,JSON.stringify(travelRecord));else clearReceipt()}catch{storageOK=false}
+const prefs=readPrefs(s),targetPrefs=isJournal?{...prefs,sky:revisit.sky}:prefs;const record={v:2,from:kind,to,at:Date.now(),prefs:targetPrefs,...(isJournal?{intent:'journal'}:{})};
+let saved=false;try{if(validPrefs(targetPrefs)){sessionStorage.setItem(handoffKey,JSON.stringify(record));saved=true}else clearReceipt()}catch{storageOK=false}
+if(isJournal&&!saved){clearReceipt();journalMessage.textContent='当前无法保存重游交接，请稍后再试。';return}
+departing=true;lastPrefs=clone(prefs);travelRecord=record;departureSnapshot={from:kind,to,viaMenu,position:[...s.position],walkable:s.walkable,preferences:clone(prefs),trusted:event?.isTrusted===true,at:performance.now(),...(isJournal?{intent:'journal',targetSky:revisit.sky}:{})};
 for(const b of document.querySelectorAll('#worldGate button,#worldGateMenu button'))b.disabled=true;
-closeJournal();showPassage('departing',to);const navigate=()=>{if(stopped)return;if(navigator.onLine===false){recover();return}try{location.assign(destinations[to].url);recoverTimer=setTimeout(recover,15000)}catch{recover()}};
+closeJournal();showPassage('departing',to);if(isJournal)line.textContent='旧景重游，山水有相逢';const navigate=()=>{if(stopped)return;if(navigator.onLine===false){recover();return}try{location.assign(destinations[to].url);recoverTimer=setTimeout(recover,15000)}catch{recover()}};
 if(reduce)navigate();else departTimer=setTimeout(navigate,180);
 }
 function makeButton(to,viaMenu){const b=document.createElement('button');b.type='button';b.id=(viaMenu?'gateMenu-':'gate-')+to;b.dataset.to=to;b.textContent=(to==='home'?'返回':'前往')+destinations[to].label;b.addEventListener('click',e=>travel(to,viaMenu,e));return b}
@@ -74,6 +77,20 @@ function readJournal(){
 function writeJournal(rows){try{localStorage.setItem(journalKey,JSON.stringify({v:1,rows}));return true}catch{return false}}
 function journalElement(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 function journalButton(id,txt){const b=journalElement('button','',txt);b.type='button';b.id=id;return b}
+function revisitJournal(id,event){
+ if(event?.isTrusted!==true||!journalOpen||departing)return;
+ const latest=readJournal(),row=latest.rows.find(x=>x.id===id),s=state();
+ if(latest.status!=='ok'||!row||!s||!s.menuOpen||!ready||stopped||sceneDisposed||quiet(s)||s.done||s.life?.dialog||stage.dataset.swing==='true'){renderJournal('此页暂时无法重游。');return}
+ if(row.world!==kind){
+  if(navigator.onLine===false){journalMessage.textContent='云路暂歇 · 联网后再重游';return}
+  travel(row.world,true,event,row);return;
+ }
+ // Same world: restore just the saved sky, with no position, camera or engine reset.
+ if(kind==='home'&&s.atmosphere?.auto===true)$('skyAuto')?.click();
+ for(let i=0;i<3&&readPrefs(state()||s).sky!==row.sky;i++)$('skyMode')?.click();
+ if(readPrefs(state()||s).sky!==row.sky){renderJournal('暂时无法恢复这一刻的天色。');return}
+ closeJournal();$('menuClose')?.click();showNotice('山水有相逢 · 重温此刻');
+}
 function currentJournalPage(){const s=state();if(!s||!ready||!s.menuOpen||departing||stopped||sceneDisposed)return null;const sky=readPrefs(s).sky;return Object.hasOwn(journalSkies,sky)?{world:kind,sky}:null}
 function renderJournal(message=''){
  const loaded=readJournal();journalRows=loaded.rows;journalStatus=loaded.status;
@@ -89,7 +106,9 @@ function renderJournal(message=''){
   const stamp=journalElement('time','journalDate',new Date(row.at).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'}));stamp.dateTime=new Date(row.at).toISOString();
   const remove=journalButton('journal-remove-'+row.id,'移除');remove.setAttribute('aria-label','移除这一页 · '+theme.title);let confirmed=false;
   remove.addEventListener('click',()=>{if(!confirmed){confirmed=true;remove.textContent='确认移除';return}const latest=readJournal();if(latest.status!=='ok'){renderJournal('无法读取原数据，未移除。');return}if(!writeJournal(latest.rows.filter(x=>x.id!==row.id))){renderJournal('未能保存更改，原游记保留。');return}renderJournal('这一页已移除。')});
-  content.append(title,note,stamp,remove);card.append(seal,content);journalList.append(card);
+  const revisit=journalButton('journal-revisit-'+row.id,row.world===kind?'重温天色':'重游此境');revisit.className='journalRevisit';revisit.setAttribute('aria-label',(row.world===kind?'重温天色 · ':'重游此境 · ')+theme.title+' · '+journalSkies[row.sky]);revisit.addEventListener('click',e=>revisitJournal(row.id,e));
+  const rowActions=journalElement('div','journalPageActions');rowActions.append(revisit,remove);
+  content.append(title,note,stamp,rowActions);card.append(seal,content);journalList.append(card);
  }
 }
 function closeJournal(){if(!journalBox)return;journalOpen=false;journalBox.hidden=true;journalToggle.setAttribute('aria-expanded','false');journalInput.value='';journalStatus='closed'}
@@ -108,7 +127,7 @@ function mountJournal(){
 #quietJournal .journalSeal{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:50%;font-size:16px;background:#dce9da;color:#58776a}
 #quietJournal [data-world="peach"] .journalSeal{background:#f4d6e2;color:#98637d}#quietJournal [data-world="snow"] .journalSeal{background:#d8eaf4;color:#527e94}
 #quietJournal .journalContent{min-width:0;flex:1}#quietJournal .journalTitle{font-size:13px}#quietJournal .journalNote{white-space:pre-wrap;font-size:14px;line-height:1.55;margin:5px 0}
-#quietJournal .journalDate{display:block;font-size:11px;color:#5f746c;margin-bottom:6px}#quietJournal .journalContent button{font-size:12px;background:#f9fbf6;color:#5c7165}
+#quietJournal .journalDate{display:block;font-size:11px;color:#5f746c;margin-bottom:6px}#quietJournal .journalContent button{font-size:12px;background:#f9fbf6;color:#5c7165}#quietJournal .journalPageActions{display:flex;gap:8px;flex-wrap:wrap}#stage #settingsMenu #quietJournal .journalRevisit{background:#dceadb;color:#355c49}
 `;document.head.append(css);
  const row=journalElement('div');row.id='quietJournalRow';row.append(journalElement('span','','三境游记'));journalToggle=journalButton('journalToggle','打开游记');journalToggle.setAttribute('aria-expanded','false');journalToggle.setAttribute('aria-controls','quietJournal');row.append(journalToggle);
  journalBox=journalElement('section');journalBox.id='quietJournal';journalBox.hidden=true;journalBox.setAttribute('aria-label','三境游记');

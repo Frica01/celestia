@@ -1,0 +1,27 @@
+name: CELESTIA Quiet Journal II revisits
+on:
+  push:
+    branches: [chapter/quiet-journal-ii]
+permissions:
+  contents: read
+jobs:
+  revisit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code eb06fe290e574dbd8fdf3c9d1746a25c09860161 HEAD -- . ':!world-gates.js' ':!index.html' ':!peach/index.html' ':!snow/index.html' ':!sw.js' ':!tools/test-quiet-journal-ii.cjs' ':!.github/workflows/quiet-journal-ii.yml' ':!design/QUIET-JOURNAL-II.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check world-gates.js && node --check sw.js && node --check tools/test-quiet-journal-ii.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-quiet-journal-ii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quiet-journal-ii-evidence
+          path: evidence-quiet-journal-ii/
