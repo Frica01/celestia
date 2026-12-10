@@ -29,4 +29,4 @@
 
 ## 按需索引
 上版完整CONTEXT固定于1a9cc8112ee2eb1fba9d2f829a4b83df909ebcb6:CONTEXT.md（blob 06a438bec2d79636322d5485dd40a98b20f35b32；SHA256 46b3da250c707664b0565f34fe721a9fd4399f26ffa1f909583651c5b00961c8），§1–3项目合同、§4开放风险、§5证据索引；仍有效细节按影响读取，历史状态不作新指令。原始八万字档案design/history/CONTEXT-pre-convergence.md，旧发布归档design/history/pages-v2-legacy.yml；三境release.json为运行哈希/证据索引。保留全部历史与失败，不默认全文加载。
-下一步：踏雪寻幽 I/II（独立候选待验）。为什么：真人选C、极低视角穿模、希望雪地奔跑；解决：安全镜头、连续地形采样、1.5倍长宽活动区、贴地足迹；修改：雪境world/tracks/加载及顺序专项。技术门禁通过后获授权固定入口测试；详情design/SNOW-FREEDOM.md。
+下一步：踏雪寻幽 I/II（两次启动初始化失败，已精准修复待验）。为什么：真人选C、极低视角穿模、希望雪地奔跑；解决：安全镜头、连续地形采样、1.5倍长宽活动区、贴地足迹；修改：雪境world/tracks/加载及顺序专项。技术门禁通过后获授权固定入口测试；详情design/SNOW-FREEDOM.md。

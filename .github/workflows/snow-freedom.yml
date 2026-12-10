@@ -1,7 +1,7 @@
 name: CELESTIA · SNOW FREEDOM I-II · camera and slope
 on:
   push:
-    branches: [experiment/snow-freedom-i-ii]
+    branches: [experiment/snow-freedom-i-ii, fix/snow-freedom-init-order]
 permissions:
   contents: read
 jobs:
@@ -13,11 +13,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: git diff --exit-code d06f9eb21591452ecadcd5d5b07db08d477ecba4 HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!snow/tracks.js' ':!tools/test-snow-freedom.cjs' ':!.github/workflows/snow-freedom.yml' ':!design/SNOW-FREEDOM.md' ':!CONTEXT.md'
+      - run: git diff --exit-code d06f9eb21591452ecadcd5d5b07db08d477ecba4 HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!snow/tracks.js' ':!tools/test-snow-freedom.cjs' ':!tools/test-snow-freedom-init.cjs' ':!.github/workflows/snow-freedom.yml' ':!design/SNOW-FREEDOM.md' ':!CONTEXT.md'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node --check snow/world.js && node --check snow/tracks.js && node --check snow/boot.js && node --check tools/test-snow-freedom.cjs
+      - run: node tools/test-snow-freedom-init.cjs
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
       - run: node tools/test-snow-freedom.cjs

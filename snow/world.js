@@ -16,12 +16,16 @@ function custom(name,p,idx,material,cast=false,up=false){const n=[];B.VertexData
 function grid(name,rows,material,cast=false,up=true){const p=rows.flat(2),idx=[],w=rows[0].length;for(let j=0;j<rows.length-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i,b=a+1,c=a+w,d=c+1;idx.push(a,c,b,b,c,d)}return custom(name,p,idx,material,cast,up)}
 
 const rx=8.2,rz=6.3,TAU=Math.PI*2;
+// Mode is configured before any scene-generation callback; expanded physics is activated only after the terrain exists.
+const freedomEnabled=new URLSearchParams(window.location.search).get('freedom')!=='0';
+let terrainMode='grounded',groundReady=false;
+const expandedGround=()=>groundReady&&terrainMode==='grounded'&&freedomEnabled;
 const grove=[[-5.95,-2.4,1.05],[-5.95,2.25,1.05],[6.45,-2.6,1.0],[5.95,2.6,.9],[-1.1,-5.35,.85]];
 const hx=2.75,hz=-2.75,px=-1.65,pz=-.05,prx=2.0,prz=1.43,seats=[[3.38,.1],[1.46,1.21],[2.50,1.38]],lanterns=[[-3.8,2.8],[5.15,1.5],[.3,-2.85]];
 function bridgeAt(){return false}
-function height(x,z){return terrainMode==='grounded'&&freedomEnabled?groundHeight(x,z):0}
+function height(x,z){return expandedGround()?groundHeight(x,z):0}
 function walkable(x,z){
- if(!Number.isFinite(x+z)||(x/(rx*(terrainMode==='grounded'&&freedomEnabled?1.5:1)-.40))**2+(z/(rz*(terrainMode==='grounded'&&freedomEnabled?1.5:1)-.40))**2>1)return false;
+ if(!Number.isFinite(x+z)||(x/(rx*(expandedGround()?1.5:1)-.40))**2+(z/(rz*(expandedGround()?1.5:1)-.40))**2>1)return false;
  if(((x-px)/(prx+.24))**2+((z-pz)/(prz+.24))**2<1)return false;
  if(Math.abs(x-hx)<1.88&&z>hz-1.58&&z<hz+1.7)return false;
  if(Math.hypot(x-2.1,z-.1)<.78||seats.some(([a,b])=>Math.hypot(x-a,z-b)<.48)||lanterns.some(([a,b])=>Math.hypot(x-a,z-b)<.35))return false;
@@ -92,7 +96,6 @@ const oldCliff=staticMeshes.find(q=>q.name==='SNOW_ART_'+mats.rock.name+'|false'
 if(!oldCliff)throw Error('ground lab: original cliff missing');
 const oldClouds=dynamic.filter(o=>o.kind==='cloud').map(o=>o.q);
 const groundRings=[1,1.045,1.13,1.26,1.48,1.8,2.4,3.2,4.6,6.5,9,12];
-const freedomEnabled=new URLSearchParams(window.location.search).get('freedom')!=='0';
 const groundHeights=[0,0,.36,.64,.40,freedomEnabled?1.10:-.18,-1.55,-4.4,-9.2,-16.3,-25.8,-39];
 const groundN=72,groundP=[],groundI=[],groundC=[],groundUV=[];
 for(let j=0;j<groundRings.length;j++)for(let i=0;i<groundN;i++){
@@ -115,7 +118,7 @@ if(groundNormals.filter((_,i)=>i%3===1).reduce((a,b)=>a+b,0)<0){for(let i=0;i<gr
 const groundMesh=new B.Mesh('SNOW_CONTINUOUS_VALLEY',scene),groundVD=new B.VertexData();
 groundVD.positions=groundP;groundVD.indices=groundI;groundVD.normals=groundNormals;groundVD.colors=groundC;groundVD.uvs=groundUV;groundVD.applyToMesh(groundMesh);
 groundMesh.material=mats.snow.clone('SNOW_ground_continuation');groundMesh.material.backFaceCulling=true;groundMesh.isPickable=false;groundMesh.checkCollisions=false;groundMesh.receiveShadows=false;
-let terrainMode='grounded';
+groundReady=true;
 function setTerrainMode(mode){if(!['isolated','floating','grounded'].includes(mode))throw Error('unknown terrain mode');terrainMode=mode;const grounded=mode==='grounded';oldCliff.setEnabled(!grounded);for(const q of oldClouds)q.setEnabled(!grounded);groundMesh.setEnabled(grounded);vista.enable(mode!=='isolated');}
 window.snowTerrainMode=setTerrainMode;window.snowGroundHeight=groundHeight;
 window.snowTerrainState=()=>{const p=groundMesh.getVerticesData(B.VertexBuffer.PositionKind),n=groundMesh.getVerticesData(B.VertexBuffer.NormalKind),idx=groundMesh.getIndices();let seam=0,minArea=Infinity;
