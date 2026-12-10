@@ -28,7 +28,7 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "f1003da19c6866426cf80fdeca1d13bb1ba22d5d1da2c553fe3d55f9b4d38107",
+    "snow/index.html": "75cfd6997e052e02f634e5029a894ff5a70bf27a65be69e7d674d746864ad7d8",
     "snow/boot.js": "42d1ca4ed35e61cab7d3624c33a9a6e4f3e6732b466933aaade8d615248d5ae4",
     "snow/world.js": "bfe9f0a18a8a3b1402a05df4ae1c9cf616586d4b6c94d29fa9d01a7bd65f3c46",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
@@ -69,5 +69,14 @@
     ],
     "previous_publisher": "dbb4a55e4c3c6832877f294a2b08611729850f46",
     "scope": "actual seasonal return A/B/A images, sampled motion, mesh topology, natural-expiry cleanup, reduced motion and direct entry"
+  },
+  "quiet_journal_i": {
+    "candidate": "a55dc5836158d998855bccdeba311baabe79c5a9",
+    "verified_ci": 48450822938,
+    "evidence_artifacts": [
+      16357062439
+    ],
+    "previous_publisher": "d6c6bf87d247687fd6e7b65089f4d51980690d57",
+    "scope": "three actual journal entries, cross-world persistence, reload, two-step deletion, capacity and invalid storage guards, literal HTML text and narrow landscape layout"
   }
 }

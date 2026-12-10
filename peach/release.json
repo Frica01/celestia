@@ -30,7 +30,7 @@
     16310666452
   ],
   "files": {
-    "peach/index.html": "9dbf837fc6d7661ae0d850afa9e7dbe1d56e44730b8cf5cdaefbac6ec69f155c",
+    "peach/index.html": "b2bb78989daf85e558744d379b125ecbfdb034720a7ed959f7313a53d3035ea7",
     "peach/boot.js": "a901f942392ee6498f3fa38f87fe4dd31a7eb03cb4b85a332892a85b7f516e7e",
     "peach/world.js": "14e322174f15397b538918eaa2505f03be172ba8b1a02845abf4f92e9eca1cbd",
     "peach/sound.js": "d4c36dbbf91855bdc398e76459e4ab11e298fa683c3e7dfdae3f107c70ffc770",
@@ -78,5 +78,14 @@
     ],
     "previous_publisher": "dbb4a55e4c3c6832877f294a2b08611729850f46",
     "scope": "actual seasonal return A/B/A images, sampled motion, mesh topology, natural-expiry cleanup, reduced motion and direct entry"
+  },
+  "quiet_journal_i": {
+    "candidate": "a55dc5836158d998855bccdeba311baabe79c5a9",
+    "verified_ci": 48450822938,
+    "evidence_artifacts": [
+      16357062439
+    ],
+    "previous_publisher": "d6c6bf87d247687fd6e7b65089f4d51980690d57",
+    "scope": "three actual journal entries, cross-world persistence, reload, two-step deletion, capacity and invalid storage guards, literal HTML text and narrow landscape layout"
   }
 }
