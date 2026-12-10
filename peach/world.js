@@ -205,7 +205,7 @@ function portalNear(){return portalEnabled&&walkable(...pos)&&Math.abs(pos[0]-(h
 function portalDeparting(){return !!window.celestiaGateState?.().passage.departing}
 function closePortal(){if(!portalOpen)return;portalOpen=false;release();$('peachDoorChoices').hidden=true;stage.dataset.portal='false'}
 function portalReady(){return portalNear()&&!menuOpen&&!dream&&!swing.active&&!life.inspect().dialog&&!document.hidden&&$('loading').hidden&&$('rotatePrompt').hidden&&window.celestiaGateState?.().ready&&!portalDeparting()}
-$('peachDoorOpen').onclick=e=>{if(!e.isTrusted||portalOpen||!portalReady())return;release();life.clear('portal');portalOpen=true;stage.dataset.portal='true';$('peachDoorChoices').hidden=false;sound.onLife('thought',{id:'bridge'})};
+$('peachDoorOpen').onclick=e=>{if(!e.isTrusted||portalOpen||!portalReady())return;release();life.clear('portal');portalOpen=true;stage.dataset.portal='true';$('peachDoorChoices').hidden=false;sound.onLife('portal')};
 $('peachDoorCancel').onclick=e=>{if(e.isTrusted&&!portalDeparting())closePortal()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&portalOpen&&!portalDeparting()){e.preventDefault();closePortal()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!portalDeparting())closePortal()});

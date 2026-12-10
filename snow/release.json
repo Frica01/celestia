@@ -311,5 +311,25 @@
       "assets-lock.json": "badcea530f5d49627b4a16eddde8e19d9cbb87cb0f9c28ba4e96f20b11247509"
     },
     "scope": "Original Ayun contextual idle phrases, home day/dusk/night actual verification, three world startup and ordinary gates integration, 3 screenshot hashes, zero JS/HTTP errors; five other islands phrases not individually visited; unchanged geometry/audio/gates, lock only game.js record changed"
+  },
+  "peach_door_sound_i_trial": {
+    "candidate": "bf21809b87d60f17d09f48162c9ca8972d5ad681",
+    "verified_ci": 48594108383,
+    "feature_candidate": "f4c60da4f5a23ff0da2190eaf645a4cdbf47270d",
+    "feature_ci": 48589672468,
+    "evidence_artifacts": [
+      16425359853,
+      16428476525
+    ],
+    "previous_publisher": "8c44a5287b35f9d7b1bebfd8687579d916a6db06",
+    "rollback_ref": "release/home-heart-words-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/sound.js": "807548af39e75e30c5bd21ec209480951cdd9a203d4299f8e1895809ab030bae",
+      "peach/world.js": "261d4f8bb7512b90b940e97b1cba136687160ea70f80fccf741090bb104c8fe3",
+      "peach/boot.js": "25acdee9ea752be5eca13bc0b07099276f6d89cb6367b95e36913d87dda1ac20",
+      "peach/index.html": "ce98062ab060a08723706d13d8eff93ff9814a72e17b0628d27c161c3fb63940"
+    },
+    "scope": "4 exact accepted runtime blobs; 248 route samples; original door PCM and native event retained; peach-to-snow and home arrival, 3 verified screenshot hashes; old scene/engine disposal, zero residual sources, journal unchanged, zero JS/HTTP; subjective audio and phone pending"
   }
 }
