@@ -30,9 +30,9 @@
     16310666452
   ],
   "files": {
-    "peach/index.html": "3fb23b9e19925a619d872b69202685c04152a4d499e8f3c7d8d22c499eefe520",
-    "peach/boot.js": "6ac1c546375ef564dc0dc93439c0fbf65e2c7824a1bb26d9fc7b9fe5758fad43",
-    "peach/world.js": "261d4f8bb7512b90b940e97b1cba136687160ea70f80fccf741090bb104c8fe3",
+    "peach/index.html": "6a058c7ba9c505e596aee974e3738e1181cf2e6c42cb911d5c22bc9cf6deba10",
+    "peach/boot.js": "026bb5ff14ada24f54b524e5069f53668bb38e03d32b91eb4478a0059300d9b5",
+    "peach/world.js": "cc3eaa5f5bef2f2f9dfd5ba751994425f718a3038395da3996f3f327fd86667b",
     "peach/sound.js": "807548af39e75e30c5bd21ec209480951cdd9a203d4299f8e1895809ab030bae",
     "peach/fish.js": "4bdd8764c540220647384eb4b32966b6ef498f4d2d74aaf8dc45f9920a49d478",
     "peach/swing.js": "c7afa9ff8d2ecfd96a8a7b76f4125390792fa2c3366d4126dc788e0dcf7ae5f7"
@@ -401,5 +401,34 @@
       "snow/index.html": "cb9fc5642777d7d25b8cb0e49efac463235845e1ad52146ff0009b577773cafe"
     },
     "scope": "Exact three accepted runtime files. 48 footprint samples, 8 verified images, native alpha error below 3e-8, contact below 1e-7, six prints per group expire to zero. Three-world integration 3 verified screenshots and 8 fresh prints, original butterflies/swing/poems/foley/fixture retained, zero JS/HTTP. Subjective subtle visual gain pending."
+  },
+  "petal_bird_release_i_trial": {
+    "candidate": "faa36406104f0bae546049ca5cc7e394edcba83e",
+    "verified_ci": 48607986445,
+    "petal_candidate": "1924a8b09b21b0679d6c66074633d064b5323c5e",
+    "petal_ci": 48599907947,
+    "bird_candidate": "31153e4472f52f02af7e3759bcb6c3c6d5093a38",
+    "bird_ci": 48600298974,
+    "original_union": "4b2db1454b05df4c236a5927fa0e6539d1f8cfd6",
+    "original_union_ci": 48606850374,
+    "evidence_artifacts": [
+      16431945226,
+      16432255068,
+      16434426112,
+      16433604053
+    ],
+    "previous_publisher": "8d89991e3b5962e5f1f5eb3f9f7f11480ca093d1",
+    "rollback_ref": "release/snow-tracks-fade-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/world.js": "cc3eaa5f5bef2f2f9dfd5ba751994425f718a3038395da3996f3f327fd86667b",
+      "peach/boot.js": "026bb5ff14ada24f54b524e5069f53668bb38e03d32b91eb4478a0059300d9b5",
+      "peach/index.html": "6a058c7ba9c505e596aee974e3738e1181cf2e6c42cb911d5c22bc9cf6deba10",
+      "snow/world.js": "ae00d849017100bcac72ba60c714e508de282fe77d2c4c019a430f1461ee9cd1",
+      "snow/sound.js": "08bb9936498ea3124dbe96f1a12d58229c2fbd9df2ec7e334cfc87a37e553052",
+      "snow/boot.js": "f9f06a73f14f2887571489063642032a7fd67231378a93c84e2ecf0d26a98ba4",
+      "snow/index.html": "e428fc7a6004d797430425c3a22bc5e7ba27dc3a80fc49069a1e192ce4e10e9c"
+    },
+    "scope": "Three exact runtime files and four coordinated loader entries; 248 route probes, 13 actual safe tracks, peach foley, bird encounter, night poem/draft cancel, home return, original swing and footprint versioned requests, zero JS/HTTP. Six screenshots visually reviewed, independently hashed. Reused original petal and bird evidence; physical phone acceptance pending."
   }
 }
