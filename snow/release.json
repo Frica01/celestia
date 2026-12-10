@@ -28,9 +28,9 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "d936c4cde31848dc5ffecf4786362802152aed17f4017b749d803a92b3c2907f",
-    "snow/boot.js": "4a98f20711b109249566d93098732d6d7f5026548c075aea9156f09bd10fa097",
-    "snow/world.js": "c3b610b8e644f0765093f5236769c6faff00ebc2adbed765af055c0b2c078d5f",
+    "snow/index.html": "0d80e106b659dae216059d8cab9b6f8ad54da06ce7c36dfc0158aef72c08bb90",
+    "snow/boot.js": "f542b7178feb1d98867e17b5113bb6c9526f87121b0ca51b159047b4914c3efc",
+    "snow/world.js": "92d4fd00d36c64f4414ca60cd8526881ddb5c220c2e07c0a3fbd6cb46b309664",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
     "snow/sound.js": "9c85995f68e2803a09d55ca034e39a1dc0e355cd09c8f6a6b8aa0a78e4e0b303",
     "snow/rabbit.js": "72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd",
@@ -106,5 +106,21 @@
       "snow/vista.js": "71babf49381f3f0475db656657c8ab3272581b5414ba1e6397e0b00009fc6953"
     },
     "scope": "exact snow-only palette-fixed 2.5D candidate; real browser technical checks passed, artistic approval and physical device performance pending"
+  },
+  "snow_ground_trial": {
+    "candidate": "c9f00be17c4517f768a557eeca4a131bcdb39de5",
+    "verified_ci": 48493987035,
+    "evidence_artifacts": [
+      16374759558
+    ],
+    "previous_publisher": "1ad8a6e8ef5b253f90dc93243fe4d9c8bc46be3d",
+    "rollback_ref": "release/grand-vision-scroll-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/index.html": "0d80e106b659dae216059d8cab9b6f8ad54da06ce7c36dfc0158aef72c08bb90",
+      "snow/boot.js": "f542b7178feb1d98867e17b5113bb6c9526f87121b0ca51b159047b4914c3efc",
+      "snow/world.js": "92d4fd00d36c64f4414ca60cd8526881ddb5c220c2e07c0a3fbd6cb46b309664"
+    },
+    "scope": "grounded snow terrain, same playable area and previous vista; real browser technical gate passed; low pitch exposes terrain underside and software RAF regression; human mobile art/performance pending"
   }
 }
