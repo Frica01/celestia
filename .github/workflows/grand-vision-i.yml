@@ -1,7 +1,7 @@
 name: CELESTIA GRAND VISION I · actual snow vista
 on:
   push:
-    branches: [chapter/grand-vision-i, fix/grand-vision-i-roof, fix/grand-vision-i-composition]
+    branches: [chapter/grand-vision-i, fix/grand-vision-i-roof, fix/grand-vision-i-composition, experiment/grand-vision-i-scroll]
 permissions:
   contents: read
 jobs:
@@ -26,3 +26,14 @@ jobs:
         with:
           name: grand-vision-i-vista-evidence
           path: evidence-grand-vision-i/
+      - name: Pack local three-world trial
+        if: success()
+        run: |
+          mkdir -p trial
+          git archive HEAD | tar -x -C trial
+          printf '%s\n' 'Run from this directory: python -m http.server 8000' 'Open http://localhost:8000/snow/ in Chrome. For phone use same-LAN HTTPS if needed; plain LAN HTTP may fail crypto.subtle.' 'Experimental version; does not change the online release.' > trial/LOCAL-TRIAL.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: grand-vision-i-local-trial
+          path: trial/
