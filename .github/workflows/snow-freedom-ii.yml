@@ -1,0 +1,28 @@
+name: CELESTIA · SNOW FREEDOM II · slope evidence completion
+on:
+  push:
+    branches: [fix/snow-freedom-ii-sampling]
+permissions:
+  contents: read
+jobs:
+  snow-freedom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 3dfb95ddbd8d35990928f003c719fdb3e9f16142 HEAD -- . ':!tools/test-snow-freedom-ii.cjs' ':!.github/workflows/snow-freedom-ii.yml' ':!design/SNOW-FREEDOM.md' ':!CONTEXT.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/world.js && node --check snow/tracks.js && node --check snow/boot.js && node --check tools/test-snow-freedom-ii.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-freedom-ii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-freedom-ii-evidence
+          path: evidence-snow-freedom-ii/
