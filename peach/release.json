@@ -150,5 +150,21 @@
       "snow/tracks.js": "296efa363420bf8d0c7c0a7c024b8fff9d5a8d7c886a93c8db6416814b70eec3"
     },
     "scope": "exact tested snow camera safety and expanded walkable slope, atomic running-frame evidence, 24 rays and surface footprints, boundary/reset; mobile art and performance pending"
+  },
+  "snow_soul_ii_trial": {
+    "candidate": "be4e69c4a4277c3c4e0c737921d7faa487548122",
+    "verified_ci": 48519528456,
+    "evidence_artifacts": [
+      16388729663
+    ],
+    "previous_publisher": "38803c022d838ac99b1abe6e67e69bb92760c83d",
+    "rollback_ref": "release/snow-freedom-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/index.html": "aed1aa0756c8594cec9e6c1c767d7ecca0fd5cca98e7d23dd835b6c6f2ea2008",
+      "snow/boot.js": "9b4b1c664dbb06efe1d6180fe2cb070eaad3565cb5e6d769ef9c26687bc2f362",
+      "snow/world.js": "686a053693faa3834315255aa2f4ce2fb1795a61db8a816f4de006504a869bee"
+    },
+    "scope": "snow ecology A/B, day/dusk/night, sway and hop samples, 44860/45000 environmental triangles, slope/rays/footprint/boundary/reset; real phone and detailed quiet-mode ecology pending"
   }
 }
