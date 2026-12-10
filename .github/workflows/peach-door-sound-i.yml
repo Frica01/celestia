@@ -1,0 +1,28 @@
+name: CELESTIA · PEACH DOOR SOUND I · 桃居轻响
+on:
+  push:
+    branches: [experiment/peach-door-sound-i]
+permissions:
+  contents: read
+jobs:
+  peach-door-sound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 16321010bb2c9373800dedb0b2a67bfd9086c617 HEAD -- . ':!peach/sound.js' ':!peach/world.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-door-sound-i.cjs' ':!.github/workflows/peach-door-sound-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/sound.js && node --check peach/world.js && node --check peach/boot.js && node --check tools/test-peach-door-sound-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-door-sound-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-door-sound-i-evidence
+          path: evidence-peach-door-sound-i/
