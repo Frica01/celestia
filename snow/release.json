@@ -536,5 +536,24 @@
       "snow/index.html": "a0a276f10a064cc681f7f3dfbdb03b71039f93ddbcb48ea17ea6a81dd8967518"
     },
     "scope": "Independent 63 frames, 260 native rotation comparisons exact, 36 hop samples, contact error 1.11e-16, 3 screenshot hashes. Integration 73 frames plus initial/close, 300 rotation comparisons exact, 19 watch and 31 hop samples, contact error 9.71e-17, actual approach and one bird cue, 13 tracks, 4 screenshot hashes, three-world transfer and prior fox/glints/ice/rabbit retained, old journal and disposal preserved, zero JS/HTTP. Near bird still small, physical phone and artistic readability pending."
+  },
+  "peach_fish_fin_i_trial": {
+    "candidate": "d01881a6dbbb24cbaa31d9e1e3c0668db771ad4c",
+    "verified_ci": 48627892257,
+    "feature_candidate": "f2ec5bbfce4009f78c2fa310c114c684104af868",
+    "feature_ci": 48626153343,
+    "evidence_artifacts": [
+      16443123916,
+      16445987082
+    ],
+    "previous_publisher": "38b20558cc3a039529eec4a59efc5992993e8ae2",
+    "rollback_ref": "release/snow-bird-turn-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/fish.js": "1771a7dee29ce66c8bd201d4dc78d3ec9f0546a94c1be6be8d199f712606c6d5",
+      "peach/boot.js": "569b407dd61acf7b63203360bb33f198d80f2bdb1091d744fd390a113b6af85f",
+      "peach/index.html": "e30a221d832357dc7ba7616bc644d1f939a75e98a7b5224f040d0ede87391582"
+    },
+    "scope": "Independent 40 frames and two controls, 6804 coordinate comparisons. Integration 26 native frames plus close, 4374 fin coordinate comparisons exact, tail before and after error zero, max fin displacement .0079943355 and minimum bank clearance .3849531, actual bank walk and 2.3557x zoom, four screenshot hashes, three-world transfer, fox/glints/ice/rabbit/birds retained, old journal and two disposals once each with no audio loops, zero JS/HTTP. Fish visible in close shot, fin motion still subtle; physical phone pending."
   }
 }
