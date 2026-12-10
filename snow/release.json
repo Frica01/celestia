@@ -460,5 +460,24 @@
       "snow/index.html": "529cc4c49f538472daeaaf56e918b25cc386f4ee3a64691f12d2ac157c86e59f"
     },
     "scope": "Independent 95 native eye samples, exact scaling, double blink, reduced-motion open eyes, unchanged 6986 triangles, safe ground and disposal. Integration actual peach/home/snow/home traversal, fish native error zero, rabbit blink 0.8974745373 and exact mesh scaling, journal fixture, existing sound/petals/swing/tracks and cache URLs, scene/engine disposed once, residual rabbit meshes and loops zero, three screenshot hashes, zero JS/HTTP. Physical phone and subjective readability pending."
+  },
+  "peach_stream_glint_i_trial": {
+    "candidate": "93222bab516297ea77e30054a9a140bcd45bcf05",
+    "verified_ci": 48620240234,
+    "feature_candidate": "f054500b2db3ee52466698ecc1d448d067cd1e37",
+    "feature_ci": 48617931573,
+    "evidence_artifacts": [
+      16438957702,
+      16439159313
+    ],
+    "previous_publisher": "8862f9617e259b3877824c5b69652d078375d971",
+    "rollback_ref": "release/snow-rabbit-blink-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/world.js": "95fdced0103e4ed27723de8c638d77915ff37dfd1cb7cee55b6eb203d80c9867",
+      "peach/boot.js": "668f69130134319625302edde5bde43967a0da16765aace5ff65ced4ec8e5520",
+      "peach/index.html": "c6b3d0a64d643390999c8b033f4cd2a38a79a7844ce54dabab64fd84fcc4345c"
+    },
+    "scope": "Independent 30 native frames, 360 glint samples, original 44826 triangles, no new meshes, 3 screenshot hashes. Integration 12 native glints including edge taper, fish native error zero, actual peach/home/snow/home handoff, old journal fixture, existing sound/petals/swing/rabbit/tracks, scene and engine disposed once and residual loops and fish/rabbit meshes zero, 3 screenshots hashes, zero JS/HTTP. Physical phone and subjective readability pending."
   }
 }

@@ -30,9 +30,9 @@
     16310666452
   ],
   "files": {
-    "peach/index.html": "cbbabf764b13c2968cfe95dd52134036b3e8e5bbaa07151280cfab6fd6a22eff",
-    "peach/boot.js": "582617d6df5c94c3698deed2efbe335dfc3d06a45a1e430fb6353ddc55360a5f",
-    "peach/world.js": "cc3eaa5f5bef2f2f9dfd5ba751994425f718a3038395da3996f3f327fd86667b",
+    "peach/index.html": "c6b3d0a64d643390999c8b033f4cd2a38a79a7844ce54dabab64fd84fcc4345c",
+    "peach/boot.js": "668f69130134319625302edde5bde43967a0da16765aace5ff65ced4ec8e5520",
+    "peach/world.js": "95fdced0103e4ed27723de8c638d77915ff37dfd1cb7cee55b6eb203d80c9867",
     "peach/sound.js": "807548af39e75e30c5bd21ec209480951cdd9a203d4299f8e1895809ab030bae",
     "peach/fish.js": "3257d275df62fe11ff40fd6350245a027b50e95af610d0ed9b909c5b35ba105f",
     "peach/swing.js": "c7afa9ff8d2ecfd96a8a7b76f4125390792fa2c3366d4126dc788e0dcf7ae5f7"
@@ -468,5 +468,24 @@
       "snow/index.html": "529cc4c49f538472daeaaf56e918b25cc386f4ee3a64691f12d2ac157c86e59f"
     },
     "scope": "Independent 95 native eye samples, exact scaling, double blink, reduced-motion open eyes, unchanged 6986 triangles, safe ground and disposal. Integration actual peach/home/snow/home traversal, fish native error zero, rabbit blink 0.8974745373 and exact mesh scaling, journal fixture, existing sound/petals/swing/tracks and cache URLs, scene/engine disposed once, residual rabbit meshes and loops zero, three screenshot hashes, zero JS/HTTP. Physical phone and subjective readability pending."
+  },
+  "peach_stream_glint_i_trial": {
+    "candidate": "93222bab516297ea77e30054a9a140bcd45bcf05",
+    "verified_ci": 48620240234,
+    "feature_candidate": "f054500b2db3ee52466698ecc1d448d067cd1e37",
+    "feature_ci": 48617931573,
+    "evidence_artifacts": [
+      16438957702,
+      16439159313
+    ],
+    "previous_publisher": "8862f9617e259b3877824c5b69652d078375d971",
+    "rollback_ref": "release/snow-rabbit-blink-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/world.js": "95fdced0103e4ed27723de8c638d77915ff37dfd1cb7cee55b6eb203d80c9867",
+      "peach/boot.js": "668f69130134319625302edde5bde43967a0da16765aace5ff65ced4ec8e5520",
+      "peach/index.html": "c6b3d0a64d643390999c8b033f4cd2a38a79a7844ce54dabab64fd84fcc4345c"
+    },
+    "scope": "Independent 30 native frames, 360 glint samples, original 44826 triangles, no new meshes, 3 screenshot hashes. Integration 12 native glints including edge taper, fish native error zero, actual peach/home/snow/home handoff, old journal fixture, existing sound/petals/swing/rabbit/tracks, scene and engine disposed once and residual loops and fish/rabbit meshes zero, 3 screenshots hashes, zero JS/HTTP. Physical phone and subjective readability pending."
   }
 }
