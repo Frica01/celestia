@@ -1,0 +1,28 @@
+name: CELESTIA · LIVING DETAILS V · 游鳍轻舒
+on:
+  push:
+    branches: [experiment/peach-fish-fin-i]
+permissions:
+  contents: read
+jobs:
+  fish-fin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 3aab864c8cd8088747b0a83cc9c64774d70c9eae HEAD -- . ':!peach/fish.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-fish-fin-i.cjs' ':!.github/workflows/peach-fish-fin-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/fish.js && node --check peach/boot.js && node --check tools/test-peach-fish-fin-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-fish-fin-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-fish-fin-i-evidence
+          path: evidence-peach-fish-fin-i/
