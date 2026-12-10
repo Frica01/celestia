@@ -1,0 +1,32 @@
+name: CELESTIA · FOX BLINK release integration
+on:
+  push:
+    branches: [experiment/peach-fox-blink-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 3aab864c8cd8088747b0a83cc9c64774d70c9eae HEAD -- . ':!peach/world.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-fox-blink-release-i.cjs' ':!.github/workflows/peach-fox-blink-release-i.yml'
+      - run: |
+          git show f1bca51059065098baa91fda001703d48032da17:peach/world.js | cmp - peach/world.js
+          git show f1bca51059065098baa91fda001703d48032da17:peach/boot.js | cmp - peach/boot.js
+          git show f1bca51059065098baa91fda001703d48032da17:peach/index.html | cmp - peach/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-peach-fox-blink-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-fox-blink-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-fox-blink-release-i-evidence
+          path: evidence-peach-fox-blink-release-i/
