@@ -1,0 +1,30 @@
+name: CELESTIA · PEACH DOOR SOUND release integration
+on:
+  push:
+    branches: [experiment/peach-door-sound-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 8c44a5287b35f9d7b1bebfd8687579d916a6db06 HEAD -- . ':!peach/sound.js' ':!peach/world.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-door-sound-release-i.cjs' ':!.github/workflows/peach-door-sound-release-i.yml'
+      - run: |
+          for p in peach/sound.js peach/world.js peach/boot.js peach/index.html; do git show f4c60da4f5a23ff0da2190eaf645a4cdbf47270d:$p | cmp - "$p" || exit 1; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-peach-door-sound-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-door-sound-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-door-sound-release-i-evidence
+          path: evidence-peach-door-sound-release-i/
