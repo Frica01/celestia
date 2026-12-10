@@ -19,7 +19,7 @@
   "union_files": {
     "index.html": "5c17f11a36f79d071e2603b5262279ba0b60dac2e4c302f590e29f07a1e57599",
     "peach/index.html": "ce98062ab060a08723706d13d8eff93ff9814a72e17b0628d27c161c3fb63940",
-    "snow/index.html": "2f0ae510662c26bfbfa03c9e18e03d1f5f0ade2259c6d20de6467a11f6ad774e",
+    "snow/index.html": "5df071e7c4ef0a0875d70aadacd2144556be333ced6e0907d0fe14ae4993207b",
     "world-gates.js": "3661caf1bc48dd4e759606d920a854d7ab0899f996432268b783047160419349",
     "sw.js": "34190eb2933e9f6103ee3726e8344f3eef7c13aec2d0f05cbea801b5d095f7f5"
   },
@@ -305,5 +305,24 @@
       "peach/index.html": "ce98062ab060a08723706d13d8eff93ff9814a72e17b0628d27c161c3fb63940"
     },
     "scope": "4 exact accepted runtime blobs; 248 route samples; original door PCM and native event retained; peach-to-snow and home arrival, 3 verified screenshot hashes; old scene/engine disposal, zero residual sources, journal unchanged, zero JS/HTTP; subjective audio and phone pending"
+  },
+  "snow_rest_verses_i_trial": {
+    "candidate": "ffcbf09c12aa1124a0f9356b8614517bf86c038e",
+    "verified_ci": 48596639645,
+    "feature_candidate": "e98671b8d68c41c5cc6e1d2f6680833cf6059d03",
+    "feature_ci": 48594360811,
+    "evidence_artifacts": [
+      16429710219,
+      16428902596
+    ],
+    "previous_publisher": "2e1721b997b0ef0bc8433dc8a7da5c61470b76d4",
+    "rollback_ref": "release/peach-door-sound-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/index.html": "5df071e7c4ef0a0875d70aadacd2144556be333ced6e0907d0fe14ae4993207b",
+      "snow/boot.js": "21cd7c87bf5d66fd9f51f1f505200e41e0031c48c05b8b2e48226583a34c5760",
+      "snow/world.js": "0ac407488c168b6540c34b23397c0530837c4eb175466be4b7959432543a0a52"
+    },
+    "scope": "3 exact accepted runtime blobs, six original quiet-site sky variants, 15 original images; integration 248 walkable samples, 5 verified screenshots, actual peach foley and travel, night poem/draft/cancel and home companionship; journal fixture unchanged, 0 JS/HTTP errors; physical phone visual review pending"
   }
 }

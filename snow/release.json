@@ -28,9 +28,9 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "2f0ae510662c26bfbfa03c9e18e03d1f5f0ade2259c6d20de6467a11f6ad774e",
-    "snow/boot.js": "a185d18d87453ba98f3f4ac8e45dc50b2b6aae00b4052b94d64f6ed761a148a8",
-    "snow/world.js": "55b4f912c61a40ca252050be22e9b77320611c410f4a6c6bd59bd5727801dbcc",
+    "snow/index.html": "5df071e7c4ef0a0875d70aadacd2144556be333ced6e0907d0fe14ae4993207b",
+    "snow/boot.js": "21cd7c87bf5d66fd9f51f1f505200e41e0031c48c05b8b2e48226583a34c5760",
+    "snow/world.js": "0ac407488c168b6540c34b23397c0530837c4eb175466be4b7959432543a0a52",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
     "snow/sound.js": "ad7e4d20675f4feeae58ddc8623db175959b7d9c73722756d8ffb566e8060398",
     "snow/rabbit.js": "72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd",
@@ -331,5 +331,24 @@
       "peach/index.html": "ce98062ab060a08723706d13d8eff93ff9814a72e17b0628d27c161c3fb63940"
     },
     "scope": "4 exact accepted runtime blobs; 248 route samples; original door PCM and native event retained; peach-to-snow and home arrival, 3 verified screenshot hashes; old scene/engine disposal, zero residual sources, journal unchanged, zero JS/HTTP; subjective audio and phone pending"
+  },
+  "snow_rest_verses_i_trial": {
+    "candidate": "ffcbf09c12aa1124a0f9356b8614517bf86c038e",
+    "verified_ci": 48596639645,
+    "feature_candidate": "e98671b8d68c41c5cc6e1d2f6680833cf6059d03",
+    "feature_ci": 48594360811,
+    "evidence_artifacts": [
+      16429710219,
+      16428902596
+    ],
+    "previous_publisher": "2e1721b997b0ef0bc8433dc8a7da5c61470b76d4",
+    "rollback_ref": "release/peach-door-sound-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/index.html": "5df071e7c4ef0a0875d70aadacd2144556be333ced6e0907d0fe14ae4993207b",
+      "snow/boot.js": "21cd7c87bf5d66fd9f51f1f505200e41e0031c48c05b8b2e48226583a34c5760",
+      "snow/world.js": "0ac407488c168b6540c34b23397c0530837c4eb175466be4b7959432543a0a52"
+    },
+    "scope": "3 exact accepted runtime blobs, six original quiet-site sky variants, 15 original images; integration 248 walkable samples, 5 verified screenshots, actual peach foley and travel, night poem/draft/cancel and home companionship; journal fixture unchanged, 0 JS/HTTP errors; physical phone visual review pending"
   }
 }

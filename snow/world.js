@@ -194,6 +194,7 @@ for(const p of restSpecs){
  restSites.push({...p,root,y,baseY,footprint,pedestalHeight});
 }
 restRoot.setEnabled(restEnabled&&roamActive());
+const restVersesEnabled=new URLSearchParams(window.location.search).get('restVerses')!=='0',restVerses={"listen":{"day":"雪落无声，心自有归。","dusk":"松间暮雪，一盏余晖。","night":"风过松梢，星落无声。"},"mountain":{"day":"山远云轻，此刻便好。","dusk":"远山含暮，天地俱柔。","night":"万山静卧，月色知心。"}};
 let nearRest=null,restVisit=null,restCount=0;
 function restUpdate(){const on=restEnabled&&roamActive();if(restRoot.isEnabled()!==on)restRoot.setEnabled(on);const p=on?restSites.find(p=>Math.hypot(pos[0]-p.x,pos[1]-p.z)<1.95):null;nearRest=p||null;
  const show=!!p&&!menuOpen&&!dream&&!document.hidden&&Math.hypot(...vel)<.08;
@@ -201,7 +202,7 @@ function restUpdate(){const on=restEnabled&&roamActive();if(restRoot.isEnabled()
  $('snowRestVerse').hidden=!(dream&&restVisit);if(dream&&restVisit)$('snowRestVerse').textContent=restVisit.verse;
  $('snowRestJournal').hidden=!(dream&&restVisit&&on&&!document.hidden&&$('journalToggle'));
 }
-window.snowRestState=()=>({enabled:restRoot.isEnabled(),near:nearRest?.id??null,visit:restVisit?.id??null,count:restCount,triangles:restMeshes.reduce((n,q)=>n+q.getTotalIndices()/3,0),meshes:restMeshes.length,finite:restMeshes.every(q=>q.getVerticesData(B.VertexBuffer.PositionKind).every(Number.isFinite)&&Array.from(q.getIndices()).every(i=>i>=0&&i<q.getTotalVertices())),sites:restSites.map(p=>({id:p.id,x:p.x,z:p.z,r:p.r,y:p.y,baseY:p.baseY,footprint:p.footprint,top:p.baseY+p.pedestalHeight,blocked:!walkable(p.x,p.z)}))});
+window.snowRestState=()=>({enabled:restRoot.isEnabled(),near:nearRest?.id??null,visit:restVisit?.id??null,verse:restVisit?.verse??null,versesEnabled:restVersesEnabled,count:restCount,triangles:restMeshes.reduce((n,q)=>n+q.getTotalIndices()/3,0),meshes:restMeshes.length,finite:restMeshes.every(q=>q.getVerticesData(B.VertexBuffer.PositionKind).every(Number.isFinite)&&Array.from(q.getIndices()).every(i=>i>=0&&i<q.getTotalVertices())),sites:restSites.map(p=>({id:p.id,x:p.x,z:p.z,r:p.r,y:p.y,baseY:p.baseY,footprint:p.footprint,top:p.baseY+p.pedestalHeight,blocked:!walkable(p.x,p.z)}))});
 // Exact existing GLB player subset and original rig; no original world survives scene construction.
 const raw=platform.raw,dv=new DataView(raw.buffer),d=JSON.parse(new TextDecoder().decode(raw.subarray(20,20+dv.getUint32(12,true))));
 const result=await B.SceneLoader.ImportMeshAsync('','',raw,scene,undefined,'.glb'),nodes=new Map();for(const n of d.nodes){if(!nodes.has(n.name))nodes.set(n.name,[]);nodes.get(n.name).push(n)}
@@ -235,7 +236,7 @@ $('framingMode').onclick=()=>{framing=framing==='immersive'?'panorama':'immersiv
 function zone(){const [x,z]=pos;if(roamActive()&&(x/(rx*1.5-.4))**2+(z/(rz*1.5-.4))**2>1)return '雪林 · 雪径通幽';if(terrainMode==='grounded'&&freedomEnabled&&(x/rx)**2+(z/rz)**2>1)return '雪野 · 踏雪寻幽';if(Math.hypot(x-fx,z-fz)<1.8)return '暖炉 · 听雪';if(Math.hypot(x-hx,z-hz)<2.6)return '雪庐 · 暖灯';if(((x-px)/(prx+1))**2+((z-pz)/(prz+1))**2<1)return '冰湖 · 凝光';if(grove.some(([a,b])=>Math.hypot(x-a,z-b)<1.8))return '雪竹 · 清影';return z>3.2?'雪门 · 初见':'雪径 · 漫游'}
 let location='',dream=false,dreamCount=0,framing='immersive',framingScale=1.23;
 function setDream(v){if(dream===v)return;if(v)closePortal();release();if(!v)restVisit=null;if(v){showMenu(false);ice.clear();$('iceThought').hidden=true;dreamCount++}dream=v;stage.dataset.dream=String(v);$('dreamExit').hidden=!v;}
-$('iceThoughtMode').onclick=()=>{const v=!ice.thoughtEnabled;ice.enable(v);$('iceThoughtMode').textContent=v?'开启':'关闭';$('iceThoughtMode').setAttribute('aria-pressed',String(v));if(!v)$('iceThought').hidden=true};$('snowRest').onclick=()=>{if(!nearRest||menuOpen||dream||document.hidden||Math.hypot(...vel)>=.08||!restRoot.isEnabled()||Math.hypot(pos[0]-nearRest.x,pos[1]-nearRest.z)>=1.95)return;restVisit=nearRest;restCount++;setDream(true);restUpdate()};$('dreamMode').onclick=()=>{restVisit=null;setDream(true)};$('snowRestJournal').onclick=e=>{
+$('iceThoughtMode').onclick=()=>{const v=!ice.thoughtEnabled;ice.enable(v);$('iceThoughtMode').textContent=v?'开启':'关闭';$('iceThoughtMode').setAttribute('aria-pressed',String(v));if(!v)$('iceThought').hidden=true};$('snowRest').onclick=()=>{if(!nearRest||menuOpen||dream||document.hidden||Math.hypot(...vel)>=.08||!restRoot.isEnabled()||Math.hypot(pos[0]-nearRest.x,pos[1]-nearRest.z)>=1.95)return;restVisit={...nearRest,verse:restVersesEnabled?restVerses[nearRest.id][sky]||nearRest.verse:nearRest.verse};restCount++;setDream(true);restUpdate()};$('dreamMode').onclick=()=>{restVisit=null;setDream(true)};$('snowRestJournal').onclick=e=>{
  if(!e.isTrusted||!dream||!restVisit||menuOpen||document.hidden||!restRoot.isEnabled()||!$('journalToggle'))return;
  const p=restVisit;setDream(false);showMenu(true);
  // Reuse the original journal UI and its sole save path. No direct storage or implicit save.
