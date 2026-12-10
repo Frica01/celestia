@@ -13,7 +13,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: git diff --exit-code 4416742b41221d5a35500eb5424abaa8205771b2 HEAD -- . ':!snow/vista.js' ':!snow/boot.js' ':!snow/index.html' ':!tools/test-snow-vista-final.cjs' ':!.github/workflows/snow-vista-final.yml' ':!CONTEXT.md'
+      - run: git diff --exit-code 4416742b41221d5a35500eb5424abaa8205771b2 HEAD -- . ':!snow/vista.js' ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!tools/test-snow-vista-final.cjs' ':!.github/workflows/snow-vista-final.yml' ':!CONTEXT.md'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

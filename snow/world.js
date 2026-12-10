@@ -170,6 +170,7 @@ const result=await B.SceneLoader.ImportMeshAsync('','',raw,scene,undefined,'.glb
 const loaded=result.meshes.filter(m=>m.getTotalVertices()>0),player=new B.TransformNode('Player runtime pivot',scene),parts=[];for(const m of loaded){const n=nodes.get(m.name)?.shift();if(!n)throw Error('missing original node '+m.name);if(n.extras.group==='PLAYER'){m.parent=player;m.position.set(0,0,0);m.receiveShadows=true;m.isPickable=false;parts.push({name:n.name,mesh:m,group:'PLAYER'});shadow.addShadowCaster(m)}else m.dispose(false,false)}
 for(const m of result.meshes.filter(m=>!m.getTotalVertices()&&!m.isDisposed()))m.dispose(false,false);
 if(!parts.length)throw Error('original player missing');const rig=createMiniRig(scene,parts,player);
+const smoothCamera=!['legacy','off'].includes(new URLSearchParams(location.search).get('vista'));let priorSafePitch=null;
 let follow=[0,0],cameraSafety={clearance:0,nearClearance:0,effectivePitch:.32,requestedPitch:.32},pos=[0,4.55],vel=[0,0],yaw=Math.PI,angle=.52,targetAngle=.52,pitch=.32,targetPitch=pitch,zoom=.85,targetZoom=.85,pan=[0,0,0],targetPan=[0,0,0],clock=0,prev=0,frames=0,rafSamples=[],requestedScale=1,cw0=0,ch0=0,lastMS=0,sky='day',menuOpen=false,joystick='floating',viewMode='orbit',stick=[0,0],stickId=null,stickOwner=null,stickOrigin=null,gesture=false,pinch=0;const pointers=new Map(),keys=new Set(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=(k,dt)=>1-Math.exp(-k*dt);
 const pad=$('pad'),knob=$('knob'),stage=$('stage');stage.dataset.joystick=joystick;
 
@@ -213,16 +214,23 @@ const tx=pan[0]+follow[0],tz=pan[2]+follow[1],ty=.35+pan[1]+(grounded?Math.max(0
 const target=V(tx,ty,tz);
 let viewPitch=pitch,clearance=0,nearClearance=0;
 if(grounded){
- viewPitch=clamp(viewPitch,8*Math.PI/180,70*Math.PI/180);
- // Guard the eye and bottom of the orthographic near plane across the view width.
- // Terrain-aware increase is only applied when the requested angle would enter the snow surface.
- for(let k=0;k<40;k++){const sp=Math.sin(viewPitch),cp=Math.cos(viewPitch),ey=ty+rad*sp,ex=tx+sa*rad*cp,ez=tz+ca*rad*cp;
- clearance=ey-groundHeight(ex,ez);nearClearance=Infinity;
- for(const u of [-1,-.5,0,.5,1]){const nx=ex+sa*(sp*hh-cp*camera.minZ)+ca*u*hh*asp,nz=ez+ca*(sp*hh-cp*camera.minZ)-sa*u*hh*asp,ny=ey-cp*hh-sp*camera.minZ;nearClearance=Math.min(nearClearance,ny-groundHeight(nx,nz))}
- if(clearance>=.7&&nearClearance>=.25||viewPitch>=70*Math.PI/180-1e-6)break;
- viewPitch=Math.min(70*Math.PI/180,viewPitch+.035);
+ const minPitch=8*Math.PI/180,maxPitch=70*Math.PI/180;
+ viewPitch=clamp(viewPitch,minPitch,maxPitch);
+ function measure(p){const sp=Math.sin(p),cp=Math.cos(p),ey=ty+rad*sp,ex=tx+sa*rad*cp,ez=tz+ca*rad*cp;
+  let near=Infinity;for(const u of [-1,-.5,0,.5,1]){const nx=ex+sa*(sp*hh-cp*camera.minZ)+ca*u*hh*asp,nz=ez+ca*(sp*hh-cp*camera.minZ)-sa*u*hh*asp,ny=ey-cp*hh-sp*camera.minZ;near=Math.min(near,ny-groundHeight(nx,nz))}
+  const eye=ey-groundHeight(ex,ez);return {eye,near,safe:eye>=.7&&near>=.25}
  }
-}
+ let m=measure(viewPitch),lo=viewPitch;
+ for(let k=0;k<40&&!m.safe&&viewPitch<maxPitch-1e-6;k++){lo=viewPitch;viewPitch=Math.min(maxPitch,viewPitch+.035);m=measure(viewPitch)}
+ if(smoothCamera){
+  // Refine the original first-safe bracket without rounding to 2-degree increments.
+  if(m.safe&&viewPitch>lo){let hi=viewPitch;for(let k=0;k<10;k++){const mid=(lo+hi)/2;if(measure(mid).safe)hi=mid;else lo=mid}viewPitch=hi;m=measure(viewPitch)}
+  // Safety rises immediately; release smoothly only if the actual interpolated pose remains safe.
+  if(priorSafePitch!==null&&priorSafePitch>viewPitch){const eased=viewPitch+(priorSafePitch-viewPitch)*Math.exp(-dt*5),e=measure(eased);if(e.safe){viewPitch=eased;m=e}}
+  priorSafePitch=viewPitch;
+ }
+ clearance=m.eye;nearClearance=m.near;
+}else priorSafePitch=null;
 cameraSafety={clearance,nearClearance,effectivePitch:viewPitch,requestedPitch:pitch};
 const horizontal=rad*Math.cos(viewPitch);camera.position.set(sa*horizontal+target.x,target.y+rad*Math.sin(viewPitch),ca*horizontal+target.z);camera.setTarget(target);camera.orthoLeft=-hh*asp;camera.orthoRight=hh*asp;camera.orthoTop=hh;camera.orthoBottom=-hh;vista.update(angle,viewPitch,[tx,ty-.35,tz]);const label=zone();if(label!==location){location=label;$('location').textContent=label}
 ice.update(dt,clock,pos,distance>.0005,menuOpen||dream||document.hidden,sky,reduced);sound.update(pos,angle,sky,menuOpen,dream,distance,ice.currentMode);rabbit.update(dt,pos,distance>.0005,menuOpen||document.hidden,dream,sky,reduced);$('iceThought').hidden=!ice.thoughtVisible||menuOpen||dream||document.hidden;wildUpdate(dt,pos,menuOpen||document.hidden,dream,sky,reduced);const start=performance.now();scene.render();lastMS=performance.now()-start;frames++;raf=requestAnimationFrame(frame)}

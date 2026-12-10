@@ -15,7 +15,7 @@ window.createSnowVista=function(B,scene){
  if(variant==='stable'){
   backdrop=document.createElement('canvas');backdrop.id='snowVistaBackdrop';backdrop.width=W;backdrop.height=H;
   backdrop.setAttribute('aria-hidden','true');Object.assign(backdrop.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',pointerEvents:'none'});
-  const view=document.getElementById('view');view.parentNode.insertBefore(backdrop,view);backCtx=backdrop.getContext('2d');
+  const view=document.getElementById('view');view.parentNode.insertBefore(backdrop,view);backCtx=backdrop.getContext('2d',{willReadFrequently:true});
   scene.onDisposeObservable.addOnce(()=>{backdrop.remove();backdrop.width=backdrop.height=0;for(const l of layers){const c=l.tex.getContext().canvas;c.width=c.height=0}});
  }
  const wrap=u=>((u%1)+1)%1;
