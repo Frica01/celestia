@@ -1,0 +1,28 @@
+name: CELESTIA · SNOW SOUL II · Snowfield ecology
+on:
+  push:
+    branches: [experiment/snow-soul-ii]
+permissions:
+  contents: read
+jobs:
+  snow-soul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 38803c022d838ac99b1abe6e67e69bb92760c83d HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!tools/test-snow-soul-ii.cjs' ':!.github/workflows/snow-soul-ii.yml' ':!CONTEXT.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/world.js && node --check snow/boot.js && node --check tools/test-snow-soul-ii.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-soul-ii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-soul-ii-evidence
+          path: evidence-snow-soul-ii/
