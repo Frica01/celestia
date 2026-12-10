@@ -119,7 +119,7 @@ window.snowTerrainState=()=>{const p=groundMesh.getVerticesData(B.VertexBuffer.P
  for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3,ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];minArea=Math.min(minArea,.5*Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx))}
  return {mode:terrainMode,ground:groundMesh.isEnabled(),cliff:oldCliff.isEnabled(),clouds:oldClouds.filter(q=>q.isEnabled()).length,vista:vista.inspect().enabled,triangles:idx.length/3,vertices:p.length/3,finite:p.every(Number.isFinite)&&n.every(Number.isFinite),validIndices:idx.every(i=>i>=0&&i<p.length/3),minArea,seamGap:seam,pickable:groundMesh.isPickable,collision:groundMesh.checkCollisions,outerBlocked:Array.from({length:72},(_,i)=>{const a=i*TAU/72;return !walkable(rx*Math.cos(a),rz*Math.sin(a))}).every(Boolean),bounds:{rx,rz,outerScale:groundRings.at(-1)},heightAtSpawn:height(0,4.55)}
 };
-const requestedTerrain=new URLSearchParams(location.search).get('terrain');
+const requestedTerrain=new URLSearchParams(window.location.search).get('terrain');
 setTerrainMode(['isolated','floating','grounded'].includes(requestedTerrain)?requestedTerrain:'grounded');
 
 // Exact existing GLB player subset and original rig; no original world survives scene construction.

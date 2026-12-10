@@ -1,7 +1,7 @@
 name: CELESTIA · SNOW GROUND LAB · grounded valley
 on:
   push:
-    branches: [experiment/snow-grounded-valley]
+    branches: [experiment/snow-grounded-valley, fix/snow-grounded-location]
 permissions:
   contents: read
 jobs:
