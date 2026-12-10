@@ -1,0 +1,30 @@
+name: CELESTIA · SNOW TRACKS FADE release integration
+on:
+  push:
+    branches: [experiment/snow-tracks-fade-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 4561aa847490aaa77e85b84b68474960990ad1f3 HEAD -- . ':!snow/tracks.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-tracks-fade-release-i.cjs' ':!.github/workflows/snow-tracks-fade-release-i.yml'
+      - run: |
+          for p in snow/tracks.js snow/boot.js snow/index.html; do git show 8a158b5841c49084c6c326f7c5fba0132255dae7:$p | cmp - "$p" || exit 1; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-snow-tracks-fade-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-tracks-fade-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-tracks-fade-release-i-evidence
+          path: evidence-snow-tracks-fade-release-i/
