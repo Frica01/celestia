@@ -28,13 +28,13 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "5df071e7c4ef0a0875d70aadacd2144556be333ced6e0907d0fe14ae4993207b",
-    "snow/boot.js": "21cd7c87bf5d66fd9f51f1f505200e41e0031c48c05b8b2e48226583a34c5760",
+    "snow/index.html": "cb9fc5642777d7d25b8cb0e49efac463235845e1ad52146ff0009b577773cafe",
+    "snow/boot.js": "a06a63975c67024ae37ecec249b1d49e328a80b5fcee3dbba5dd0079b5a9d8fa",
     "snow/world.js": "0ac407488c168b6540c34b23397c0530837c4eb175466be4b7959432543a0a52",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
     "snow/sound.js": "ad7e4d20675f4feeae58ddc8623db175959b7d9c73722756d8ffb566e8060398",
     "snow/rabbit.js": "72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd",
-    "snow/tracks.js": "296efa363420bf8d0c7c0a7c024b8fff9d5a8d7c886a93c8db6416814b70eec3",
+    "snow/tracks.js": "48b949bc356a3ffe95eec405819ef13003bf12759b900b9e54d49b501d0cba3b",
     "snow/vista.js": "fa01c0b7b0fad722997d54c857ccd5d2ca65e97885b4d481010161c4b9265b89"
   },
   "world_union": {
@@ -374,5 +374,24 @@
       "peach/index.html": "3fb23b9e19925a619d872b69202685c04152a4d499e8f3c7d8d22c499eefe520"
     },
     "scope": "Five exact accepted files; 24 butterfly wing frames and 4 SHA-verified images; 137 swing samples, 22 braking frames, 77 raw-vertex frames independently recomputed 127040 triangle/seat SAT tests 0 intersections; normal early exit and reset exact geometry; 4 integration screenshot hashes, home-peach-home-snow actual travel, seated return and original journal fixture, zero JS/HTTP. No blocked petal/bird changes. Phone appearance and reduced swing control not independently retested."
+  },
+  "snow_tracks_fade_i_trial": {
+    "candidate": "88aaa41f5379b7287edc59c63cdfccfc11ce47da",
+    "verified_ci": 48606983131,
+    "feature_candidate": "8a158b5841c49084c6c326f7c5fba0132255dae7",
+    "feature_ci": 48604986025,
+    "evidence_artifacts": [
+      16433576442,
+      16433208547
+    ],
+    "previous_publisher": "4561aa847490aaa77e85b84b68474960990ad1f3",
+    "rollback_ref": "release/butterfly-swing-union-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/tracks.js": "48b949bc356a3ffe95eec405819ef13003bf12759b900b9e54d49b501d0cba3b",
+      "snow/boot.js": "a06a63975c67024ae37ecec249b1d49e328a80b5fcee3dbba5dd0079b5a9d8fa",
+      "snow/index.html": "cb9fc5642777d7d25b8cb0e49efac463235845e1ad52146ff0009b577773cafe"
+    },
+    "scope": "Exact three accepted runtime files. 48 footprint samples, 8 verified images, native alpha error below 3e-8, contact below 1e-7, six prints per group expire to zero. Three-world integration 3 verified screenshots and 8 fresh prints, original butterflies/swing/poems/foley/fixture retained, zero JS/HTTP. Subjective subtle visual gain pending."
   }
 }

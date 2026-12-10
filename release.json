@@ -19,7 +19,7 @@
   "union_files": {
     "index.html": "5c17f11a36f79d071e2603b5262279ba0b60dac2e4c302f590e29f07a1e57599",
     "peach/index.html": "3fb23b9e19925a619d872b69202685c04152a4d499e8f3c7d8d22c499eefe520",
-    "snow/index.html": "5df071e7c4ef0a0875d70aadacd2144556be333ced6e0907d0fe14ae4993207b",
+    "snow/index.html": "cb9fc5642777d7d25b8cb0e49efac463235845e1ad52146ff0009b577773cafe",
     "world-gates.js": "3661caf1bc48dd4e759606d920a854d7ab0899f996432268b783047160419349",
     "sw.js": "34190eb2933e9f6103ee3726e8344f3eef7c13aec2d0f05cbea801b5d095f7f5"
   },
@@ -348,5 +348,24 @@
       "peach/index.html": "3fb23b9e19925a619d872b69202685c04152a4d499e8f3c7d8d22c499eefe520"
     },
     "scope": "Five exact accepted files; 24 butterfly wing frames and 4 SHA-verified images; 137 swing samples, 22 braking frames, 77 raw-vertex frames independently recomputed 127040 triangle/seat SAT tests 0 intersections; normal early exit and reset exact geometry; 4 integration screenshot hashes, home-peach-home-snow actual travel, seated return and original journal fixture, zero JS/HTTP. No blocked petal/bird changes. Phone appearance and reduced swing control not independently retested."
+  },
+  "snow_tracks_fade_i_trial": {
+    "candidate": "88aaa41f5379b7287edc59c63cdfccfc11ce47da",
+    "verified_ci": 48606983131,
+    "feature_candidate": "8a158b5841c49084c6c326f7c5fba0132255dae7",
+    "feature_ci": 48604986025,
+    "evidence_artifacts": [
+      16433576442,
+      16433208547
+    ],
+    "previous_publisher": "4561aa847490aaa77e85b84b68474960990ad1f3",
+    "rollback_ref": "release/butterfly-swing-union-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/tracks.js": "48b949bc356a3ffe95eec405819ef13003bf12759b900b9e54d49b501d0cba3b",
+      "snow/boot.js": "a06a63975c67024ae37ecec249b1d49e328a80b5fcee3dbba5dd0079b5a9d8fa",
+      "snow/index.html": "cb9fc5642777d7d25b8cb0e49efac463235845e1ad52146ff0009b577773cafe"
+    },
+    "scope": "Exact three accepted runtime files. 48 footprint samples, 8 verified images, native alpha error below 3e-8, contact below 1e-7, six prints per group expire to zero. Three-world integration 3 verified screenshots and 8 fresh prints, original butterflies/swing/poems/foley/fixture retained, zero JS/HTTP. Subjective subtle visual gain pending."
   }
 }
