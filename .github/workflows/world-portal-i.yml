@@ -1,0 +1,28 @@
+name: CELESTIA · WORLD PORTAL I · 别有洞天
+on:
+  push:
+    branches: [experiment/world-portal-i]
+permissions:
+  contents: read
+jobs:
+  world-portal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code bfd0d537e168cbc67105c93dbcc2b4baca79b262 HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!snow/sound.js' ':!world-gates.js' ':!index.html' ':!peach/index.html' ':!sw.js' ':!tools/test-world-portal-i.cjs' ':!.github/workflows/world-portal-i.yml' ':!CONTEXT.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/world.js && node --check snow/sound.js && node --check world-gates.js && node --check sw.js && node --check tools/test-world-portal-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-portal-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-portal-i-evidence
+          path: evidence-world-portal-i/
