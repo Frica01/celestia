@@ -19,7 +19,7 @@
   "union_files": {
     "index.html": "5c17f11a36f79d071e2603b5262279ba0b60dac2e4c302f590e29f07a1e57599",
     "peach/index.html": "c6b3d0a64d643390999c8b033f4cd2a38a79a7844ce54dabab64fd84fcc4345c",
-    "snow/index.html": "529cc4c49f538472daeaaf56e918b25cc386f4ee3a64691f12d2ac157c86e59f",
+    "snow/index.html": "1d53b3fa3665c559332a188c94639ba7c3209017b00fcfc171f15126d4d233bc",
     "world-gates.js": "3661caf1bc48dd4e759606d920a854d7ab0899f996432268b783047160419349",
     "sw.js": "34190eb2933e9f6103ee3726e8344f3eef7c13aec2d0f05cbea801b5d095f7f5"
   },
@@ -453,5 +453,24 @@
       "peach/index.html": "c6b3d0a64d643390999c8b033f4cd2a38a79a7844ce54dabab64fd84fcc4345c"
     },
     "scope": "Independent 30 native frames, 360 glint samples, original 44826 triangles, no new meshes, 3 screenshot hashes. Integration 12 native glints including edge taper, fish native error zero, actual peach/home/snow/home handoff, old journal fixture, existing sound/petals/swing/rabbit/tracks, scene and engine disposed once and residual loops and fish/rabbit meshes zero, 3 screenshots hashes, zero JS/HTTP. Physical phone and subjective readability pending."
+  },
+  "snow_ice_tail_calm_i_trial": {
+    "candidate": "0ad7916b9d49e5de715f8feaf902a1c6a62ff7b1",
+    "verified_ci": 48622119851,
+    "feature_candidate": "19a5cf3475e01fbfb57a1ec1805c9b978bac8918",
+    "feature_ci": 48621058264,
+    "evidence_artifacts": [
+      16439179990,
+      16443001109
+    ],
+    "previous_publisher": "1e34e4eb3f41eb0ecb0f8f8d967f5692bde9ed62",
+    "rollback_ref": "release/peach-stream-glint-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/ice.js": "b2d023e66b8fd34587faa1763435468dfdb7969c7bdd936c72526e2b5a54c347",
+      "snow/boot.js": "28bfc0e3b1797c6a41726d74b53454429718b360aee5c271b4556958e1f93811",
+      "snow/index.html": "1d53b3fa3665c559332a188c94639ba7c3209017b00fcfc171f15126d4d233bc"
+    },
+    "scope": "Independent 25 native frames plus 4 states, 1566 coordinate comparisons exact, original 44998 geometry, reduced motion zero, night amplitude .033217. Integration 58 consecutive native frames including 23 avoid, 27 return, 8 rest, 3294 coordinate comparisons exact including approach/rest/leave, actual joystick route and three-world handoff, rest .029886, departure .064943, five screenshot hashes, journal fixture and glints/rabbit/sound retained, two scene/engine disposals once each and zero loops, zero JS/HTTP. Physical phone and subjective readability pending."
   }
 }
