@@ -19,7 +19,7 @@
   "union_files": {
     "index.html": "3bf172bf507255c881916406f5852f6a2c620ddb748f319fc5b6d493fa6e06eb",
     "peach/index.html": "d99d02a5b8cb67158a7e01ce5ca3066e2ffb4783e70249756beb17ae9cdb38f0",
-    "snow/index.html": "0d80e106b659dae216059d8cab9b6f8ad54da06ce7c36dfc0158aef72c08bb90",
+    "snow/index.html": "88e68a2a38e5d100e219fc0c66f016850d84b1072d63108958180f12e0d02ab3",
     "world-gates.js": "8c851c6a22ed62090bc3fa79c092be5659fe21bbb7d433cf67552fec6d8b70ca",
     "sw.js": "5bd0bb676ad35c307c47dc50c3eee03bec486803cae13e4b5eb0977c197806ce"
   },
@@ -96,5 +96,25 @@
       "snow/world.js": "92d4fd00d36c64f4414ca60cd8526881ddb5c220c2e07c0a3fbd6cb46b309664"
     },
     "scope": "grounded snow terrain, same playable area and previous vista; real browser technical gate passed; low pitch exposes terrain underside and software RAF regression; human mobile art/performance pending"
+  },
+  "snow_freedom_trial": {
+    "candidate": "3dfb95ddbd8d35990928f003c719fdb3e9f16142",
+    "evidence_completion": "d51752aea0ed28798c5dedefb410fad4c3fcbcaa",
+    "phase_i_ci": 48501373263,
+    "phase_ii_ci": 48508029989,
+    "evidence_artifacts": [
+      16379753138,
+      16384227656
+    ],
+    "previous_publisher": "d06f9eb21591452ecadcd5d5b07db08d477ecba4",
+    "rollback_ref": "release/snow-ground-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/index.html": "88e68a2a38e5d100e219fc0c66f016850d84b1072d63108958180f12e0d02ab3",
+      "snow/boot.js": "dd900998254cc895ca42dee2a7314cb76d97dbbc3bc4c876275a88f563e6c69b",
+      "snow/world.js": "d35bad21f2ac164383167a6487dc5afbbd6b3ba403241b2fd3b67db1663044fd",
+      "snow/tracks.js": "296efa363420bf8d0c7c0a7c024b8fff9d5a8d7c886a93c8db6416814b70eec3"
+    },
+    "scope": "exact tested snow camera safety and expanded walkable slope, atomic running-frame evidence, 24 rays and surface footprints, boundary/reset; mobile art and performance pending"
   }
 }

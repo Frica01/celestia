@@ -40,7 +40,9 @@ jobs:
           trial_expected={"snow/index.html":"d936c4cde31848dc5ffecf4786362802152aed17f4017b749d803a92b3c2907f","snow/boot.js":"4a98f20711b109249566d93098732d6d7f5026548c075aea9156f09bd10fa097","snow/world.js":"c3b610b8e644f0765093f5236769c6faff00ebc2adbed765af055c0b2c078d5f","snow/vista.js":"71babf49381f3f0475db656657c8ab3272581b5414ba1e6397e0b00009fc6953"}
           ground_trial='c9f00be17c4517f768a557eeca4a131bcdb39de5'
           ground_expected={"snow/index.html":"0d80e106b659dae216059d8cab9b6f8ad54da06ce7c36dfc0158aef72c08bb90","snow/boot.js":"f542b7178feb1d98867e17b5113bb6c9526f87121b0ca51b159047b4914c3efc","snow/world.js":"92d4fd00d36c64f4414ca60cd8526881ddb5c220c2e07c0a3fbd6cb46b309664"}
-          union_expected={"index.html":"3bf172bf507255c881916406f5852f6a2c620ddb748f319fc5b6d493fa6e06eb","peach/index.html":"d99d02a5b8cb67158a7e01ce5ca3066e2ffb4783e70249756beb17ae9cdb38f0","snow/index.html":"0d80e106b659dae216059d8cab9b6f8ad54da06ce7c36dfc0158aef72c08bb90","world-gates.js":"8c851c6a22ed62090bc3fa79c092be5659fe21bbb7d433cf67552fec6d8b70ca","sw.js":"5bd0bb676ad35c307c47dc50c3eee03bec486803cae13e4b5eb0977c197806ce"}
+          freedom_trial='3dfb95ddbd8d35990928f003c719fdb3e9f16142'
+          freedom_expected={"snow/index.html":"88e68a2a38e5d100e219fc0c66f016850d84b1072d63108958180f12e0d02ab3","snow/boot.js":"dd900998254cc895ca42dee2a7314cb76d97dbbc3bc4c876275a88f563e6c69b","snow/world.js":"d35bad21f2ac164383167a6487dc5afbbd6b3ba403241b2fd3b67db1663044fd","snow/tracks.js":"296efa363420bf8d0c7c0a7c024b8fff9d5a8d7c886a93c8db6416814b70eec3"}
+          union_expected={"index.html":"3bf172bf507255c881916406f5852f6a2c620ddb748f319fc5b6d493fa6e06eb","peach/index.html":"d99d02a5b8cb67158a7e01ce5ca3066e2ffb4783e70249756beb17ae9cdb38f0","snow/index.html":"88e68a2a38e5d100e219fc0c66f016850d84b1072d63108958180f12e0d02ab3","world-gates.js":"8c851c6a22ed62090bc3fa79c092be5659fe21bbb7d433cf67552fec6d8b70ca","sw.js":"5bd0bb676ad35c307c47dc50c3eee03bec486803cae13e4b5eb0977c197806ce"}
           assert release['union_files']==union_expected
           for manifest in [release,preview]:
               assert manifest['world_union']['candidate']=='005cbcdf61cec9cb1219adfb058bc8d322f8192f' and manifest['world_union']['offline_candidate']=='6c989c8ce16d07129e14deeca6551f663668bb77' and manifest['world_union']['offline_verified_ci']==48374691622 and manifest['world_union']['integration_ci']==48371636966
@@ -57,20 +59,20 @@ jobs:
               if name not in union_expected: assert data(name)==subprocess.check_output(['git','show',stable+':'+name]),name
           for name,h in union_expected.items():
               raw=data(name)
-              assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',(ground_trial if name in ground_expected else trial if name in trial_expected else union)+':'+name]),name
+              assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',(freedom_trial if name in freedom_expected else ground_trial if name in ground_expected else trial if name in trial_expected else union)+':'+name]),name
           for name,h in expected.items():
               raw=data(name)
               assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',(union if name in union_expected else candidate)+':'+name]),name
-          assert hashlib.sha256(data('release.json')).hexdigest()=='d508305cbec70a498dcc428854f6d249afa25e45230e8104cce7e6e881c89e4c'
-          assert hashlib.sha256(data('peach/release.json')).hexdigest()=='08dd5ebd0d7940636d467a1882b86e784fcd5da33897546292290ed4e6e85db0'
+          assert hashlib.sha256(data('release.json')).hexdigest()=='57a15d6cc59dfa3785f547b3a345133d11132971e651055ddcc215e4ea016585'
+          assert hashlib.sha256(data('peach/release.json')).hexdigest()=='179351343661cd0276b346f5aa2146b754ffb7e7ee50a220e77b628b2c998638'
           snow_candidate='e8fe30c1ed87ed85b116038255312d4cca5fb968'
           snow=json.loads(data('snow/release.json'))
-          snow_expected={"snow/index.html":"0d80e106b659dae216059d8cab9b6f8ad54da06ce7c36dfc0158aef72c08bb90","snow/boot.js":"f542b7178feb1d98867e17b5113bb6c9526f87121b0ca51b159047b4914c3efc","snow/world.js":"92d4fd00d36c64f4414ca60cd8526881ddb5c220c2e07c0a3fbd6cb46b309664","snow/ice.js":"9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297","snow/sound.js":"9c85995f68e2803a09d55ca034e39a1dc0e355cd09c8f6a6b8aa0a78e4e0b303","snow/rabbit.js":"72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd","snow/tracks.js":"732bd3a1e1fac8f8b28983b75ac9d90904ec61c3ebabfbb82276af36747d7721","snow/vista.js":"71babf49381f3f0475db656657c8ab3272581b5414ba1e6397e0b00009fc6953"}
+          snow_expected={"snow/index.html":"88e68a2a38e5d100e219fc0c66f016850d84b1072d63108958180f12e0d02ab3","snow/boot.js":"dd900998254cc895ca42dee2a7314cb76d97dbbc3bc4c876275a88f563e6c69b","snow/world.js":"d35bad21f2ac164383167a6487dc5afbbd6b3ba403241b2fd3b67db1663044fd","snow/ice.js":"9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297","snow/sound.js":"9c85995f68e2803a09d55ca034e39a1dc0e355cd09c8f6a6b8aa0a78e4e0b303","snow/rabbit.js":"72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd","snow/tracks.js":"296efa363420bf8d0c7c0a7c024b8fff9d5a8d7c886a93c8db6416814b70eec3","snow/vista.js":"71babf49381f3f0475db656657c8ab3272581b5414ba1e6397e0b00009fc6953"}
           assert snow['candidate']==snow_candidate and snow['stable']==stable and snow['peach']=='10f189cfa48ed6b1c87d682304adbe10b0532d2f' and snow['verified_ci']==48309244313 and snow['functional_verified_ci']==48307481007 and snow['functional_candidate']=='07f0de82fa0a64ca0fbb553ebca613c7e50e7670' and snow['art_verified_ci']==48302727556 and snow['art_candidate']=='bf1ac7cefbaaf60ed2b54dc22d28a74b21e5c6d8' and snow['files']==snow_expected
-          assert hashlib.sha256(data('snow/release.json')).hexdigest()=='26f23e5fb938d107ee3cd959f5490575ba28d1295a273d96222e27e45cb24dae'
+          assert hashlib.sha256(data('snow/release.json')).hexdigest()=='8bc61c3a8a3be19c7f3e3b07c71a6c89911df71e70e60c04964329bb7f9f00b3'
           for name,h in snow_expected.items():
               raw=data(name)
-              assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',(ground_trial if name in ground_expected else trial if name in trial_expected else union if name in union_expected else snow_candidate)+':'+name]),name
+              assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',(freedom_trial if name in freedom_expected else ground_trial if name in ground_expected else trial if name in trial_expected else union if name in union_expected else snow_candidate)+':'+name]),name
           assert snow['world_union']==release['world_union']==preview['world_union']
           assert snow['world_union_ii']==release['world_union_ii']==preview['world_union_ii']
           assert release['world_union_ii']['candidate']=='ed9c5f49592e1598e390c37cd2586e279e47ba40' and release['world_union_ii']['handoff_candidate']=='154726fafd60bca3bd1baa0042e23e496865ba12' and release['world_union_ii']['handoff_ci']==48377987080 and release['world_union_ii']['lifecycle_verified_ci']==48379958638
@@ -84,6 +86,8 @@ jobs:
           assert release['grand_vision_i_trial']['candidate']==trial and release['grand_vision_i_trial']['verified_ci']==48488111467 and release['grand_vision_i_trial']['files']==trial_expected and release['grand_vision_i_trial']['status']=='online_test_pending_human_acceptance'
           assert release['snow_ground_trial']==preview['snow_ground_trial']==snow['snow_ground_trial']
           assert release['snow_ground_trial']['candidate']==ground_trial and release['snow_ground_trial']['verified_ci']==48493987035 and release['snow_ground_trial']['files']==ground_expected and release['snow_ground_trial']['status']=='online_test_pending_human_acceptance'
+          assert release['snow_freedom_trial']==preview['snow_freedom_trial']==snow['snow_freedom_trial']
+          assert release['snow_freedom_trial']['candidate']==freedom_trial and release['snow_freedom_trial']['evidence_completion']=='d51752aea0ed28798c5dedefb410fad4c3fcbcaa' and release['snow_freedom_trial']['phase_i_ci']==48501373263 and release['snow_freedom_trial']['phase_ii_ci']==48508029989 and release['snow_freedom_trial']['files']==freedom_expected and release['snow_freedom_trial']['status']=='online_test_pending_human_acceptance'
           assert release['cache']=='celestia-shell-quiet-journal-ii-v1'
           for name in original+list(expected)+list(snow_expected)+['world-gates.js','release.json','peach/release.json','snow/release.json']:
               dest=out/name
@@ -131,7 +135,7 @@ jobs:
           paths={'peach/':'peach/index.html','peach/index.html':'peach/index.html','peach/boot.js?v=peach-swing-transfer-i':'peach/boot.js','peach/world.js?v=peach-swing-i':'peach/world.js','peach/swing.js?v=peach-swing-transfer-i':'peach/swing.js','peach/sound.js?v=creek-audio-i':'peach/sound.js','peach/fish.js?v=peach-living-creek-i':'peach/fish.js','peach/release.json':'peach/release.json','release.json':'release.json','':'index.html'}
           shell=['index.html','mobile.css','mobile.js','assets-lock.json','rig.js','game.js','sw.js','manifest.webmanifest','icon.svg','vendor/THIRD-PARTY.txt']
           for name in sorted(set(shell)|set(json.loads((root/'assets-lock.json').read_bytes()))): paths[name]=name
-          paths.update({'snow/':'snow/index.html','snow/index.html':'snow/index.html','snow/boot.js?v=snow-grounded-valley-location':'snow/boot.js','snow/world.js?v=snow-grounded-valley-location':'snow/world.js','snow/vista.js?v=grand-vision-i-scroll-palette':'snow/vista.js','snow/tracks.js?v=snow-trace-visible-i':'snow/tracks.js','snow/rabbit.js?v=snow-soul-framing-i':'snow/rabbit.js','snow/ice.js?v=snow-sound-final-i':'snow/ice.js','snow/sound.js?v=snow-sound-final-i':'snow/sound.js','snow/release.json':'snow/release.json'})
+          paths.update({'snow/':'snow/index.html','snow/index.html':'snow/index.html','snow/boot.js?v=snow-freedom-init-order':'snow/boot.js','snow/world.js?v=snow-freedom-init-order':'snow/world.js','snow/vista.js?v=grand-vision-i-scroll-palette':'snow/vista.js','snow/tracks.js?v=snow-freedom-init-order':'snow/tracks.js','snow/rabbit.js?v=snow-soul-framing-i':'snow/rabbit.js','snow/ice.js?v=snow-sound-final-i':'snow/ice.js','snow/sound.js?v=snow-sound-final-i':'snow/sound.js','snow/release.json':'snow/release.json'})
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
           paths['world-gates.js?v=quiet-journal-ii']='world-gates.js'
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
@@ -162,7 +166,7 @@ jobs:
                               row['matches']=row['matches'] and all(row['markers'].values())
                           if name=='snow/index.html':
                               text=raw.decode('utf-8')
-                              row['markers']={k:k in text for k in ['雪隐境','雪落有痕','dreamMode','dreamExit','iceThoughtMode','iceThought','snowSoundUnlock','sound-music','sound-environment','sound-character','framingMode','trackMode','boot.js?v=snow-grounded-valley-location']}
+                              row['markers']={k:k in text for k in ['雪隐境','雪落有痕','dreamMode','dreamExit','iceThoughtMode','iceThought','snowSoundUnlock','sound-music','sound-environment','sound-character','framingMode','trackMode','boot.js?v=snow-freedom-init-order']}
                               row['matches']=row['matches'] and all(row['markers'].values())
                           if name in ['peach/release.json','snow/release.json']:
                               row['release']=json.loads(raw)
@@ -171,7 +175,7 @@ jobs:
                   rows.append(row)
               ok=all(row.get('matches',False) for row in rows)
               attempts.append({'attempt':attempt,'rows':rows,'passed':ok})
-              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'0f5ba5e64e53477dc4f3bd4ecebcee2739abd720','fixed_url':base+'peach/','snow_fixed_url':base+'snow/','snow_candidate':'e8fe30c1ed87ed85b116038255312d4cca5fb968','world_union_candidate':'005cbcdf61cec9cb1219adfb058bc8d322f8192f','world_union_offline_candidate':'6c989c8ce16d07129e14deeca6551f663668bb77','world_union_ii_candidate':'ed9c5f49592e1598e390c37cd2586e279e47ba40','world_union_iii_candidate':'036daef499cd147314b0b49c716030843d46366b','quiet_journal_i_candidate':'a55dc5836158d998855bccdeba311baabe79c5a9','quiet_journal_ii_candidate':'0067354a40b07363a8ed343d4dacded1eb7c0665','grand_vision_i_trial_candidate':'8ac4ee403df48ae744682ba0a61e8b5e71a22124','status':'online_test_pending_human_acceptance','snow_ground_trial_candidate':'c9f00be17c4517f768a557eeca4a131bcdb39de5','passed':ok,'attempts':attempts}
+              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'0f5ba5e64e53477dc4f3bd4ecebcee2739abd720','fixed_url':base+'peach/','snow_fixed_url':base+'snow/','snow_candidate':'e8fe30c1ed87ed85b116038255312d4cca5fb968','world_union_candidate':'005cbcdf61cec9cb1219adfb058bc8d322f8192f','world_union_offline_candidate':'6c989c8ce16d07129e14deeca6551f663668bb77','world_union_ii_candidate':'ed9c5f49592e1598e390c37cd2586e279e47ba40','world_union_iii_candidate':'036daef499cd147314b0b49c716030843d46366b','quiet_journal_i_candidate':'a55dc5836158d998855bccdeba311baabe79c5a9','quiet_journal_ii_candidate':'0067354a40b07363a8ed343d4dacded1eb7c0665','grand_vision_i_trial_candidate':'8ac4ee403df48ae744682ba0a61e8b5e71a22124','status':'online_test_pending_human_acceptance','snow_ground_trial_candidate':'c9f00be17c4517f768a557eeca4a131bcdb39de5','snow_freedom_trial_candidate':'3dfb95ddbd8d35990928f003c719fdb3e9f16142','passed':ok,'attempts':attempts}
               (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
               print(json.dumps({'attempt':attempt,'passed':ok,'count':len(rows),'mismatches':[r for r in rows if not r.get('matches',False)]},ensure_ascii=False),flush=True)
               if ok: break
