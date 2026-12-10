@@ -7,8 +7,9 @@
 ## 当前状态与边界
 - 山水有相逢已上线、真人验收通过。运行候选0067354a40b07363a8ed343d4dacded1eb7c0665，专项48455223350；发布提交2cd0f3c75cfe3c382318360415ded10e1681abba，发布CI48456639149成功。main已收敛到该版本的治理后继，实时核查HEAD。
 - 普通开发默认main、必要检查后直接合并；无依赖则滚动推进，最小充分CI，核对实际影响与旧证据，不降门禁、不重复成功CI、不继承已结束实验限制。重大/不可逆/未知风险或明确隔离要求另行处理。保护存档、并发工作及回退，不强推。两轮无实质产出则诊断阻塞，不重复继续指令。
+- 手机体验优先：必要技术门禁通过且获测试部署授权即交付固定在线入口，由用户真人判断艺术；不以尚未真人验收阻断体验。测试部署≠正式采用，不自动正式部署。
 - GitHub瞬态故障初次后最多重试两次；写入结果不明先回读ref/commit/run；401/403核实权限后停止受阻操作，不扩大权限或盲目重跑。
-- 合并≠部署。仅获发布授权才同步preview/peach-art-i并用peach-pages-preview.yml执行三境清单及44项公网验收；旧pages-v2.yml单境自动发布已退休，勿恢复。保留stable/pre-convergence-main及全部既有稳定、实验、失败证据ref。Pages后台配置未直接读取，发布入口和设置未改。体验：https://frica01.github.io/celestia/（peach/、snow/）。
+- 合并≠部署。仅获发布授权才同步preview/peach-art-i并用peach-pages-preview.yml执行三境清单及按实际运行文件及脚本URL完整公网验收（本次45项）；旧pages-v2.yml单境自动发布已退休，勿恢复。保留stable/pre-convergence-main及全部既有稳定、实验、失败证据ref。Pages后台配置未直接读取，发布入口和设置未改。体验：https://frica01.github.io/celestia/（peach/、snow/）。
 
 ## 近期修改（三问）
 ### 山水有相逢｜已验收
@@ -28,4 +29,4 @@
 
 ## 按需索引
 上版完整CONTEXT固定于1a9cc8112ee2eb1fba9d2f829a4b83df909ebcb6:CONTEXT.md（blob 06a438bec2d79636322d5485dd40a98b20f35b32；SHA256 46b3da250c707664b0565f34fe721a9fd4399f26ffa1f909583651c5b00961c8），§1–3项目合同、§4开放风险、§5证据索引；仍有效细节按影响读取，历史状态不作新指令。原始八万字档案design/history/CONTEXT-pre-convergence.md，旧发布归档design/history/pages-v2-legacy.yml；三境release.json为运行哈希/证据索引。保留全部历史与失败，不默认全文加载。
-下一步：GRAND VISION I 云山画卷（技术通过，实图白色饱和；材质精准修复待验）。为什么：低模远山仍像盆景；解决：连续山脉、空气透视及云海的2.5D背景，保留前景3D/可玩区；修改：snow/vista.js、加载与专项CI，附本地体验包；雪岩CPU证据复用。详情design/GRAND-VISION-I.md。原发布不变。
+下一步：GRAND VISION I 云山画卷（授权在线测试，待真人验收）。为什么：低模山体盆景感；解决：2.5D连续山脉/云海及色彩修复；修改：雪境四份运行文件、发布清单和公网验证；专项48488111467通过。正式采用待真人体验，旧发布回退release/quiet-journal-ii。

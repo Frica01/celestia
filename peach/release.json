@@ -96,5 +96,23 @@
     ],
     "previous_publisher": "eb06fe290e574dbd8fdf3c9d1746a25c09860161",
     "scope": "same-world sky restore, three actual cross-world revisits, legacy journal bytes unchanged, one-use handoff, offline refusal, disposal and narrow landscape"
+  },
+  "grand_vision_i_trial": {
+    "candidate": "8ac4ee403df48ae744682ba0a61e8b5e71a22124",
+    "verified_ci": 48488111467,
+    "evidence_artifacts": [
+      16373291805,
+      16373590796
+    ],
+    "previous_publisher": "2cd0f3c75cfe3c382318360415ded10e1681abba",
+    "rollback_ref": "release/quiet-journal-ii",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/index.html": "d936c4cde31848dc5ffecf4786362802152aed17f4017b749d803a92b3c2907f",
+      "snow/boot.js": "4a98f20711b109249566d93098732d6d7f5026548c075aea9156f09bd10fa097",
+      "snow/world.js": "c3b610b8e644f0765093f5236769c6faff00ebc2adbed765af055c0b2c078d5f",
+      "snow/vista.js": "71babf49381f3f0475db656657c8ab3272581b5414ba1e6397e0b00009fc6953"
+    },
+    "scope": "exact snow-only palette-fixed 2.5D candidate; real browser technical checks passed, artistic approval and physical device performance pending"
   }
 }
