@@ -8,6 +8,29 @@ window.createSnowVista=function(B,scene){
  night:{mount:[['#435b82','#9eb5d1','#687d9c'],['#365575','#b8cce0','#6a87a7'],['#284a65','#d2e0e8','#6385a0']],mist:'#a9bdd4',mist2:'#6785a4'}
  };
  const W=1024,H=512;
+ const requested=new URLSearchParams(location.search).get('vista');
+ const variant=requested==='legacy'?'legacy':requested==='off'?'off':'stable';
+ // Stable panorama is a sibling behind the transparent WebGL canvas, not a depth-tested plane.
+ let backdrop=null,backCtx=null,paintedSky=null,drawAngle=null,revision=0;
+ if(variant==='stable'){
+  backdrop=document.createElement('canvas');backdrop.id='snowVistaBackdrop';backdrop.width=W;backdrop.height=H;
+  backdrop.setAttribute('aria-hidden','true');Object.assign(backdrop.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',pointerEvents:'none'});
+  const view=document.getElementById('view');view.parentNode.insertBefore(backdrop,view);backCtx=backdrop.getContext('2d');
+  scene.onDisposeObservable.addOnce(()=>{backdrop.remove();backdrop.width=backdrop.height=0;for(const l of layers){const c=l.tex.getContext().canvas;c.width=c.height=0}});
+ }
+ const wrap=u=>((u%1)+1)%1;
+ function drawStable(angle,force=false){
+  if(!backdrop)return;const delta=drawAngle===null?Infinity:Math.abs(Math.atan2(Math.sin(angle-drawAngle),Math.cos(angle-drawAngle)));
+  if(!force&&delta<.00035)return;
+  backCtx.clearRect(0,0,W,H);
+  for(const l of layers){
+   const src=l.tex.getContext().canvas,u=wrap(angle/TAU+l.i*.083),sx=u*W,span=W*.58,a=Math.min(span,W-sx),dw=W*a/span;
+   if(a>0)backCtx.drawImage(src,sx,0,a,H,0,0,dw,H);
+   if(a<span)backCtx.drawImage(src,0,0,span-a,H,dw,0,W-dw,H);
+   l.tex.uOffset=u;
+  }
+  drawAngle=angle;revision++;
+ }
  function hash(x){let n=Math.imul(x|0,1597334677);n=Math.imul(n^(n>>>16),2246822519);return ((n^(n>>>13))>>>0)/4294967295}
  function periodic(u,k,seed){const x=u*k,i=Math.floor(x),t=x-i,s=t*t*(3-2*t),a=hash(((i%k+k)%k)+seed*97),b=hash((((i+1)%k+k)%k)+seed*97);return a+(b-a)*s}
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -33,6 +56,8 @@ window.createSnowVista=function(B,scene){
  }
  function paintCloud(layer,k){const ctx=layer.tex.getContext(),p=palette[k];ctx.clearRect(0,0,W,H);for(let j=0;j<5;j++){ctx.save();ctx.globalAlpha=[.28,.37,.45,.54,.68][j];const poly=[];for(let x=0;x<=W;x+=4){const u=x/W,y=285+j*35+25*(periodic(u,5+j,81+j)-.5)+12*Math.sin(TAU*(u*(2+j)+j*.23));poly.push([x,y])}poly.push([W,H],[0,H]);path(ctx,poly);ctx.clip();const g=ctx.createLinearGradient(0,260+j*35,0,H);g.addColorStop(0,p.mist);g.addColorStop(.65,p.mist2);g.addColorStop(1,p.mist);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}layer.tex.update()}
  function make(i,d){
+  if(variant==='off')return;
+  if(variant==='stable'){const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');layers.push({i,d,tex:{name:'SCROLL_painted_'+i,getContext:()=>ctx,getSize:()=>({width:W,height:H}),update:()=>{},uOffset:0}});return}
   const tex=new B.DynamicTexture('SCROLL_painted_'+i,{width:W,height:H},scene,false,B.Texture.BILINEAR_SAMPLINGMODE);tex.hasAlpha=true;tex.wrapU=B.Texture.WRAP_ADDRESSMODE;tex.wrapV=B.Texture.CLAMP_ADDRESSMODE;
   const mat=new B.StandardMaterial('SCROLL_ink_'+i,scene);mat.disableLighting=true;mat.backFaceCulling=false;mat.diffuseColor.set(0,0,0);mat.specularColor.set(0,0,0);// StandardMaterial adds vEmissiveColor to the emissive texture: white would saturate every painted texel.
   mat.emissiveColor.set(0,0,0);mat.emissiveTexture=tex;mat.opacityTexture=tex;mat.opacityTexture.getAlphaFromRGB=false;mat.transparencyMode=B.Material.MATERIAL_ALPHABLEND;mat.disableDepthWrite=true;
@@ -42,8 +67,11 @@ window.createSnowVista=function(B,scene){
  // Four composited depth planes. The opaque original world draws before them and occludes them by depth.
  make(0,47);make(1,38);make(2,29);make(3,23);
  let mode=true,sky='day',visible=0,last=null;
- function setSky(k){sky=k;for(const l of layers)if(l.i===3)paintCloud(l,k);else paintMountain(l,k)}
- function update(angle,pitch,pan){last=[angle,pitch,[...pan]];const cam=scene.activeCamera,sa=Math.sin(angle),ca=Math.cos(angle),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ function setSky(k){sky=k;if(variant==='stable'&&paintedSky===k)return;for(const l of layers)if(l.i===3)paintCloud(l,k);else paintMountain(l,k);paintedSky=k;if(variant==='stable'&&last)drawStable(last[0],true)}
+ function update(angle,pitch,pan){last=[angle,pitch,[...pan]];
+  if(variant==='off'){visible=0;return}
+  if(variant==='stable'){backdrop.hidden=!mode;backdrop.style.display=mode?'block':'none';visible=mode?layers.length:0;if(mode)drawStable(angle);return}
+  const cam=scene.activeCamera,sa=Math.sin(angle),ca=Math.cos(angle),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const width=Math.max(40,(cam.orthoRight-cam.orthoLeft)*1.16),height=Math.max(17,(cam.orthoTop-cam.orthoBottom)*1.22);
   visible=0;for(const l of layers){const q=l.q;const show=mode;q.setEnabled(show);if(!show)continue;
    q.position.set(pan[0]-sa*cp*l.d,.35+pan[1]-sp*l.d,pan[2]-ca*cp*l.d);q.scaling.set(width,height,1);
@@ -51,7 +79,7 @@ window.createSnowVista=function(B,scene){
    l.tex.vScale=1;l.tex.vOffset=0;visible++;
   }
  }
- function enable(v){mode=!!v;if(last)update(...last);else for(const q of meshes)q.setEnabled(mode);if(!mode)visible=0}
- function inspect(){return {enabled:mode,sky,visible,meshes:meshes.length,materials:materials.length,triangles:meshes.reduce((n,q)=>n+q.getTotalIndices()/3,0),enabledMeshes:meshes.filter(q=>q.isEnabled()).length,textureBytes:W*H*4*layers.length,textures:layers.map(l=>({name:l.tex.name,width:l.tex.getSize().width,height:l.tex.getSize().height,u:l.tex.uOffset,depth:l.d})),geometry:meshes.map(q=>({name:q.name,triangles:q.getTotalIndices()/3,finite:q.getVerticesData(B.VertexBuffer.PositionKind).every(Number.isFinite),pickable:q.isPickable,collision:q.checkCollisions,position:q.position.asArray()}))}}
+ function enable(v){mode=!!v;if(backdrop){backdrop.hidden=!mode;backdrop.style.display=mode?'block':'none'}if(last)update(...last);else for(const q of meshes)q.setEnabled(mode);if(!mode)visible=0}
+ function inspect(){return {enabled:mode&&variant!=='off',variant,sky,visible,revision,drawAngle,backdrop:!!backdrop,backgroundBytes:backdrop?W*H*4*(layers.length+1):0,depthIndependent:variant==='stable',meshes:meshes.length,materials:materials.length,triangles:meshes.reduce((n,q)=>n+q.getTotalIndices()/3,0),enabledMeshes:meshes.filter(q=>q.isEnabled()).length,textureBytes:variant==='legacy'?W*H*4*layers.length:0,textures:layers.map(l=>({name:l.tex.name,width:l.tex.getSize().width,height:l.tex.getSize().height,u:l.tex.uOffset,depth:l.d})),geometry:meshes.map(q=>({name:q.name,triangles:q.getTotalIndices()/3,finite:q.getVerticesData(B.VertexBuffer.PositionKind).every(Number.isFinite),pickable:q.isPickable,collision:q.checkCollisions,position:q.position.asArray()}))}}
  setSky('day');return {update,setSky,enable,inspect};
 };
