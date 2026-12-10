@@ -30,12 +30,12 @@
     16310666452
   ],
   "files": {
-    "peach/index.html": "ce98062ab060a08723706d13d8eff93ff9814a72e17b0628d27c161c3fb63940",
-    "peach/boot.js": "25acdee9ea752be5eca13bc0b07099276f6d89cb6367b95e36913d87dda1ac20",
+    "peach/index.html": "3fb23b9e19925a619d872b69202685c04152a4d499e8f3c7d8d22c499eefe520",
+    "peach/boot.js": "6ac1c546375ef564dc0dc93439c0fbf65e2c7824a1bb26d9fc7b9fe5758fad43",
     "peach/world.js": "261d4f8bb7512b90b940e97b1cba136687160ea70f80fccf741090bb104c8fe3",
     "peach/sound.js": "807548af39e75e30c5bd21ec209480951cdd9a203d4299f8e1895809ab030bae",
     "peach/fish.js": "4bdd8764c540220647384eb4b32966b6ef498f4d2d74aaf8dc45f9920a49d478",
-    "peach/swing.js": "ab1ec11abaa1f0f61f445669e4b99a264836070d60c00c6ab95065fcae2e19e8"
+    "peach/swing.js": "c7afa9ff8d2ecfd96a8a7b76f4125390792fa2c3366d4126dc788e0dcf7ae5f7"
   },
   "previous_peach_publisher": "6679a1639d6f5240f9239c51c4b91204d802e76e",
   "pcm_verified_ci": 48338489536,
@@ -358,5 +358,29 @@
       "snow/world.js": "0ac407488c168b6540c34b23397c0530837c4eb175466be4b7959432543a0a52"
     },
     "scope": "3 exact accepted runtime blobs, six original quiet-site sky variants, 15 original images; integration 248 walkable samples, 5 verified screenshots, actual peach foley and travel, night poem/draft/cancel and home companionship; journal fixture unchanged, 0 JS/HTTP errors; physical phone visual review pending"
+  },
+  "butterfly_swing_union_i_trial": {
+    "candidate": "05e4d7087453c7cd94156cb29e482f63872f4cf6",
+    "verified_ci": 48604032719,
+    "butterfly_candidate": "b291bfa2e1dd5d66ebafd79387af34aebe33efad",
+    "butterfly_ci": 48601268449,
+    "swing_candidate": "ce8e7448b471b1bbcfa43bff0ea046aa91bc0f80",
+    "swing_ci": 48602191787,
+    "evidence_artifacts": [
+      16432071212,
+      16431409940,
+      16432648945
+    ],
+    "previous_publisher": "f7b7e0e7cb22c1eb89308c07bc92a2ea4592f35d",
+    "rollback_ref": "release/snow-rest-verses-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "game.js": "6b8a32b257fb82574a1d26bdb5445eeafa679d5706a0bae7e57d54dfc3d2743f",
+      "assets-lock.json": "bcb376295472c9f04fa36a445857f6f86f9419fa32d32eef9b4fe19a589b1d66",
+      "peach/swing.js": "c7afa9ff8d2ecfd96a8a7b76f4125390792fa2c3366d4126dc788e0dcf7ae5f7",
+      "peach/boot.js": "6ac1c546375ef564dc0dc93439c0fbf65e2c7824a1bb26d9fc7b9fe5758fad43",
+      "peach/index.html": "3fb23b9e19925a619d872b69202685c04152a4d499e8f3c7d8d22c499eefe520"
+    },
+    "scope": "Five exact accepted files; 24 butterfly wing frames and 4 SHA-verified images; 137 swing samples, 22 braking frames, 77 raw-vertex frames independently recomputed 127040 triangle/seat SAT tests 0 intersections; normal early exit and reset exact geometry; 4 integration screenshot hashes, home-peach-home-snow actual travel, seated return and original journal fixture, zero JS/HTTP. No blocked petal/bird changes. Phone appearance and reduced swing control not independently retested."
   }
 }
