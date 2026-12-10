@@ -1,0 +1,32 @@
+name: CELESTIA · ICE TAIL release integration and actual rest
+on:
+  push:
+    branches: [experiment/snow-ice-tail-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 1e34e4eb3f41eb0ecb0f8f8d967f5692bde9ed62 HEAD -- . ':!snow/ice.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-ice-tail-release-i.cjs' ':!.github/workflows/snow-ice-tail-release-i.yml'
+      - run: |
+          git show 19a5cf3475e01fbfb57a1ec1805c9b978bac8918:snow/ice.js | cmp - snow/ice.js
+          git show 19a5cf3475e01fbfb57a1ec1805c9b978bac8918:snow/boot.js | cmp - snow/boot.js
+          git show 19a5cf3475e01fbfb57a1ec1805c9b978bac8918:snow/index.html | cmp - snow/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-snow-ice-tail-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-ice-tail-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-ice-tail-release-i-evidence
+          path: evidence-snow-ice-tail-release-i/
