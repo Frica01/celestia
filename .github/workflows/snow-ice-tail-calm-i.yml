@@ -1,0 +1,28 @@
+name: CELESTIA · LIVING DETAILS II · 冰影悠然
+on:
+  push:
+    branches: [experiment/snow-ice-tail-calm-i]
+permissions:
+  contents: read
+jobs:
+  ice-tail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 8862f9617e259b3877824c5b69652d078375d971 HEAD -- . ':!snow/ice.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-ice-tail-calm-i.cjs' ':!.github/workflows/snow-ice-tail-calm-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/ice.js && node --check snow/boot.js && node --check tools/test-snow-ice-tail-calm-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-ice-tail-calm-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-ice-tail-calm-i-evidence
+          path: evidence-snow-ice-tail-calm-i/
