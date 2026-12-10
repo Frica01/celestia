@@ -1,0 +1,30 @@
+name: CELESTIA · SNOW REST VERSES release integration
+on:
+  push:
+    branches: [experiment/snow-rest-verses-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 2e1721b997b0ef0bc8433dc8a7da5c61470b76d4 HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-rest-verses-release-i.cjs' ':!.github/workflows/snow-rest-verses-release-i.yml'
+      - run: |
+          for p in snow/world.js snow/boot.js snow/index.html; do git show e98671b8d68c41c5cc6e1d2f6680833cf6059d03:$p | cmp - "$p" || exit 1; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-snow-rest-verses-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-rest-verses-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-rest-verses-release-i-evidence
+          path: evidence-snow-rest-verses-release-i/
