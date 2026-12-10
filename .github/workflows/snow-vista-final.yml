@@ -1,0 +1,28 @@
+name: CELESTIA · SNOW VISTA FINAL · Stable panorama
+on:
+  push:
+    branches: [experiment/snow-vista-final]
+permissions:
+  contents: read
+jobs:
+  snow-vista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 4416742b41221d5a35500eb5424abaa8205771b2 HEAD -- . ':!snow/vista.js' ':!snow/boot.js' ':!snow/index.html' ':!tools/test-snow-vista-final.cjs' ':!.github/workflows/snow-vista-final.yml' ':!CONTEXT.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/vista.js && node --check snow/boot.js && node --check snow/world.js && node --check tools/test-snow-vista-final.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-vista-final.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-vista-final-evidence
+          path: evidence-snow-vista-final/
