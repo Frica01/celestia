@@ -1,0 +1,28 @@
+name: CELESTIA · WORLD PORTAL II · 春雪相逢
+on:
+  push:
+    branches: [experiment/world-portal-ii]
+permissions:
+  contents: read
+jobs:
+  world-portal-ii:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 3ccd2b842b049c16b90bc806505ca960e9d3725a HEAD -- . ':!peach/world.js' ':!peach/boot.js' ':!peach/index.html' ':!world-gates.js' ':!index.html' ':!snow/index.html' ':!sw.js' ':!tools/test-world-portal-ii.cjs' ':!.github/workflows/world-portal-ii.yml' ':!CONTEXT.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/world.js && node --check peach/boot.js && node --check world-gates.js && node --check sw.js && node --check tools/test-world-portal-ii.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-portal-ii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-portal-ii-evidence
+          path: evidence-world-portal-ii/
