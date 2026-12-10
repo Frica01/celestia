@@ -30,7 +30,7 @@
     16310666452
   ],
   "files": {
-    "peach/index.html": "b2bb78989daf85e558744d379b125ecbfdb034720a7ed959f7313a53d3035ea7",
+    "peach/index.html": "d99d02a5b8cb67158a7e01ce5ca3066e2ffb4783e70249756beb17ae9cdb38f0",
     "peach/boot.js": "a901f942392ee6498f3fa38f87fe4dd31a7eb03cb4b85a332892a85b7f516e7e",
     "peach/world.js": "14e322174f15397b538918eaa2505f03be172ba8b1a02845abf4f92e9eca1cbd",
     "peach/sound.js": "d4c36dbbf91855bdc398e76459e4ab11e298fa683c3e7dfdae3f107c70ffc770",
@@ -87,5 +87,14 @@
     ],
     "previous_publisher": "d6c6bf87d247687fd6e7b65089f4d51980690d57",
     "scope": "three actual journal entries, cross-world persistence, reload, two-step deletion, capacity and invalid storage guards, literal HTML text and narrow landscape layout"
+  },
+  "quiet_journal_ii": {
+    "candidate": "0067354a40b07363a8ed343d4dacded1eb7c0665",
+    "verified_ci": 48455223350,
+    "evidence_artifacts": [
+      16357983545
+    ],
+    "previous_publisher": "eb06fe290e574dbd8fdf3c9d1746a25c09860161",
+    "scope": "same-world sky restore, three actual cross-world revisits, legacy journal bytes unchanged, one-use handoff, offline refusal, disposal and narrow landscape"
   }
 }

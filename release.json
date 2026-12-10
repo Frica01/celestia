@@ -1,6 +1,6 @@
 {
   "commit": "f128e7aefc57c44a25f173d4cafa4232c0c917db",
-  "cache": "celestia-shell-quiet-journal-i-v1",
+  "cache": "celestia-shell-quiet-journal-ii-v1",
   "game_sha256": "77004e893a94c6b298e4eb62d243c9b15df86c5a47ae0e1b2406ce3806da0360",
   "files": 25,
   "world_union": {
@@ -17,11 +17,11 @@
     "previous_publisher": "962d59d758e71d1dc32ee1ccd4d5b5bc634b786f"
   },
   "union_files": {
-    "index.html": "70c8b9aebf10dd832c16f454f820e92d5846066bfae0de24ca123683259c19d8",
-    "peach/index.html": "b2bb78989daf85e558744d379b125ecbfdb034720a7ed959f7313a53d3035ea7",
-    "snow/index.html": "75cfd6997e052e02f634e5029a894ff5a70bf27a65be69e7d674d746864ad7d8",
-    "world-gates.js": "5aefd30989b4fda3f24ea2c02cef414149a88730b2516d4a31064b48d61dcced",
-    "sw.js": "1f4e12ac5d6af6e91cdafaa155b0ed0480b208171c922801c065abdd2c3b0be2"
+    "index.html": "3bf172bf507255c881916406f5852f6a2c620ddb748f319fc5b6d493fa6e06eb",
+    "peach/index.html": "d99d02a5b8cb67158a7e01ce5ca3066e2ffb4783e70249756beb17ae9cdb38f0",
+    "snow/index.html": "4a720357456a48502da6c7bb122922ccb9d9c575b6503c210eb79b34d6ae1f6a",
+    "world-gates.js": "8c851c6a22ed62090bc3fa79c092be5659fe21bbb7d433cf67552fec6d8b70ca",
+    "sw.js": "5bd0bb676ad35c307c47dc50c3eee03bec486803cae13e4b5eb0977c197806ce"
   },
   "union_root_files": 26,
   "world_union_ii": {
@@ -53,5 +53,14 @@
     ],
     "previous_publisher": "d6c6bf87d247687fd6e7b65089f4d51980690d57",
     "scope": "three actual journal entries, cross-world persistence, reload, two-step deletion, capacity and invalid storage guards, literal HTML text and narrow landscape layout"
+  },
+  "quiet_journal_ii": {
+    "candidate": "0067354a40b07363a8ed343d4dacded1eb7c0665",
+    "verified_ci": 48455223350,
+    "evidence_artifacts": [
+      16357983545
+    ],
+    "previous_publisher": "eb06fe290e574dbd8fdf3c9d1746a25c09860161",
+    "scope": "same-world sky restore, three actual cross-world revisits, legacy journal bytes unchanged, one-use handoff, offline refusal, disposal and narrow landscape"
   }
 }

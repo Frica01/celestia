@@ -35,12 +35,12 @@ jobs:
           assert len(lock)==16
           original=sorted(set(shell)|set(lock))
           assert len(original)==release['files']==25 and release['union_root_files']==26
-          union='a55dc5836158d998855bccdeba311baabe79c5a9'
-          union_expected={"index.html":"70c8b9aebf10dd832c16f454f820e92d5846066bfae0de24ca123683259c19d8","peach/index.html":"b2bb78989daf85e558744d379b125ecbfdb034720a7ed959f7313a53d3035ea7","snow/index.html":"75cfd6997e052e02f634e5029a894ff5a70bf27a65be69e7d674d746864ad7d8","world-gates.js":"5aefd30989b4fda3f24ea2c02cef414149a88730b2516d4a31064b48d61dcced","sw.js":"1f4e12ac5d6af6e91cdafaa155b0ed0480b208171c922801c065abdd2c3b0be2"}
+          union='0067354a40b07363a8ed343d4dacded1eb7c0665'
+          union_expected={"index.html":"3bf172bf507255c881916406f5852f6a2c620ddb748f319fc5b6d493fa6e06eb","peach/index.html":"d99d02a5b8cb67158a7e01ce5ca3066e2ffb4783e70249756beb17ae9cdb38f0","snow/index.html":"4a720357456a48502da6c7bb122922ccb9d9c575b6503c210eb79b34d6ae1f6a","world-gates.js":"8c851c6a22ed62090bc3fa79c092be5659fe21bbb7d433cf67552fec6d8b70ca","sw.js":"5bd0bb676ad35c307c47dc50c3eee03bec486803cae13e4b5eb0977c197806ce"}
           assert release['union_files']==union_expected
           for manifest in [release,preview]:
               assert manifest['world_union']['candidate']=='005cbcdf61cec9cb1219adfb058bc8d322f8192f' and manifest['world_union']['offline_candidate']=='6c989c8ce16d07129e14deeca6551f663668bb77' and manifest['world_union']['offline_verified_ci']==48374691622 and manifest['world_union']['integration_ci']==48371636966
-          expected={"peach/index.html":"b2bb78989daf85e558744d379b125ecbfdb034720a7ed959f7313a53d3035ea7","peach/boot.js":"a901f942392ee6498f3fa38f87fe4dd31a7eb03cb4b85a332892a85b7f516e7e","peach/world.js":"14e322174f15397b538918eaa2505f03be172ba8b1a02845abf4f92e9eca1cbd","peach/sound.js":"d4c36dbbf91855bdc398e76459e4ab11e298fa683c3e7dfdae3f107c70ffc770","peach/fish.js":"4bdd8764c540220647384eb4b32966b6ef498f4d2d74aaf8dc45f9920a49d478","peach/swing.js":"ab1ec11abaa1f0f61f445669e4b99a264836070d60c00c6ab95065fcae2e19e8"}
+          expected={"peach/index.html":"d99d02a5b8cb67158a7e01ce5ca3066e2ffb4783e70249756beb17ae9cdb38f0","peach/boot.js":"a901f942392ee6498f3fa38f87fe4dd31a7eb03cb4b85a332892a85b7f516e7e","peach/world.js":"14e322174f15397b538918eaa2505f03be172ba8b1a02845abf4f92e9eca1cbd","peach/sound.js":"d4c36dbbf91855bdc398e76459e4ab11e298fa683c3e7dfdae3f107c70ffc770","peach/fish.js":"4bdd8764c540220647384eb4b32966b6ef498f4d2d74aaf8dc45f9920a49d478","peach/swing.js":"ab1ec11abaa1f0f61f445669e4b99a264836070d60c00c6ab95065fcae2e19e8"}
           assert preview['files']==expected
           def data(name):
               p=root/name
@@ -57,13 +57,13 @@ jobs:
           for name,h in expected.items():
               raw=data(name)
               assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',(union if name in union_expected else candidate)+':'+name]),name
-          assert hashlib.sha256(data('release.json')).hexdigest()=='c79543458ccda06c325fbd35ddf1c82677cde299dde7ee6704e18937be1ee675'
-          assert hashlib.sha256(data('peach/release.json')).hexdigest()=='075b896508781de0c58f07a78366bd077cb1210403070c7149359808ca395a9f'
+          assert hashlib.sha256(data('release.json')).hexdigest()=='25a591eaa70d61540939ed58b19b0a5d37178db462d5c361da8d9433daabf1a5'
+          assert hashlib.sha256(data('peach/release.json')).hexdigest()=='7462dc5e08c5206f97a2e85c4cbc6abc767cf32d250155a4c32bd30c0351cddd'
           snow_candidate='e8fe30c1ed87ed85b116038255312d4cca5fb968'
           snow=json.loads(data('snow/release.json'))
-          snow_expected={"snow/index.html":"75cfd6997e052e02f634e5029a894ff5a70bf27a65be69e7d674d746864ad7d8","snow/boot.js":"42d1ca4ed35e61cab7d3624c33a9a6e4f3e6732b466933aaade8d615248d5ae4","snow/world.js":"bfe9f0a18a8a3b1402a05df4ae1c9cf616586d4b6c94d29fa9d01a7bd65f3c46","snow/ice.js":"9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297","snow/sound.js":"9c85995f68e2803a09d55ca034e39a1dc0e355cd09c8f6a6b8aa0a78e4e0b303","snow/rabbit.js":"72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd","snow/tracks.js":"732bd3a1e1fac8f8b28983b75ac9d90904ec61c3ebabfbb82276af36747d7721"}
+          snow_expected={"snow/index.html":"4a720357456a48502da6c7bb122922ccb9d9c575b6503c210eb79b34d6ae1f6a","snow/boot.js":"42d1ca4ed35e61cab7d3624c33a9a6e4f3e6732b466933aaade8d615248d5ae4","snow/world.js":"bfe9f0a18a8a3b1402a05df4ae1c9cf616586d4b6c94d29fa9d01a7bd65f3c46","snow/ice.js":"9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297","snow/sound.js":"9c85995f68e2803a09d55ca034e39a1dc0e355cd09c8f6a6b8aa0a78e4e0b303","snow/rabbit.js":"72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd","snow/tracks.js":"732bd3a1e1fac8f8b28983b75ac9d90904ec61c3ebabfbb82276af36747d7721"}
           assert snow['candidate']==snow_candidate and snow['stable']==stable and snow['peach']=='10f189cfa48ed6b1c87d682304adbe10b0532d2f' and snow['verified_ci']==48309244313 and snow['functional_verified_ci']==48307481007 and snow['functional_candidate']=='07f0de82fa0a64ca0fbb553ebca613c7e50e7670' and snow['art_verified_ci']==48302727556 and snow['art_candidate']=='bf1ac7cefbaaf60ed2b54dc22d28a74b21e5c6d8' and snow['files']==snow_expected
-          assert hashlib.sha256(data('snow/release.json')).hexdigest()=='bd5455e79cad37948a1ab683ceb1d8d00ae91925b6150f0e0f26f65f5618b911'
+          assert hashlib.sha256(data('snow/release.json')).hexdigest()=='c0fe89cea705992290af8335f284ff9c18952b06a75e345572addf203218cb76'
           for name,h in snow_expected.items():
               raw=data(name)
               assert hashlib.sha256(raw).hexdigest()==h and raw==subprocess.check_output(['git','show',(union if name in union_expected else snow_candidate)+':'+name]),name
@@ -73,8 +73,10 @@ jobs:
           assert snow['world_union_iii']==release['world_union_iii']==preview['world_union_iii']
           assert release['world_union_iii']['candidate']=='036daef499cd147314b0b49c716030843d46366b' and release['world_union_iii']['verified_ci']==48381801055
           assert snow['quiet_journal_i']==release['quiet_journal_i']==preview['quiet_journal_i']
-          assert release['quiet_journal_i']['candidate']==union and release['quiet_journal_i']['verified_ci']==48450822938
-          assert release['cache']=='celestia-shell-quiet-journal-i-v1'
+          assert release['quiet_journal_i']['candidate']=='a55dc5836158d998855bccdeba311baabe79c5a9' and release['quiet_journal_i']['verified_ci']==48450822938
+          assert snow['quiet_journal_ii']==release['quiet_journal_ii']==preview['quiet_journal_ii']
+          assert release['quiet_journal_ii']['candidate']==union and release['quiet_journal_ii']['verified_ci']==48455223350
+          assert release['cache']=='celestia-shell-quiet-journal-ii-v1'
           for name in original+list(expected)+list(snow_expected)+['world-gates.js','release.json','peach/release.json','snow/release.json']:
               dest=out/name
               dest.parent.mkdir(parents=True,exist_ok=True)
@@ -123,7 +125,7 @@ jobs:
           for name in sorted(set(shell)|set(json.loads((root/'assets-lock.json').read_bytes()))): paths[name]=name
           paths.update({'snow/':'snow/index.html','snow/index.html':'snow/index.html','snow/boot.js?v=snow-trace-visible-i':'snow/boot.js','snow/world.js?v=snow-trace-i':'snow/world.js','snow/tracks.js?v=snow-trace-visible-i':'snow/tracks.js','snow/rabbit.js?v=snow-soul-framing-i':'snow/rabbit.js','snow/ice.js?v=snow-sound-final-i':'snow/ice.js','snow/sound.js?v=snow-sound-final-i':'snow/sound.js','snow/release.json':'snow/release.json'})
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
-          paths['world-gates.js?v=quiet-journal-i']='world-gates.js'
+          paths['world-gates.js?v=quiet-journal-ii']='world-gates.js'
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
           assert len(paths)==44
           attempts=[]
@@ -144,7 +146,7 @@ jobs:
                           if name in ['index.html','peach/index.html','snow/index.html']:
                               kind={'index.html':'home','peach/index.html':'peach','snow/index.html':'snow'}[name]
                               text=raw.decode('utf-8')
-                              row['gate_markers']={k:k in text for k in ['world-gates.js?v=quiet-journal-i','data-world="'+kind+'"']}
+                              row['gate_markers']={k:k in text for k in ['world-gates.js?v=quiet-journal-ii','data-world="'+kind+'"']}
                               row['matches']=row['matches'] and all(row['gate_markers'].values())
                           if name=='peach/index.html':
                               text=raw.decode('utf-8')
@@ -161,7 +163,7 @@ jobs:
                   rows.append(row)
               ok=all(row.get('matches',False) for row in rows)
               attempts.append({'attempt':attempt,'rows':rows,'passed':ok})
-              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'0f5ba5e64e53477dc4f3bd4ecebcee2739abd720','fixed_url':base+'peach/','snow_fixed_url':base+'snow/','snow_candidate':'e8fe30c1ed87ed85b116038255312d4cca5fb968','world_union_candidate':'005cbcdf61cec9cb1219adfb058bc8d322f8192f','world_union_offline_candidate':'6c989c8ce16d07129e14deeca6551f663668bb77','world_union_ii_candidate':'ed9c5f49592e1598e390c37cd2586e279e47ba40','world_union_iii_candidate':'036daef499cd147314b0b49c716030843d46366b','quiet_journal_i_candidate':'a55dc5836158d998855bccdeba311baabe79c5a9','passed':ok,'attempts':attempts}
+              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'0f5ba5e64e53477dc4f3bd4ecebcee2739abd720','fixed_url':base+'peach/','snow_fixed_url':base+'snow/','snow_candidate':'e8fe30c1ed87ed85b116038255312d4cca5fb968','world_union_candidate':'005cbcdf61cec9cb1219adfb058bc8d322f8192f','world_union_offline_candidate':'6c989c8ce16d07129e14deeca6551f663668bb77','world_union_ii_candidate':'ed9c5f49592e1598e390c37cd2586e279e47ba40','world_union_iii_candidate':'036daef499cd147314b0b49c716030843d46366b','quiet_journal_i_candidate':'a55dc5836158d998855bccdeba311baabe79c5a9','quiet_journal_ii_candidate':'0067354a40b07363a8ed343d4dacded1eb7c0665','passed':ok,'attempts':attempts}
               (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
               print(json.dumps({'attempt':attempt,'passed':ok,'count':len(rows),'mismatches':[r for r in rows if not r.get('matches',False)]},ensure_ascii=False),flush=True)
               if ok: break

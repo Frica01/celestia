@@ -28,7 +28,7 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "75cfd6997e052e02f634e5029a894ff5a70bf27a65be69e7d674d746864ad7d8",
+    "snow/index.html": "4a720357456a48502da6c7bb122922ccb9d9c575b6503c210eb79b34d6ae1f6a",
     "snow/boot.js": "42d1ca4ed35e61cab7d3624c33a9a6e4f3e6732b466933aaade8d615248d5ae4",
     "snow/world.js": "bfe9f0a18a8a3b1402a05df4ae1c9cf616586d4b6c94d29fa9d01a7bd65f3c46",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
@@ -78,5 +78,14 @@
     ],
     "previous_publisher": "d6c6bf87d247687fd6e7b65089f4d51980690d57",
     "scope": "three actual journal entries, cross-world persistence, reload, two-step deletion, capacity and invalid storage guards, literal HTML text and narrow landscape layout"
+  },
+  "quiet_journal_ii": {
+    "candidate": "0067354a40b07363a8ed343d4dacded1eb7c0665",
+    "verified_ci": 48455223350,
+    "evidence_artifacts": [
+      16357983545
+    ],
+    "previous_publisher": "eb06fe290e574dbd8fdf3c9d1746a25c09860161",
+    "scope": "same-world sky restore, three actual cross-world revisits, legacy journal bytes unchanged, one-use handoff, offline refusal, disposal and narrow landscape"
   }
 }
