@@ -29,4 +29,4 @@
 
 ## 按需索引
 上版完整CONTEXT固定于1a9cc8112ee2eb1fba9d2f829a4b83df909ebcb6:CONTEXT.md（blob 06a438bec2d79636322d5485dd40a98b20f35b32；SHA256 46b3da250c707664b0565f34fe721a9fd4399f26ffa1f909583651c5b00961c8），§1–3项目合同、§4开放风险、§5证据索引；仍有效细节按影响读取，历史状态不作新指令。原始八万字档案design/history/CONTEXT-pre-convergence.md，旧发布归档design/history/pages-v2-legacy.yml；三境release.json为运行哈希/证据索引。保留全部历史与失败，不默认全文加载。
-下一步：GRAND VISION I 云山画卷（授权在线测试，待真人验收）。为什么：低模山体盆景感；解决：2.5D连续山脉/云海及色彩修复；修改：雪境四份运行文件、发布清单和公网验证；专项48488111467通过。正式采用待真人体验，旧发布回退release/quiet-journal-ii。
+下一步：雪落人间·地形样板（独立候选待验）。为什么：真人反馈浮岛与雪山远景割裂；解决：真实连续雪坡连接原可玩区，保留原画卷远景，对照去远景/浮岛/落地三方案；修改：雪境world、版本号与专项验收。上一线上技术验收通过，艺术问题未闭合；不自动部署。详情design/SNOW-GROUND-LAB.md。

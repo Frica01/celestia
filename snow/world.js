@@ -86,6 +86,42 @@ const snowMesh=new B.Mesh('SNOW_fixed_96_flakes',scene),sv=new B.VertexData();sv
 const fireMeshes=[];for(let i=0;i<3;i++){const q=B.MeshBuilder.CreateSphere('SNOW_flame_'+i,{diameter:1,segments:5},scene);q.material=i===0?mats.flame:mats.ember;q.isPickable=false;fireMeshes.push(q);dynamic.push({q,kind:'fire',phase:i})}
 const warm=new B.PointLight('hearth-warmth',V(fx,.85,fz),scene);warm.diffuse=C('#ffc488');warm.range=3.8;warm.intensity=.48;
 for(const [i,p] of [[0,[-6.8,-2.1,4.4]],[1,[6.9,-2.45,3.0]],[2,[1.7,-3.05,-6.5]],[3,[-6.3,-2.7,-5.0]]]){const list=[];for(let j=0;j<5;j++){const q=B.MeshBuilder.CreateSphere('cloud-lobe',{diameter:1,segments:6},scene);q.position.set((j-2)*.62,.15*Math.sin(j*1.7),.13*Math.cos(j));q.scaling.set(1.6,.67+rand()*.18,1.15);list.push(q)}const q=B.Mesh.MergeMeshes(list,true,true);q.name='SNOW_CLOUD_'+i;q.material=mats.cloud;q.isPickable=false;q.position.set(...p);dynamic.push({q,base:p,kind:'cloud',phase:i})}
+// SNOW GROUND LAB: a continuous, non-walkable snowfield from the exact original bank to the horizon.
+// Preserve the old cliff and four lower cloud groups for reversible comparison only.
+const oldCliff=staticMeshes.find(q=>q.name==='SNOW_ART_'+mats.rock.name+'|false');
+if(!oldCliff)throw Error('ground lab: original cliff missing');
+const oldClouds=dynamic.filter(o=>o.kind==='cloud').map(o=>o.q);
+const groundRings=[1,1.045,1.13,1.26,1.48,1.8,2.4,3.2,4.6,6.5,9,12];
+const groundHeights=[0,0,.36,.64,.40,-.18,-1.55,-4.4,-9.2,-16.3,-25.8,-39];
+const groundN=72,groundP=[],groundI=[],groundC=[],groundUV=[];
+for(let j=0;j<groundRings.length;j++)for(let i=0;i<groundN;i++){
+ const a=i*TAU/groundN,k=groundRings[j],envelope=j<2?0:Math.min(1,(j-1)/3);
+ const wave=(.40*Math.sin(3*a+.6)+.24*Math.sin(7*a-1)+.13*Math.sin(11*a+1.5));
+ const y=groundHeights[j]+envelope*wave*(j<5?.7:Math.min(2.8,.8+j*.20));
+ groundP.push(rx*k*Math.cos(a),y,rz*k*Math.sin(a));
+ const q=j<2?1:Math.max(.78,1-.018*j+envelope*.035*Math.sin(5*a+j*.51));
+ groundC.push(q,q+.015*(1-q),Math.min(1,q+.08*(1-q)),1);
+ groundUV.push(i/groundN,j/(groundRings.length-1));
+}
+for(let j=0;j<groundRings.length-1;j++)for(let i=0;i<groundN;i++){
+ const a=j*groundN+i,b=j*groundN+(i+1)%groundN,c=a+groundN,d=b+groundN;groundI.push(a,c,b,b,c,d)
+}
+const groundNormals=[];B.VertexData.ComputeNormals(groundP,groundI,groundNormals);
+if(groundNormals.filter((_,i)=>i%3===1).reduce((a,b)=>a+b,0)<0){for(let i=0;i<groundI.length;i+=3)[groundI[i+1],groundI[i+2]]=[groundI[i+2],groundI[i+1]];B.VertexData.ComputeNormals(groundP,groundI,groundNormals)}
+const groundMesh=new B.Mesh('SNOW_CONTINUOUS_VALLEY',scene),groundVD=new B.VertexData();
+groundVD.positions=groundP;groundVD.indices=groundI;groundVD.normals=groundNormals;groundVD.colors=groundC;groundVD.uvs=groundUV;groundVD.applyToMesh(groundMesh);
+groundMesh.material=mats.snow.clone('SNOW_ground_continuation');groundMesh.material.backFaceCulling=true;groundMesh.isPickable=false;groundMesh.checkCollisions=false;groundMesh.receiveShadows=false;
+let terrainMode='grounded';
+function setTerrainMode(mode){if(!['isolated','floating','grounded'].includes(mode))throw Error('unknown terrain mode');terrainMode=mode;const grounded=mode==='grounded';oldCliff.setEnabled(!grounded);for(const q of oldClouds)q.setEnabled(!grounded);groundMesh.setEnabled(grounded);vista.enable(mode!=='isolated');}
+window.snowTerrainMode=setTerrainMode;
+window.snowTerrainState=()=>{const p=groundMesh.getVerticesData(B.VertexBuffer.PositionKind),n=groundMesh.getVerticesData(B.VertexBuffer.NormalKind),idx=groundMesh.getIndices();let seam=0,minArea=Infinity;
+ for(let i=0;i<groundN;i++){const a=i*TAU/groundN;seam=Math.max(seam,Math.hypot(p[i*3]-rx*Math.cos(a),p[i*3+1],p[i*3+2]-rz*Math.sin(a)))}
+ for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3,ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];minArea=Math.min(minArea,.5*Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx))}
+ return {mode:terrainMode,ground:groundMesh.isEnabled(),cliff:oldCliff.isEnabled(),clouds:oldClouds.filter(q=>q.isEnabled()).length,vista:vista.inspect().enabled,triangles:idx.length/3,vertices:p.length/3,finite:p.every(Number.isFinite)&&n.every(Number.isFinite),validIndices:idx.every(i=>i>=0&&i<p.length/3),minArea,seamGap:seam,pickable:groundMesh.isPickable,collision:groundMesh.checkCollisions,outerBlocked:Array.from({length:72},(_,i)=>{const a=i*TAU/72;return !walkable(rx*Math.cos(a),rz*Math.sin(a))}).every(Boolean),bounds:{rx,rz,outerScale:groundRings.at(-1)},heightAtSpawn:height(0,4.55)}
+};
+const requestedTerrain=new URLSearchParams(location.search).get('terrain');
+setTerrainMode(['isolated','floating','grounded'].includes(requestedTerrain)?requestedTerrain:'grounded');
+
 // Exact existing GLB player subset and original rig; no original world survives scene construction.
 const raw=platform.raw,dv=new DataView(raw.buffer),d=JSON.parse(new TextDecoder().decode(raw.subarray(20,20+dv.getUint32(12,true))));
 const result=await B.SceneLoader.ImportMeshAsync('','',raw,scene,undefined,'.glb'),nodes=new Map();for(const n of d.nodes){if(!nodes.has(n.name))nodes.set(n.name,[]);nodes.get(n.name).push(n)}
