@@ -30,9 +30,9 @@
     16310666452
   ],
   "files": {
-    "peach/index.html": "c6b3d0a64d643390999c8b033f4cd2a38a79a7844ce54dabab64fd84fcc4345c",
-    "peach/boot.js": "668f69130134319625302edde5bde43967a0da16765aace5ff65ced4ec8e5520",
-    "peach/world.js": "95fdced0103e4ed27723de8c638d77915ff37dfd1cb7cee55b6eb203d80c9867",
+    "peach/index.html": "2f03710c1be612077eece8ff7b68f4bdfc4bbd6fc60c1ae35b9648f527267656",
+    "peach/boot.js": "0ba99b2f7910d01263b81b442a0c6fb83d9be81d6cca29ebb88580fcbd112bf5",
+    "peach/world.js": "de7a19ae63a38fd542f53e3ae156804bef2599cd0f049a2f7a036cfda05df70f",
     "peach/sound.js": "807548af39e75e30c5bd21ec209480951cdd9a203d4299f8e1895809ab030bae",
     "peach/fish.js": "3257d275df62fe11ff40fd6350245a027b50e95af610d0ed9b909c5b35ba105f",
     "peach/swing.js": "c7afa9ff8d2ecfd96a8a7b76f4125390792fa2c3366d4126dc788e0dcf7ae5f7"
@@ -506,5 +506,24 @@
       "snow/index.html": "1d53b3fa3665c559332a188c94639ba7c3209017b00fcfc171f15126d4d233bc"
     },
     "scope": "Independent 25 native frames plus 4 states, 1566 coordinate comparisons exact, original 44998 geometry, reduced motion zero, night amplitude .033217. Integration 58 consecutive native frames including 23 avoid, 27 return, 8 rest, 3294 coordinate comparisons exact including approach/rest/leave, actual joystick route and three-world handoff, rest .029886, departure .064943, five screenshot hashes, journal fixture and glints/rabbit/sound retained, two scene/engine disposals once each and zero loops, zero JS/HTTP. Physical phone and subjective readability pending."
+  },
+  "peach_fox_blink_i_trial": {
+    "candidate": "1a914a26d269be93d0162345914fc1394e71b3a1",
+    "verified_ci": 48625878463,
+    "feature_candidate": "f1bca51059065098baa91fda001703d48032da17",
+    "feature_ci": 48622308671,
+    "evidence_artifacts": [
+      16442336972,
+      16445675202
+    ],
+    "previous_publisher": "3aab864c8cd8088747b0a83cc9c64774d70c9eae",
+    "rollback_ref": "release/snow-ice-tail-calm-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/world.js": "de7a19ae63a38fd542f53e3ae156804bef2599cd0f049a2f7a036cfda05df70f",
+      "peach/boot.js": "0ba99b2f7910d01263b81b442a0c6fb83d9be81d6cca29ebb88580fcbd112bf5",
+      "peach/index.html": "2f03710c1be612077eece8ff7b68f4bdfc4bbd6fc60c1ae35b9648f527267656"
+    },
+    "scope": "Independent 58 frames, 120 eye scale values exact. Integration real west bridge and four parking points, dialog/together/goodbye, original wheel/pan controls, open .114 and blink .04634252112188725 (amount .6698760284961659), exact native scales, seven screenshot hashes, three-world handoff, prior glints/fish/ice/rabbit retained, journal and disposal preserved, zero JS/HTTP. Close shots show fox side and tree canopy; screenshots not frame locked to eye sampling; phone/art clarity pending. Failed single-wheel test evidence retained."
   }
 }
