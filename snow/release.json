@@ -28,12 +28,12 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "e428fc7a6004d797430425c3a22bc5e7ba27dc3a80fc49069a1e192ce4e10e9c",
-    "snow/boot.js": "f9f06a73f14f2887571489063642032a7fd67231378a93c84e2ecf0d26a98ba4",
+    "snow/index.html": "529cc4c49f538472daeaaf56e918b25cc386f4ee3a64691f12d2ac157c86e59f",
+    "snow/boot.js": "633e9609d0ff73ba58a840a0c26e8c98b516cb3071b9a2fd38793fbbf1eb4adb",
     "snow/world.js": "ae00d849017100bcac72ba60c714e508de282fe77d2c4c019a430f1461ee9cd1",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
     "snow/sound.js": "08bb9936498ea3124dbe96f1a12d58229c2fbd9df2ec7e334cfc87a37e553052",
-    "snow/rabbit.js": "72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd",
+    "snow/rabbit.js": "801f60ced3729a43f1422bd50b17b9eced4cd92f2da0a8a10020182212051979",
     "snow/tracks.js": "48b949bc356a3ffe95eec405819ef13003bf12759b900b9e54d49b501d0cba3b",
     "snow/vista.js": "fa01c0b7b0fad722997d54c857ccd5d2ca65e97885b4d481010161c4b9265b89"
   },
@@ -441,5 +441,24 @@
       "peach/index.html": "cbbabf764b13c2968cfe95dd52134036b3e8e5bbaa07151280cfab6fd6a22eff"
     },
     "scope": "Seven native tail states verified, original geometry 44826, min river clearance .3877025, control and reset, fish dispose count zero. Latest integration tail amplitude .028943, native error zero, 4 screenshot hashes, three-world gate handoff, old scene and engine disposed once, residual fish/loops zero, old journal fixture protected, existing swing/petals/bird/tracks preserved, zero JS/HTTP. Visual subtlety and physical phone pending."
+  },
+  "snow_rabbit_blink_i_trial": {
+    "candidate": "fdcb66ee535436eafc1ab660b06581b7fa9adc66",
+    "verified_ci": 48616974922,
+    "feature_candidate": "554947a84893230bf16c6b3ced28f900f27278c9",
+    "feature_ci": 48611343525,
+    "evidence_artifacts": [
+      16434219415,
+      16439985108
+    ],
+    "previous_publisher": "8ec6e63614838c045a024147e50b42f5ff9ba32b",
+    "rollback_ref": "release/peach-fish-tail-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/rabbit.js": "801f60ced3729a43f1422bd50b17b9eced4cd92f2da0a8a10020182212051979",
+      "snow/boot.js": "633e9609d0ff73ba58a840a0c26e8c98b516cb3071b9a2fd38793fbbf1eb4adb",
+      "snow/index.html": "529cc4c49f538472daeaaf56e918b25cc386f4ee3a64691f12d2ac157c86e59f"
+    },
+    "scope": "Independent 95 native eye samples, exact scaling, double blink, reduced-motion open eyes, unchanged 6986 triangles, safe ground and disposal. Integration actual peach/home/snow/home traversal, fish native error zero, rabbit blink 0.8974745373 and exact mesh scaling, journal fixture, existing sound/petals/swing/tracks and cache URLs, scene/engine disposed once, residual rabbit meshes and loops zero, three screenshot hashes, zero JS/HTTP. Physical phone and subjective readability pending."
   }
 }
