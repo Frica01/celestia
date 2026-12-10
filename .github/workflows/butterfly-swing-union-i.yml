@@ -1,0 +1,31 @@
+name: CELESTIA · BUTTERFLY SWING UNION I · 蝶舞秋千
+on:
+  push:
+    branches: [experiment/butterfly-swing-union-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code f7b7e0e7cb22c1eb89308c07bc92a2ea4592f35d HEAD -- . ':!game.js' ':!assets-lock.json' ':!peach/swing.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-butterfly-swing-union-i.cjs' ':!.github/workflows/butterfly-swing-union-i.yml'
+      - run: |
+          for p in game.js assets-lock.json; do git show b291bfa2e1dd5d66ebafd79387af34aebe33efad:$p | cmp - "$p" || exit 1; done
+          for p in peach/swing.js peach/boot.js peach/index.html; do git show ce8e7448b471b1bbcfa43bff0ea046aa91bc0f80:$p | cmp - "$p" || exit 1; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-butterfly-swing-union-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-butterfly-swing-union-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: butterfly-swing-union-i-evidence
+          path: evidence-butterfly-swing-union-i/
