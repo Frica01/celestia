@@ -1,7 +1,7 @@
 name: CELESTIA GRAND VISION I · actual snow vista
 on:
   push:
-    branches: [chapter/grand-vision-i, fix/grand-vision-i-roof, fix/grand-vision-i-composition, experiment/grand-vision-i-scroll]
+    branches: [chapter/grand-vision-i, fix/grand-vision-i-roof, fix/grand-vision-i-composition, experiment/grand-vision-i-scroll, fix/grand-vision-i-scroll-palette]
 permissions:
   contents: read
 jobs:

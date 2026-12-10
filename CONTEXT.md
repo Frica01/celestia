@@ -28,4 +28,4 @@
 
 ## 按需索引
 上版完整CONTEXT固定于1a9cc8112ee2eb1fba9d2f829a4b83df909ebcb6:CONTEXT.md（blob 06a438bec2d79636322d5485dd40a98b20f35b32；SHA256 46b3da250c707664b0565f34fe721a9fd4399f26ffa1f909583651c5b00961c8），§1–3项目合同、§4开放风险、§5证据索引；仍有效细节按影响读取，历史状态不作新指令。原始八万字档案design/history/CONTEXT-pre-convergence.md，旧发布归档design/history/pages-v2-legacy.yml；三境release.json为运行哈希/证据索引。保留全部历史与失败，不默认全文加载。
-下一步：GRAND VISION I 云山画卷（独立候选待验）。为什么：低模远山仍像盆景；解决：连续山脉、空气透视及云海的2.5D背景，保留前景3D/可玩区；修改：snow/vista.js、加载与专项CI，附本地体验包；雪岩CPU证据复用。详情design/GRAND-VISION-I.md。原发布不变。
+下一步：GRAND VISION I 云山画卷（技术通过，实图白色饱和；材质精准修复待验）。为什么：低模远山仍像盆景；解决：连续山脉、空气透视及云海的2.5D背景，保留前景3D/可玩区；修改：snow/vista.js、加载与专项CI，附本地体验包；雪岩CPU证据复用。详情design/GRAND-VISION-I.md。原发布不变。
