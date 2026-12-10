@@ -22,7 +22,7 @@ function createSnowSound(){
  function make(name,duration,fill,channels=1){const b=ctx.createBuffer(channels,Math.round(duration*rate),rate);for(let c=0;c<channels;c++){const out=b.getChannelData(c);fill(out,c);for(let i=0;i<out.length;i++)if(!Number.isFinite(out[i]))throw Error('nonfinite '+name)}buffers[name]=b;return b}
  function addTone(out,start,dur,f,amp,kind,pan=0){const begin=Math.round(start*rate),n=Math.min(Math.round(dur*rate),out.length-begin);for(let i=0;i<n;i++){const t=i/rate,q=t/dur,a=Math.min(1,t/(kind==='flute'?.16:.012)),end=Math.min(1,(dur-t)/.14);let x;if(kind==='flute'){const phase=TAU*f*t+.22*Math.sin(TAU*4.1*t);x=(Math.sin(phase)+.16*Math.sin(2*phase)+.035*Math.sin(3*phase))*Math.sin(Math.PI*q)**.65}else{const phase=TAU*f*t;x=(Math.sin(phase)+.33*Math.sin(2.003*phase)*Math.exp(-t*4)+.12*Math.sin(3.006*phase)*Math.exp(-t*8))*Math.exp(-t*1.85)}out[begin+i]+=amp*a*end*x}}
  const note=m=>440*Math.pow(2,(m-69)/12);
- const restEnabled=new URLSearchParams(window.location.search).get('restSound')!=='0';let restSites=[],restVisit=null;
+ const restEnabled=new URLSearchParams(window.location.search).get('restSound')!=='0',doorEnabled=new URLSearchParams(window.location.search).get('doorSound')!=='0';let restSites=[],restVisit=null;
  function createSources(){
    // Original 48-second slow pentatonic winter piece. No external recordings.
    const melody=[[1,69,2.4],[5,72,2.2],[9,76,3.1],[14,74,2.1],[18,72,2.6],[23,67,2.8],[28,69,2.5],[32,72,2.7],[36,76,3.2],[41,74,2.1],[44,69,2.4]];
@@ -31,6 +31,16 @@ function createSnowSound(){
    make('hearth',12,out=>{const rng=seeded(4872);let lo=0;for(let i=0;i<out.length;i++){lo+=.08*(rng()-lo);out[i]=.09*lo*Math.min(1,i/360,(out.length-1-i)/360)}for(let k=0;k<38;k++){const t=.15+(k+.35*(rng()+1))*11.6/38,j=Math.round(t*rate),amp=.05+.075*(rng()+1);for(let i=0;i<Math.min(rate*.08,out.length-j);i++)out[j+i]+=amp*rng()*Math.exp(-i/(rate*.012))*Math.min(1,i/12)}});
    make('iceBed',12,out=>{for(const [t,m,d] of [[1.1,81,2.1],[6.8,76,2.3]])addTone(out,t,d,note(m),.032,'pluck')});
    make('iceReply',1.35,out=>{addTone(out,0,1.15,note(79),.14,'pluck');addTone(out,.18,1.03,note(86),.055,'pluck');addTone(out,.43,.78,note(79),.022,'pluck')});
+   // Original wood foley: short latch release, band-limited timber creak and soft settling.
+   // All layers share a deterministic seed and silent endpoints; not an external recording.
+   if(doorEnabled)make('doorOpen',.86,out=>{const rng=seeded(74031);let low=0,mid=0,phase=0;
+     for(let i=0;i<out.length;i++){const t=i/rate,n=rng();low+=.035*(n-low);mid+=.13*(n-mid);
+       const u=clamp((t-.075)/.67,0,1),env=Math.sin(Math.PI*u)**1.45;
+       phase+=TAU*(124+48*Math.sin(Math.PI*u)+7*Math.sin(TAU*3.4*t))/rate;
+       const friction=env*(.14*low+.075*(mid-low)+.039*Math.sin(phase)+.014*Math.sin(phase*2.17))*(.75+.25*Math.sin(TAU*11*t)**2);
+       const knock=(at,f,a)=>{const q=t-at;return q<0?0:a*Math.min(1,q/.004)*Math.exp(-q*43)*(.68*Math.sin(TAU*f*q)+.32*(mid-low))};
+       out[i]=(friction+knock(.026,218,.12)+knock(.73,108,.075))*Math.min(1,i/240,(out.length-1-i)/480)
+     }});
    // Sparse original wind-chime voices; 12-second seamless silent-ended loops, no recordings.
    if(restEnabled){make('pineChime',12,out=>{for(const [t,m,d,a] of [[1.1,84,2.6,.095],[1.53,91,2.1,.034],[7.4,86,2.8,.065]])addTone(out,t,d,note(m),a,'pluck')});make('mountainChime',12,out=>{for(const [t,m,d,a] of [[1.7,69,3.4,.105],[2.15,76,2.8,.038],[8.2,72,3.2,.068]])addTone(out,t,d,note(m),a,'pluck')})}
    for(let k=0;k<3;k++)make('snowStep'+k,.24,out=>{const rng=seeded(6207+k*137);let lo=0;for(let i=0;i<out.length;i++){const t=i/rate,n=rng();lo+=.12*(n-lo);const e=Math.min(1,t/.022)*Math.exp(-t*18)*Math.min(1,(.24-t)/.045);out[i]=(.32*lo+.07*(n-lo)+.025*Math.sin(TAU*(95-k*8)*t))*e}});
@@ -54,9 +64,9 @@ function createSnowSound(){
  function audition(e){if(!e?.isTrusted||!ctx||ctx.state!=='running'||!readyGraph||disposed||suspended||voices.size>=2)return;const now=ctx.currentTime;if(now-lastVoice<.45||(now-(cooldowns.manualTest??-Infinity))<1.8)return;lastVoice=now;cooldowns.manualTest=now;
  // Only an explicit button click requests this diagnostic; intentionally audible even if all three ordinary buses are off.
  const source=ctx.createBufferSource(),gain=ctx.createGain(),v={source,gain,bus:'manual'};gain.gain.value=.85;source.buffer=buffers.iceReply;source.connect(gain);gain.connect(master);voices.add(v);source.onended=()=>{voices.delete(v);try{source.disconnect();gain.disconnect()}catch{}};source.start();log('manual-test',{active:voices.size});}
- function cue(name){if(!ctx||ctx.state!=='running'||disposed||suspended||quiet||!(name==='iceReply'?settings.environment:settings.character)||!buffers[name])return;const now=ctx.currentTime;const step=name.startsWith('snowStep');if(now-lastVoice<.16||now-(cooldowns[name]??-Infinity)<(step?.45:5)){log('cue-skip',{name,reason:'cooldown'});return}if(voices.size>=2){log('cue-skip',{name,reason:'voice-cap'});return}lastVoice=now;cooldowns[name]=now;const source=ctx.createBufferSource(),gain=ctx.createGain(),v={source,gain,bus:name==='iceReply'?'environment':'character'};gain.gain.value=step?.38:.55;source.buffer=buffers[name];source.connect(gain);gain.connect(buses[name==='iceReply'?'environment':'character']);voices.add(v);source.onended=()=>{voices.delete(v);try{source.disconnect();gain.disconnect()}catch{}};source.start();log('cue',{name,id:++voiceSerial,active:voices.size})}
+ function cue(name){if(!ctx||ctx.state!=='running'||disposed||suspended||quiet||!((name==='iceReply'||name==='doorOpen')?settings.environment:settings.character)||!buffers[name])return;const now=ctx.currentTime;const step=name.startsWith('snowStep'),door=name==='doorOpen',env=name==='iceReply'||door;if((!door&&now-lastVoice<.16)||now-(cooldowns[name]??-Infinity)<(step?.45:door?1:5)){log('cue-skip',{name,reason:'cooldown'});return}if(voices.size>=2){log('cue-skip',{name,reason:'voice-cap'});return}lastVoice=now;cooldowns[name]=now;const source=ctx.createBufferSource(),gain=ctx.createGain(),v={source,gain,bus:env?'environment':'character'};gain.gain.value=step?.38:door?.72:.55;source.buffer=buffers[name];source.connect(gain);gain.connect(buses[env?'environment':'character']);voices.add(v);source.onended=()=>{voices.delete(v);try{source.disconnect();gain.disconnect()}catch{}};source.start();log('cue',{name,id:++voiceSerial,active:voices.size})}
  let stepIndex=0;
- function onLife(kind,detail){if(kind==='reset')reset();else if(kind==='portal')cue('iceReply')}
+ function onLife(kind,detail){if(kind==='reset')reset();else if(kind==='portal')cue(doorEnabled?'doorOpen':'iceReply')}
  function update(pos,heading,newSky,open,dream,distance,iceMode,sites=[],visit=null){restSites=Array.isArray(sites)?sites:[];restVisit=visit;position=[...pos];angle=heading;sky=newSky;if(open!==menu){menu=open;syncPause()}if(quiet!==dream){quiet=dream;stepDistance=0;if(quiet)killVoices();updateTargets()}
  if(open||dream||hidden||!ctx||ctx.state!=='running'){stepDistance=0;lastIce=iceMode}else{if(iceMode==='rest'&&lastIce!=='rest')cue('iceReply');lastIce=iceMode;if(distance>.0005){stepDistance+=distance;if(stepDistance>=.66){stepDistance%=.66;cue('snowStep'+(stepIndex++%3))}}else stepDistance=0}
  if(ctx&&ctx.currentTime-lastUpdate>.12){lastUpdate=ctx.currentTime;updateTargets()}if(ctx&&performance.now()-lastMeter>350){lastMeter=performance.now();measure();setLabel()}}
