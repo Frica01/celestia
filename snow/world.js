@@ -182,7 +182,7 @@ function wildUpdate(dt,player,paused,dream,sky,reduced,moving){const enabled=wil
 window.snowWildState=()=>({enabled:wildRoot.isEnabled(),trees:wildTrees.map(v=>({position:v.root.position.asArray(),ground:v.y,sway:v.crown.rotation.asArray(),blocked:!walkable(v.x,v.z)})),birds:wildBirds.map(b=>({position:b.root.position.asArray(),surface:b.y,lift:b.lift,mode:b.mode,callDwell:b.callDwell,called:b.called,yaw:b.root.rotation.y,turn:{...b.turn,enabled:birdTurnEnabled},blocked:!walkable(b.root.position.x,b.root.position.z)})),meshes:wildMeshes.length,triangles:wildMeshes.reduce((a,m)=>a+m.getTotalIndices()/3,0),finite:wildMeshes.every(m=>m.getVerticesData(B.VertexBuffer.PositionKind).every(Number.isFinite)&&Array.from(m.getIndices()).every(i=>i>=0&&i<m.getTotalVertices()))});
 
 // SNOW REST I: two small stone lanterns, 66 triangles each; no new texture or camera move.
-const restRoot=new B.TransformNode('SNOW_REST_ROOT',scene),restMeshes=[],restSites=[],restLightEnabled=new URLSearchParams(location.search).get('restLight')!=='0';
+const restRoot=new B.TransformNode('SNOW_REST_ROOT',scene),restMeshes=[],restSites=[],restLightEnabled=new URLSearchParams(window.location.search).get('restLight')!=='0';
 function restBox(root,name,y,w,h,d,m){const q=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);q.parent=root;q.position.y=y;q.material=m;q.isPickable=false;q.receiveShadows=true;restMeshes.push(q);return q}
 for(const p of restSpecs){
  const root=new B.TransformNode('SNOW_REST_'+p.id,scene);root.parent=restRoot;const y=groundHeight(p.x,p.z);
