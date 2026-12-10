@@ -136,7 +136,7 @@ const wm={wood:mat('wild-wood','#79665a'),pine:mat('wild-pine','#426e69'),snow:m
 function wildCone(r0,r1,h,y){const q=B.MeshBuilder.CreateCylinder('wild-cone',{height:h,diameterBottom:r0*2,diameterTop:r1*2,tessellation:6},scene);q.position.y=y;return q}
 function wildPart(q,root,m){q.parent=root;q.material=m;q.isPickable=false;wildMeshes.push(q);return q}
 function wildMerge(name,root,parts,m){const q=B.Mesh.MergeMeshes(parts,true,true);if(!q)throw Error(name);q.name=name;return wildPart(q,root,m)}
-function wildShape(m,x,y,z,sx,sy,sz){const q=B.MeshBuilder.CreateSphere('bunting',{diameter:1,segments:3},scene);q.position.set(x,y,z);q.scaling.set(2*sx,2*sy,2*sz);q.material=m;return q}
+function wildShape(m,x,y,z,sx,sy,sz,segments=3){const q=B.MeshBuilder.CreateSphere('bunting',{diameter:1,segments},scene);q.position.set(x,y,z);q.scaling.set(2*sx,2*sy,2*sz);q.material=m;return q}
 for(const [i,a,k,s] of [[0,.27,1.72,.91],[1,.62,1.85,1.05],[2,1.24,1.79,.82],[3,2.18,1.78,1.12],[4,2.62,1.71,.88],[5,3.52,1.80,1.08],[6,4.58,1.78,.94],[7,5.43,1.78,1.10]]){
  const x=rx*k*Math.cos(a),z=rz*k*Math.sin(a),y=groundHeight(x,z),root=new B.TransformNode('SNOW_PINE_'+i,scene);root.parent=wildRoot;root.position.set(x,y-.04,z);root.scaling.setAll(s);root.rotation.y=i*.83;wildPart(wildCone(.115,.065,1.65,.825),root,wm.wood);
  const crown=new B.TransformNode('SNOW_PINE_CROWN_'+i,scene);crown.parent=root;crown.position.y=.68;const greens=[],caps=[];
@@ -146,8 +146,8 @@ for(const [i,a,k,s] of [[0,.27,1.72,.91],[1,.62,1.85,1.05],[2,1.24,1.79,.82],[3,
 for(const [i,a] of [[0,.94],[1,2.39]]){const k=1.59,x=rx*k*Math.cos(a),z=rz*k*Math.sin(a),root=new B.TransformNode('SNOW_BUNTING_'+i,scene);root.parent=wildRoot;
  const tail=wildShape(wm.bird,0,.15,-.21,.065,.047,.18);tail.rotation.x=-.32;
  wildMerge('SNOW_BUNTING_BODY_'+i,root,[wildShape(wm.bird,0,.16,0,.17,.14,.23),wildShape(wm.bird,0,.28,.13,.125,.115,.12),tail],wm.bird);
- wildPart(wildShape(wm.breast,0,.15,.10,.145,.12,.13),root,wm.breast);wildPart(wildShape(wm.wood,0,.25,.25,.045,.035,.07),root,wm.wood);
- wildMerge('SNOW_BUNTING_EYES_'+i,root,[-1,1].map(sign=>wildShape(wm.eye,sign*.105,.305,.18,.025,.025,.023)),wm.eye);
+ wildPart(wildShape(wm.breast,0,.15,.10,.145,.12,.13),root,wm.breast);wildPart(wildShape(wm.wood,0,.25,.25,.045,.035,.07,2),root,wm.wood);
+ wildMerge('SNOW_BUNTING_EYES_'+i,root,[-1,1].map(sign=>wildShape(wm.eye,sign*.105,.305,.18,.025,.025,.023,2)),wm.eye);
  wildBirds.push({root,x,z,phase:i*.49,y:0,lift:0,mode:'rest',elapsed:0,dx:0,dz:0});}
 let wildClock=0;
 function wildUpdate(dt,player,paused,dream,sky,reduced){const enabled=wildEnabled&&expandedGround();if(wildRoot.isEnabled()!==enabled)wildRoot.setEnabled(enabled);if(!enabled)return;if(!paused)wildClock+=dt;const t=wildClock,calm=dream||sky==='night'||reduced;
