@@ -1,0 +1,28 @@
+name: CELESTIA · SNOW FREEDOM I-II · camera and slope
+on:
+  push:
+    branches: [experiment/snow-freedom-i-ii]
+permissions:
+  contents: read
+jobs:
+  snow-freedom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code d06f9eb21591452ecadcd5d5b07db08d477ecba4 HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!snow/tracks.js' ':!tools/test-snow-freedom.cjs' ':!.github/workflows/snow-freedom.yml' ':!design/SNOW-FREEDOM.md' ':!CONTEXT.md'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/world.js && node --check snow/tracks.js && node --check snow/boot.js && node --check tools/test-snow-freedom.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-freedom.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-freedom-evidence
+          path: evidence-snow-freedom/
