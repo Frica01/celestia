@@ -29,4 +29,5 @@
 
 ## 按需索引
 上版完整CONTEXT固定于1a9cc8112ee2eb1fba9d2f829a4b83df909ebcb6:CONTEXT.md（blob 06a438bec2d79636322d5485dd40a98b20f35b32；SHA256 46b3da250c707664b0565f34fe721a9fd4399f26ffa1f909583651c5b00961c8），§1–3项目合同、§4开放风险、§5证据索引；仍有效细节按影响读取，历史状态不作新指令。原始八万字档案design/history/CONTEXT-pre-convergence.md，旧发布归档design/history/pages-v2-legacy.yml；三境release.json为运行哈希/证据索引。保留全部历史与失败，不默认全文加载。
-下一步：雪野有灵 II（专项技术验收通过，依长期测试发布授权发布，公网待CI验证）。候选be4e69c4a4277c3c4e0c737921d7faa487548122，CI48519528456，artifact16388729663；8松2雀，44860/45000，24射线与坡面足迹、昼暮夜、风动、跳跃采样通过；真机与静心/低动态连续生态、近距离观察专项仍未独立验证。踏雪寻幽回退release/snow-freedom-trial=38803c022d838ac99b1abe6e67e69bb92760c83d；原失败及补验证据保留。未合并main。
+雪野有灵 II：用户真人验收通过；专项48519528456、发布48522745423成功；回退release/snow-soul-ii-trial=abb2744e0c30e9fb3bc1b62542b8f8aff53a0ce1；原回退及失败证据保留。
+下一步：雪径通幽 III（技术验收通过，长期授权测试发布，公网待验证）。候选62acc176d4adfaeb94570502b3ffa42de84c0d60，CI48527605970，artifact16398076104，ZIP SHA256 296c2bc5678856b880612a04167bb36126646d99412aa352cbba7db2a827eeee；12截图哈希一致、96射线、10生态代理、近距观鸟、静心、足迹和镜头、44860/45000通过。外圈仍空旷、完整模型碰撞及物理手机未证，软件RAF中位66.7ms/P95 283.3ms。三境保全，未合并main。

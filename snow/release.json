@@ -28,9 +28,9 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "aed1aa0756c8594cec9e6c1c767d7ecca0fd5cca98e7d23dd835b6c6f2ea2008",
-    "snow/boot.js": "9b4b1c664dbb06efe1d6180fe2cb070eaad3565cb5e6d769ef9c26687bc2f362",
-    "snow/world.js": "686a053693faa3834315255aa2f4ce2fb1795a61db8a816f4de006504a869bee",
+    "snow/index.html": "ca8d4f0a75ce02d9d96fed14fa6eeebba76141f0819ca92afd1223b557cb95a7",
+    "snow/boot.js": "0c598aeb4a40adbc5d898ad9fe858003d06608d5c41111e3e1cb63a56017875e",
+    "snow/world.js": "ed3b0e30af3955b1a49d8fdbc805edfc0f0fed5aea2aa646411847d7b351027e",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
     "snow/sound.js": "9c85995f68e2803a09d55ca034e39a1dc0e355cd09c8f6a6b8aa0a78e4e0b303",
     "snow/rabbit.js": "72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd",
@@ -158,5 +158,21 @@
       "snow/world.js": "686a053693faa3834315255aa2f4ce2fb1795a61db8a816f4de006504a869bee"
     },
     "scope": "snow ecology A/B, day/dusk/night, sway and hop samples, 44860/45000 environmental triangles, slope/rays/footprint/boundary/reset; real phone and detailed quiet-mode ecology pending"
+  },
+  "snow_freedom_iii_trial": {
+    "candidate": "62acc176d4adfaeb94570502b3ffa42de84c0d60",
+    "verified_ci": 48527605970,
+    "evidence_artifacts": [
+      16398076104
+    ],
+    "previous_publisher": "abb2744e0c30e9fb3bc1b62542b8f8aff53a0ce1",
+    "rollback_ref": "release/snow-soul-ii-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/index.html": "ca8d4f0a75ce02d9d96fed14fa6eeebba76141f0819ca92afd1223b557cb95a7",
+      "snow/boot.js": "0c598aeb4a40adbc5d898ad9fe858003d06608d5c41111e3e1cb63a56017875e",
+      "snow/world.js": "ed3b0e30af3955b1a49d8fdbc805edfc0f0fed5aea2aa646411847d7b351027e"
+    },
+    "scope": "96/96 terrain rays, ten ecology guard proxies, outer snowfield travel and bird watching, quiet encounter, 44860/45000 environment triangles, slope footprints, camera boundary and reset; phone and full collision/low-motion coverage pending"
   }
 }

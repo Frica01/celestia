@@ -20,12 +20,21 @@ const rx=8.2,rz=6.3,TAU=Math.PI*2;
 const freedomEnabled=new URLSearchParams(window.location.search).get('freedom')!=='0';
 let terrainMode='grounded',groundReady=false;
 const expandedGround=()=>groundReady&&terrainMode==='grounded'&&freedomEnabled;
+ const roamEnabled=new URLSearchParams(window.location.search).get('roam')!=='0';
+ const wildEnabled=new URLSearchParams(window.location.search).get('wild')!=='0';
+ const roamActive=()=>expandedGround()&&roamEnabled;
+ const walkLimit=()=>expandedGround()?(roamEnabled?1.95:1.5):1;
+ const pineSpecs=[[0,.27,1.72,.91],[1,.62,1.85,1.05],[2,1.24,1.79,.82],[3,2.18,1.78,1.12],[4,2.62,1.71,.88],[5,3.52,1.80,1.08],[6,4.58,1.78,.94],[7,5.43,1.78,1.10]];
+ const birdSpecs=[[0,.94],[1,2.39]];
+ const pineGuards=pineSpecs.map(([i,a,k,s])=>[rx*k*Math.cos(a),rz*k*Math.sin(a),.80*s+.23]);
+ const birdGuards=birdSpecs.map(([i,a])=>[rx*1.59*Math.cos(a),rz*1.59*Math.sin(a),.75]);
 const grove=[[-5.95,-2.4,1.05],[-5.95,2.25,1.05],[6.45,-2.6,1.0],[5.95,2.6,.9],[-1.1,-5.35,.85]];
 const hx=2.75,hz=-2.75,px=-1.65,pz=-.05,prx=2.0,prz=1.43,seats=[[3.38,.1],[1.46,1.21],[2.50,1.38]],lanterns=[[-3.8,2.8],[5.15,1.5],[.3,-2.85]];
 function bridgeAt(){return false}
 function height(x,z){return expandedGround()?groundHeight(x,z):0}
 function walkable(x,z){
- if(!Number.isFinite(x+z)||(x/(rx*(expandedGround()?1.5:1)-.40))**2+(z/(rz*(expandedGround()?1.5:1)-.40))**2>1)return false;
+ if(!Number.isFinite(x+z)||(x/(rx*walkLimit()-.40))**2+(z/(rz*walkLimit()-.40))**2>1)return false;
+  if(roamActive()&&wildEnabled&&[pineGuards,birdGuards].some(g=>g.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)))return false;
  if(((x-px)/(prx+.24))**2+((z-pz)/(prz+.24))**2<1)return false;
  if(Math.abs(x-hx)<1.88&&z>hz-1.58&&z<hz+1.7)return false;
  if(Math.hypot(x-2.1,z-.1)<.78||seats.some(([a,b])=>Math.hypot(x-a,z-b)<.48)||lanterns.some(([a,b])=>Math.hypot(x-a,z-b)<.35))return false;
@@ -95,8 +104,8 @@ for(const [i,p] of [[0,[-6.8,-2.1,4.4]],[1,[6.9,-2.45,3.0]],[2,[1.7,-3.05,-6.5]]
 const oldCliff=staticMeshes.find(q=>q.name==='SNOW_ART_'+mats.rock.name+'|false');
 if(!oldCliff)throw Error('ground lab: original cliff missing');
 const oldClouds=dynamic.filter(o=>o.kind==='cloud').map(o=>o.q);
-const groundRings=[1,1.045,1.13,1.26,1.48,1.8,2.4,3.2,4.6,6.5,9,12];
-const groundHeights=[0,0,.36,.64,.40,freedomEnabled?1.10:-.18,-1.55,-4.4,-9.2,-16.3,-25.8,-39];
+const groundRings=[1,1.045,1.13,1.26,1.48,1.8,freedomEnabled&&roamEnabled?2.2:2.4,3.2,4.6,6.5,9,12];
+const groundHeights=[0,0,.36,.64,.40,freedomEnabled?1.10:-.18,freedomEnabled&&roamEnabled?1.65:-1.55,-4.4,-9.2,-16.3,-25.8,-39];
 const groundN=72,groundP=[],groundI=[],groundC=[],groundUV=[];
 for(let j=0;j<groundRings.length;j++)for(let i=0;i<groundN;i++){
  const a=i*TAU/groundN,k=groundRings[j],envelope=j<2?0:Math.min(1,(j-1)/3);
@@ -124,26 +133,26 @@ window.snowTerrainMode=setTerrainMode;window.snowGroundHeight=groundHeight;
 window.snowTerrainState=()=>{const p=groundMesh.getVerticesData(B.VertexBuffer.PositionKind),n=groundMesh.getVerticesData(B.VertexBuffer.NormalKind),idx=groundMesh.getIndices();let seam=0,minArea=Infinity;
  for(let i=0;i<groundN;i++){const a=i*TAU/groundN;seam=Math.max(seam,Math.hypot(p[i*3]-rx*Math.cos(a),p[i*3+1],p[i*3+2]-rz*Math.sin(a)))}
  for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3,ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];minArea=Math.min(minArea,.5*Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx))}
- return {mode:terrainMode,ground:groundMesh.isEnabled(),cliff:oldCliff.isEnabled(),clouds:oldClouds.filter(q=>q.isEnabled()).length,vista:vista.inspect().enabled,triangles:idx.length/3,vertices:p.length/3,finite:p.every(Number.isFinite)&&n.every(Number.isFinite),validIndices:idx.every(i=>i>=0&&i<p.length/3),minArea,seamGap:seam,pickable:groundMesh.isPickable,collision:groundMesh.checkCollisions,outerBlocked:Array.from({length:72},(_,i)=>{const a=i*TAU/72,k=terrainMode==='grounded'&&freedomEnabled?1.5:1;return !walkable(rx*k*Math.cos(a),rz*k*Math.sin(a))}).every(Boolean),bounds:{rx,rz,outerScale:groundRings.at(-1)},heightAtSpawn:height(0,4.55)}
+ return {mode:terrainMode,ground:groundMesh.isEnabled(),cliff:oldCliff.isEnabled(),clouds:oldClouds.filter(q=>q.isEnabled()).length,vista:vista.inspect().enabled,triangles:idx.length/3,vertices:p.length/3,finite:p.every(Number.isFinite)&&n.every(Number.isFinite),validIndices:idx.every(i=>i>=0&&i<p.length/3),minArea,seamGap:seam,pickable:groundMesh.isPickable,collision:groundMesh.checkCollisions,outerBlocked:Array.from({length:72},(_,i)=>{const a=i*TAU/72,k=walkLimit();return !walkable(rx*k*Math.cos(a),rz*k*Math.sin(a))}).every(Boolean),bounds:{rx,rz,outerScale:groundRings.at(-1)},heightAtSpawn:height(0,4.55)}
 };
 const requestedTerrain=new URLSearchParams(window.location.search).get('terrain');
 setTerrainMode(['isolated','floating','grounded'].includes(requestedTerrain)?requestedTerrain:'grounded');
 
 // SNOW SOUL II: outer-slope ecology; movement authority unchanged.
-const wildEnabled=new URLSearchParams(window.location.search).get('wild')!=='0';
+
 const wildRoot=new B.TransformNode('SNOW_WILD_ROOT',scene),wildTrees=[],wildBirds=[],wildMeshes=[];
 const wm={wood:mat('wild-wood','#79665a'),pine:mat('wild-pine','#426e69'),snow:mat('wild-snow','#f0f8fa',.025,.09),bird:mat('wild-bird','#58777d'),breast:mat('wild-breast','#c98a6b'),eye:mat('wild-eye','#283d46')};
 function wildCone(r0,r1,h,y){const q=B.MeshBuilder.CreateCylinder('wild-cone',{height:h,diameterBottom:r0*2,diameterTop:r1*2,tessellation:6},scene);q.position.y=y;return q}
 function wildPart(q,root,m){q.parent=root;q.material=m;q.isPickable=false;wildMeshes.push(q);return q}
 function wildMerge(name,root,parts,m){const q=B.Mesh.MergeMeshes(parts,true,true);if(!q)throw Error(name);q.name=name;return wildPart(q,root,m)}
 function wildShape(m,x,y,z,sx,sy,sz,segments=3){const q=B.MeshBuilder.CreateSphere('bunting',{diameter:1,segments},scene);q.position.set(x,y,z);q.scaling.set(2*sx,2*sy,2*sz);q.material=m;return q}
-for(const [i,a,k,s] of [[0,.27,1.72,.91],[1,.62,1.85,1.05],[2,1.24,1.79,.82],[3,2.18,1.78,1.12],[4,2.62,1.71,.88],[5,3.52,1.80,1.08],[6,4.58,1.78,.94],[7,5.43,1.78,1.10]]){
+for(const [i,a,k,s] of pineSpecs){
  const x=rx*k*Math.cos(a),z=rz*k*Math.sin(a),y=groundHeight(x,z),root=new B.TransformNode('SNOW_PINE_'+i,scene);root.parent=wildRoot;root.position.set(x,y-.04,z);root.scaling.setAll(s);root.rotation.y=i*.83;wildPart(wildCone(.115,.065,1.65,.825),root,wm.wood);
  const crown=new B.TransformNode('SNOW_PINE_CROWN_'+i,scene);crown.parent=root;crown.position.y=.68;const greens=[],caps=[];
  for(let j=0;j<3;j++){const r=.80-j*.19,h=.94-j*.10,cy=.40+j*.49,g=wildCone(r,.035,h,cy),c=wildCone(r*.79,.023,h*.78,cy+h*.135);g.position.x=c.position.x=.055*Math.sin(i+j);g.position.z=c.position.z=.045*Math.cos(i-j);g.rotation.y=c.rotation.y=j*.28;greens.push(g);caps.push(c)}
  wildMerge('SNOW_PINE_NEEDLES_'+i,crown,greens,wm.pine);wildMerge('SNOW_PINE_CAP_'+i,crown,caps,wm.snow);wildTrees.push({root,crown,x,y,z,phase:i*1.71});
 }
-for(const [i,a] of [[0,.94],[1,2.39]]){const k=1.59,x=rx*k*Math.cos(a),z=rz*k*Math.sin(a),root=new B.TransformNode('SNOW_BUNTING_'+i,scene);root.parent=wildRoot;
+for(const [i,a] of birdSpecs){const k=1.59,x=rx*k*Math.cos(a),z=rz*k*Math.sin(a),root=new B.TransformNode('SNOW_BUNTING_'+i,scene);root.parent=wildRoot;
  const tail=wildShape(wm.bird,0,.15,-.21,.065,.047,.18);tail.rotation.x=-.32;
  wildMerge('SNOW_BUNTING_BODY_'+i,root,[wildShape(wm.bird,0,.16,0,.17,.14,.23),wildShape(wm.bird,0,.28,.13,.125,.115,.12),tail],wm.bird);
  wildPart(wildShape(wm.breast,0,.15,.10,.145,.12,.13),root,wm.breast);wildPart(wildShape(wm.wood,0,.25,.25,.045,.035,.07,2),root,wm.wood);
@@ -184,7 +193,7 @@ sound=createSnowSound();window.snowSoundState=()=>sound.inspect();rabbit=createS
 function showMenu(v){sound.pauseMenu(v);if(v){release();ice.clear();$('iceThought').hidden=true;}menuOpen=v;$('settingsMenu').hidden=!v;$('menuOpen').setAttribute('aria-expanded',String(v))}
 function resetView(){targetAngle=angle+Math.atan2(Math.sin(.52-angle),Math.cos(.52-angle));targetPitch=.32;targetZoom=.85;targetPan=[0,0,0];viewMode='orbit';$('panMode').textContent='旋转'}
 $('framingMode').onclick=()=>{framing=framing==='immersive'?'panorama':'immersive';$('framingMode').textContent=framing==='immersive'?'沉浸':'全景';$('framingMode').setAttribute('aria-pressed',String(framing==='immersive'))};$('viewReset').onclick=resetView;$('menuOpen').onclick=()=>showMenu(true);$('menuClose').onclick=()=>showMenu(false);$('skyMode').onclick=()=>setSky(sky==='day'?'dusk':sky==='dusk'?'night':'day');$('panMode').onclick=()=>{viewMode=viewMode==='orbit'?'pan':'orbit';$('panMode').textContent=viewMode==='orbit'?'旋转':'平移';$('panMode').setAttribute('aria-pressed',String(viewMode==='pan'))};$('joystickMode').onclick=()=>{release();joystick=joystick==='floating'?'fixed':'floating';stage.dataset.joystick=joystick;$('joystickMode').textContent=joystick==='fixed'?'固定':'跟手'};$('full').onclick=()=>{showMenu(false);void platform.fullscreen()};$('reset').onclick=()=>{release();pos=[0,4.55];follow=[0,0];yaw=Math.PI;ice.reset();sound.reset();rabbit.reset();tracks.reset();$('iceThought').hidden=true;rig.reset();resetView();showMenu(false);};
-function zone(){const [x,z]=pos;if(terrainMode==='grounded'&&freedomEnabled&&(x/rx)**2+(z/rz)**2>1)return '雪野 · 踏雪寻幽';if(Math.hypot(x-fx,z-fz)<1.8)return '暖炉 · 听雪';if(Math.hypot(x-hx,z-hz)<2.6)return '雪庐 · 暖灯';if(((x-px)/(prx+1))**2+((z-pz)/(prz+1))**2<1)return '冰湖 · 凝光';if(grove.some(([a,b])=>Math.hypot(x-a,z-b)<1.8))return '雪竹 · 清影';return z>3.2?'雪门 · 初见':'雪径 · 漫游'}
+function zone(){const [x,z]=pos;if(roamActive()&&(x/(rx*1.5-.4))**2+(z/(rz*1.5-.4))**2>1)return '雪林 · 雪径通幽';if(terrainMode==='grounded'&&freedomEnabled&&(x/rx)**2+(z/rz)**2>1)return '雪野 · 踏雪寻幽';if(Math.hypot(x-fx,z-fz)<1.8)return '暖炉 · 听雪';if(Math.hypot(x-hx,z-hz)<2.6)return '雪庐 · 暖灯';if(((x-px)/(prx+1))**2+((z-pz)/(prz+1))**2<1)return '冰湖 · 凝光';if(grove.some(([a,b])=>Math.hypot(x-a,z-b)<1.8))return '雪竹 · 清影';return z>3.2?'雪门 · 初见':'雪径 · 漫游'}
 let location='',dream=false,dreamCount=0,framing='immersive',framingScale=1.23;
 function setDream(v){if(dream===v)return;release();if(v){showMenu(false);ice.clear();$('iceThought').hidden=true;dreamCount++}dream=v;stage.dataset.dream=String(v);$('dreamExit').hidden=!v;}
 $('iceThoughtMode').onclick=()=>{const v=!ice.thoughtEnabled;ice.enable(v);$('iceThoughtMode').textContent=v?'开启':'关闭';$('iceThoughtMode').setAttribute('aria-pressed',String(v));if(!v)$('iceThought').hidden=true};$('dreamMode').onclick=()=>setDream(true);$('dreamExit').onclick=()=>setDream(false);addEventListener('keydown',e=>{if(dream&&e.key==='Escape'){e.preventDefault();setDream(false)}});
@@ -198,7 +207,7 @@ const ca=Math.cos(angle),sa=Math.sin(angle);
 for(let i=0;i<snowCount;i++){const p=snowSeed[i],q=(p.h+ambientTime*p.v)%1,y=.09+(1-q)*5.7,x=p.x+.23*Math.sin(q*6+i),z=p.z+.13*Math.sin(q*7+i*1.3),s=p.s,k=i*12,dx=s*ca,dz=-s*sa;snowVerts.set([x-dx,y-s,z-dz,x+dx,y-s,z+dz,x+dx,y+s,z+dz,x-dx,y+s,z-dz],k)}
 snowMesh.updateVerticesData(B.VertexBuffer.PositionKind,snowVerts,false,false);
 const cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight);requestedScale=platform.scale(cw,ch,rafSamples);if(cw!==cw0||ch!==ch0||Math.abs(engine.getHardwareScalingLevel()-1/requestedScale)>.0001){cw0=cw;ch0=ch;engine.setHardwareScalingLevel(1/requestedScale);engine.resize()}const asp=engine.getRenderWidth()/engine.getRenderHeight(),framingTarget=framing==='immersive'?(asp>=1.25?1.23:1.0):1.0;framingScale+=(framingTarget-framingScale)*smooth(14,dt);const hh=Math.max(6.6,6.45/asp)/(zoom*framingScale),rad=Math.hypot(14,10.85);
-const grounded=terrainMode==='grounded',followWeight=grounded&&freedomEnabled?Math.max(0,1-4.55/Math.max(4.55,Math.hypot(...pos))):0;
+const grounded=terrainMode==='grounded',outerBlend=roamActive()?clamp((Math.hypot(pos[0]/rx,pos[1]/rz)-1.4)/.25,0,1):0,followLag=4.55+(Math.min(4.55,hh*.62)-4.55)*outerBlend,followWeight=grounded&&freedomEnabled?Math.max(0,1-followLag/Math.max(followLag,Math.hypot(...pos))):0;
 for(let i=0;i<2;i++)follow[i]+=(pos[i]*followWeight-follow[i])*smooth(7,dt);
 const tx=pan[0]+follow[0],tz=pan[2]+follow[1],ty=.35+pan[1]+(grounded?Math.max(0,groundHeight(tx,tz)):0);
 const target=V(tx,ty,tz);
@@ -219,7 +228,9 @@ const horizontal=rad*Math.cos(viewPitch);camera.position.set(sa*horizontal+targe
 ice.update(dt,clock,pos,distance>.0005,menuOpen||dream||document.hidden,sky,reduced);sound.update(pos,angle,sky,menuOpen,dream,distance,ice.currentMode);rabbit.update(dt,pos,distance>.0005,menuOpen||document.hidden,dream,sky,reduced);$('iceThought').hidden=!ice.thoughtVisible||menuOpen||dream||document.hidden;wildUpdate(dt,pos,menuOpen||document.hidden,dream,sky,reduced);const start=performance.now();scene.render();lastMS=performance.now()-start;frames++;raf=requestAnimationFrame(frame)}
 const gl=engine._gl,ext=gl.getExtension('WEBGL_debug_renderer_info');
 window.snowState=()=>({frames,clock,freedom:freedomEnabled,cameraSafety:{...cameraSafety},cameraPosition:camera.position.asArray(),follow:[...follow],position:[...pos],velocity:[...vel],walkable:walkable(...pos),surface:height(...pos),bridge:bridgeAt(...pos),playerY:player.position.y,rig:rig.state,sky,angle,pitch,zoom,targetZoom,framing,framingScale,orthoHeight:camera.orthoTop-camera.orthoBottom,pan:[...pan],viewPointers:pointers.size,joystick,stick:[...stick],menuOpen,dream,dreamCount,location,quality:platform.quality,scale:requestedScale,css:[canvas.clientWidth,canvas.clientHeight],canvas:[canvas.width,canvas.height],dpr:devicePixelRatio,msaa:gl.getParameter(gl.SAMPLES),glError:gl.getError(),renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),ice:ice.inspect(),snow:{count:snowCount,sample:Array.from(snowVerts.slice(0,24)),finite:snowVerts.every(Number.isFinite),fire:fireMeshes.map(q=>q.position.asArray()),warmth:warm.intensity,reduced},envMeshes:staticMeshes.length+dynamic.length,envTriangles:[...staticMeshes,...dynamic.map(o=>o.q)].reduce((n,m)=>n+m.getTotalIndices()/3,0),playerParts:parts.length,activeMeshes:scene.getActiveMeshes().length,meshCount:scene.meshes.length,materials:scene.materials.length,textures:scene.textures.length,shadowCasters:shadow.getShadowMap().renderList.length,lastMS,layout:platform.layout,disposed});
-window.snowFreedomInspect=()=>({enabled:freedomEnabled,mode:terrainMode,limit:terrainMode==='grounded'&&freedomEnabled?1.5:1,samples:Array.from({length:24},(_,i)=>{const a=i*TAU/24,x=rx*1.25*Math.cos(a),z=rz*1.25*Math.sin(a);return {x,z,y:height(x,z),walkable:walkable(x,z)}})});
+window.snowRoamInspect=()=>({active:roamActive(),limit:walkLimit(),radii:[rx*walkLimit()-.4,rz*walkLimit()-.4],guards:wildEnabled&&roamActive()?[...pineGuards,...birdGuards].map(([x,z,r])=>({x,z,r,blocked:!walkable(x,z)})):[],samples:Array.from({length:72},(_,i)=>{const a=i*TAU/72,x=rx*1.7*Math.cos(a),z=rz*1.7*Math.sin(a);return {x,z,y:height(x,z),walkable:walkable(x,z)}})});
+ window.snowRoamProbe=(x,z)=>({x,z,y:height(x,z),walkable:walkable(x,z)});
+ window.snowFreedomInspect=()=>({enabled:freedomEnabled,mode:terrainMode,limit:walkLimit(),samples:Array.from({length:24},(_,i)=>{const a=i*TAU/24,x=rx*1.25*Math.cos(a),z=rz*1.25*Math.sin(a);return {x,z,y:height(x,z),walkable:walkable(x,z)}})});
  window.snowInspect=()=>({rig:rig.inspect(),meshes:[...staticMeshes,...dynamic.map(o=>o.q)].map(m=>{const p=m.getVerticesData(B.VertexBuffer.PositionKind),idx=m.getIndices(),n=m.getVerticesData(B.VertexBuffer.NormalKind);return {name:m.name,vertices:p.length/3,triangles:idx.length/3,finite:p.every(Number.isFinite)&&n.every(Number.isFinite),validIndices:idx.every(i=>i>=0&&i<p.length/3)}})});
 addEventListener('pagehide',()=>{if(disposed)return;disposed=true;release();cancelAnimationFrame(raf);sound.dispose();rabbit.dispose();tracks.dispose();scene.dispose();engine.dispose();window.snowDisposed=true},{once:true});raf=requestAnimationFrame(frame);platform.ready();
 }catch(e){console.error(e);platform.fail(e);tracks?.dispose();rabbit?.dispose();sound?.dispose();scene?.dispose();engine?.dispose()}})();

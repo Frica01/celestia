@@ -166,5 +166,21 @@
       "snow/world.js": "686a053693faa3834315255aa2f4ce2fb1795a61db8a816f4de006504a869bee"
     },
     "scope": "snow ecology A/B, day/dusk/night, sway and hop samples, 44860/45000 environmental triangles, slope/rays/footprint/boundary/reset; real phone and detailed quiet-mode ecology pending"
+  },
+  "snow_freedom_iii_trial": {
+    "candidate": "62acc176d4adfaeb94570502b3ffa42de84c0d60",
+    "verified_ci": 48527605970,
+    "evidence_artifacts": [
+      16398076104
+    ],
+    "previous_publisher": "abb2744e0c30e9fb3bc1b62542b8f8aff53a0ce1",
+    "rollback_ref": "release/snow-soul-ii-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/index.html": "ca8d4f0a75ce02d9d96fed14fa6eeebba76141f0819ca92afd1223b557cb95a7",
+      "snow/boot.js": "0c598aeb4a40adbc5d898ad9fe858003d06608d5c41111e3e1cb63a56017875e",
+      "snow/world.js": "ed3b0e30af3955b1a49d8fdbc805edfc0f0fed5aea2aa646411847d7b351027e"
+    },
+    "scope": "96/96 terrain rays, ten ecology guard proxies, outer snowfield travel and bird watching, quiet encounter, 44860/45000 environment triangles, slope footprints, camera boundary and reset; phone and full collision/low-motion coverage pending"
   }
 }
