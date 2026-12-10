@@ -1,0 +1,32 @@
+name: CELESTIA · SNOW RABBIT BLINK release integration
+on:
+  push:
+    branches: [experiment/snow-rabbit-blink-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 8ec6e63614838c045a024147e50b42f5ff9ba32b HEAD -- . ':!snow/rabbit.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-rabbit-blink-release-i.cjs' ':!.github/workflows/snow-rabbit-blink-release-i.yml'
+      - run: |
+          git show 554947a84893230bf16c6b3ced28f900f27278c9:snow/rabbit.js | cmp - snow/rabbit.js
+          git show 554947a84893230bf16c6b3ced28f900f27278c9:snow/boot.js | cmp - snow/boot.js
+          git show 554947a84893230bf16c6b3ced28f900f27278c9:snow/index.html | cmp - snow/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-snow-rabbit-blink-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-rabbit-blink-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-rabbit-blink-release-i-evidence
+          path: evidence-snow-rabbit-blink-release-i/
