@@ -1,0 +1,32 @@
+name: CELESTIA · PORTAL SOUND UNION I · 春雪轻响
+on:
+  push:
+    branches: [experiment/portal-sound-union-i]
+permissions:
+  contents: read
+jobs:
+  union:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 563728278348cb8993851e87d058ac1cf7fd2221 HEAD -- . ':!snow/index.html' ':!snow/boot.js' ':!snow/sound.js' ':!CONTEXT.md' ':!tools/test-snow-door-sound-i.cjs' ':!tools/test-portal-sound-union-i.cjs' ':!.github/workflows/portal-sound-union-i.yml'
+      - run: |
+          git show 4aff879542bba0690c169e7a851c32851fc7f671:snow/sound.js | cmp - snow/sound.js
+          git show 4aff879542bba0690c169e7a851c32851fc7f671:snow/boot.js | cmp - snow/boot.js
+          git show 563728278348cb8993851e87d058ac1cf7fd2221:snow/index.html | sed 's/boot.js?v=world-portal-i/boot.js?v=snow-door-sound-i/' | cmp - snow/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/sound.js && node --check snow/boot.js && node --check tools/test-portal-sound-union-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-portal-sound-union-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portal-sound-union-i-evidence
+          path: evidence-portal-sound-union-i/
