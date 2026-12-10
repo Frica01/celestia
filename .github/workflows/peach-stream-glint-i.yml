@@ -1,0 +1,28 @@
+name: CELESTIA · LIVING DETAILS I · 溪光流转
+on:
+  push:
+    branches: [experiment/peach-stream-glint-i]
+permissions:
+  contents: read
+jobs:
+  glint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 8ec6e63614838c045a024147e50b42f5ff9ba32b HEAD -- . ':!peach/world.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-stream-glint-i.cjs' ':!.github/workflows/peach-stream-glint-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/world.js && node --check peach/boot.js && node --check tools/test-peach-stream-glint-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-stream-glint-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-stream-glint-i-evidence
+          path: evidence-peach-stream-glint-i/
