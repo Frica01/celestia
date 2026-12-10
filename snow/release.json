@@ -28,9 +28,9 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "2945968b6fce0f4ec13c69d167045fc08389ce6ce3bf37be7464649ac0133068",
-    "snow/boot.js": "cfed11414391d85450ceefecbc5b01088ba2d2956d7ce2ff2a7d2861fec404f8",
-    "snow/world.js": "f827adbfe075d16867c2b75ab0550d1098006e49c1ce92584ff4364ee12b6ac6",
+    "snow/index.html": "52ed176da7c981f4b293ed04b755b6a0edcacf75dfea9bc453da69f70bff0d42",
+    "snow/boot.js": "d6f991ede24f3cc0e88fcdb468d4c272e1b9b6c7b3e2176b349448bb79652bfa",
+    "snow/world.js": "9002552ed4f3f247e9f704bfd200f307caed57c53982fd7e21dad35068d2b7ca",
     "snow/ice.js": "9b38c66869da5ef2f742a94eb9c574476320c0b39b77364bcf2ae44115749297",
     "snow/sound.js": "775ae613bc220c06d39eea233b793a792c8e8bf0f4f3dc2e006ec0af0caa92a7",
     "snow/rabbit.js": "72aaf3019aca030fb97b7faa7c8bea6e4c21ab690b05330b89aad8a8f81629fd",
@@ -225,5 +225,21 @@
       "snow/sound.js": "775ae613bc220c06d39eea233b793a792c8e8bf0f4f3dc2e006ec0af0caa92a7"
     },
     "scope": "2 original 12-second 24kHz mono PCM chimes; exact source hashes, spatial falloff, day/night and quiet-site selection, real analyser samples, mute RMS 0, pause/resume 6 loops, dispose 0 loops, 2 actual visits and 6 verified images; zero JS/HTTP errors; previous geometry and steady camera unchanged; phone listening pending"
+  },
+  "snow_memory_i_trial": {
+    "candidate": "1ff60c9351e5bda1b7436041489fb947bff7596d",
+    "verified_ci": 48557524673,
+    "evidence_artifacts": [
+      16409574502
+    ],
+    "previous_publisher": "d741036dbbdda8f1150a6664a334052e061f8f14",
+    "rollback_ref": "release/snow-rest-sound-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/index.html": "52ed176da7c981f4b293ed04b755b6a0edcacf75dfea9bc453da69f70bff0d42",
+      "snow/boot.js": "d6f991ede24f3cc0e88fcdb468d4c272e1b9b6c7b3e2176b349448bb79652bfa",
+      "snow/world.js": "9002552ed4f3f247e9f704bfd200f307caed57c53982fd7e21dad35068d2b7ca"
+    },
+    "scope": "2 optional quiet-site journal saves; 13 screenshot hashes; draft/cancel/reload/12-page limit/corrupt fixture protection; unchanged v1 schema and shared world-gates; 4 zero position/yaw deltas; 844x390 and 667x375; audio running with 6 loops after closing; zero JS/HTTP errors; mobile IME and concurrent tabs not verified"
   }
 }
