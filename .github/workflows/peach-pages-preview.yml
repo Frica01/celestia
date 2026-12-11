@@ -298,7 +298,7 @@ jobs:
           assert len([p for p in unchanged if not p.name.startswith('.')])==52
           for p in unchanged:
               name=p.relative_to(out).as_posix()
-              assert p.read_bytes()==subprocess.check_output(['git','show','${base}:'+name]),name
+              assert p.read_bytes()==subprocess.check_output(['git','show','f7e8d1292c5c2685f98ff61e8f4dfe7e6864bf75:'+name]),name
           print(json.dumps({'publisher':os.environ['GITHUB_SHA'],'stable':release,'preview':preview,'snow':snow,'source_artifact_identical':True}))
           PY
       - uses: actions/upload-pages-artifact@v4
