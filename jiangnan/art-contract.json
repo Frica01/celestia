@@ -1,7 +1,7 @@
 {
-  "id": "CELESTIA-WORLD-IV-GENESIS",
+  "id": "CELESTIA-WORLD-IV-REBIRTH-I",
   "purpose": "实际Babylon.js独立水乡漫游第一样板",
-  "baseline": "c2bdeb977aa8767db1b1dcd18598d7bcab9235e6",
+  "baseline": "56e9068830a9473204005ed36bfbfb54a536689c",
   "scope": "原创环境与成熟角色/移动外壳复用",
   "source": "原项目锁定的GLB/rig/engine；本轮原创程序化三维场景，不引入外部素材",
   "playerBounds": {
@@ -9,12 +9,14 @@
       -8.65,
       8.65
     ],
-    "z": [
-      -4.65,
-      5.05
-    ]
+    "relativeCanalZ": [
+      -4.35,
+      4.45
+    ],
+    "bridge": "unchanged",
+    "note": "curved banks narrower, no enlargement of playable area"
   },
-  "view": "正常5.7米正交半高、.50弧度俯仰、平滑随行；保留自由旋转、双指、平移、复位及近景，入口—河埠—桥—北岸；远景接续不扩大可玩范围",
+  "view": "低角度透视第三人称，沿水巷纵深取景；近处主角与屋檐/柳条、中景拱桥、远景河道与层叠屋脊。保持缩放/自由转动、减少动态和静心。",
   "budget": {
     "environmentTriangles": 65000,
     "sceneMeshes": 200,
@@ -25,7 +27,7 @@
   "gates": {
     "geometry": "finite, indices, actual mesh counts",
     "movement": "real joystick walk, canal collision proxy, bridge height",
-    "art": "actual screenshots day/dusk/night and detail",
+    "art": "new real perspective screenshots arrival, curve, bridge, far shore, dusk/night, close-up and quiet; explicit human visual adoption",
     "lifecycle": "real disposal, reduced motion, portrait, original journal bytes"
   },
   "limitations": [
@@ -36,8 +38,10 @@
     "Artist and human phone acceptance pending"
   ],
   "artReview": {
-    "previous": "bdcd62ddb2e4245db1827bf94c4e4edd814d321b",
-    "reason": "第三轮截图确认矩形沙盘、远景球形堆叠和主体过小；仅修取景、连续远景及地表拼接，沿用桥、建筑、船、雨及移动边界",
-    "budgetUnchanged": true
+    "rejected": "56e9068830a9473204005ed36bfbfb54a536689c",
+    "ci": 48725947989,
+    "artifact": 16491184446,
+    "reason": "user rejects monotonous composition and view; technical pass is not aesthetic adoption",
+    "changes": "perspective, curved river, staggered dual banks, horse-head gables, arcade, willow ribbons, longitudinal misty hills"
   }
 }

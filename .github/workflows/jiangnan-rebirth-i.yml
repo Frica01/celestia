@@ -1,0 +1,38 @@
+name: CELESTIA · WORLD IV · 烟雨江南 REBIRTH I
+on:
+  push:
+    branches: [experiment/world-iv-jiangnan-rebirth-i]
+permissions:
+  contents: read
+jobs:
+  genesis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 56e9068830a9473204005ed36bfbfb54a536689c HEAD -- . ':!jiangnan/**' ':!CONTEXT.md' ':!tools/test-jiangnan-rebirth-i.cjs' ':!.github/workflows/jiangnan-rebirth-i.yml'
+          node --check jiangnan/boot.js && node --check jiangnan/world.js && node --check tools/test-jiangnan-rebirth-i.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-jiangnan-rebirth-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jiangnan-rebirth-i-evidence
+          path: evidence-jiangnan-rebirth-i/
+      - run: |
+          mkdir -p jiangnan-preview
+          cp -r jiangnan assets vendor jiangnan-preview/
+          cp assets-lock.json rig.js game.js mobile.css icon.svg jiangnan-preview/
+          cp jiangnan/index.html jiangnan-preview/README-entry.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jiangnan-rebirth-i-preview
+          path: jiangnan-preview/
