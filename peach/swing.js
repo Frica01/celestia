@@ -84,5 +84,5 @@ function createPeachSwing(B,scene,player,parts,rig,reduced){
   return {mode,active,theta,phase,time,blend,travel,calmEnabled,settleRideTime,settleFromPhase,site:[X,Z],anchor:anchor?.slice()||null,seatTarget:p.asArray(),rider:player.position.asArray(),riderRotation:player.rotation.asArray(),contact:active?robeMin:null,shoeForward:active?shoeMin:null,handDistances,finite,rides,exits,disposed,art:disposed?null:actualGeometry(inv,raw===true),meshes:disposed?0:meshes.length,triangles:disposed?0:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)}
  }
  function dispose(){if(disposed)return;cancel();disposed=true;for(const q of meshes)q.dispose(false,false);pivot.dispose();for(const m of materials)m.dispose()}
- const TAU=2*Math.PI;return {meshes,blocked,near,start,leave,cancel,update,inspect,dispose,get active(){return mode!=='idle'},get mode(){return mode}}
+ const TAU=2*Math.PI;return {meshes,blocked,near,start,leave,cancel,update,inspect,dispose,get active(){return mode!=='idle'},get mode(){return mode},get soundPhase(){return phase}}
 }

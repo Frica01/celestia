@@ -689,5 +689,26 @@
       "snow/index.html": "a556ece22e7a95ca228f22bd37ab549f069e72b2c4a4ff05f92188e63eb73355"
     },
     "scope": "Independent 28 native light comparisons max 5.55e-17, original three lights. Integration 2.4x close day/night and control, 26 light and audio target comparisons max 3.33e-16, night 1.009117 vs old .757029, walk-away .741079, 6 original loops and hearth gain/pan retained, 21 safe prints max error 2.65363e-8, seven screenshots viewed, three-world travel, old journal, three disposals, zero JS/HTTP. Visible local warm light; slightly different poses not pixel-identical, physical phone pending."
+  },
+  "peach_swing_creak_i_trial": {
+    "candidate": "88de777d484ccfc0d58e66185f8367caab2bc8be",
+    "verified_ci": 48703752360,
+    "feature_candidate": "d6370e7ac5588151a6f429e8e5e0870e0ce60ece",
+    "feature_ci": 48702255236,
+    "evidence_artifacts": [
+      16480409450,
+      16481449163
+    ],
+    "previous_publisher": "2b42efd875d524dadd50d60c0da98b092c485352",
+    "rollback_ref": "release/snow-hearth-welcome-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/world.js": "52af8f0d9edfa932bfa0c4719a67a780f326cf0812bf47cddcd0869ea2ff3989",
+      "peach/sound.js": "aa1d0da3d0cea4d18a5c2adc499cd7c7a212d9560f1a2caba60245d821420829",
+      "peach/swing.js": "dd5b6c6ca234e5d6a1a53b5a74fa1f46b5c063cec468720c1b6455040b0635e0",
+      "peach/boot.js": "c8985fa7e24478aa8c41084f5ff0c60fb559d4996e2fafe60ce6358596ec26c5",
+      "peach/index.html": "eda013256d120352294f84500c06fa657539c7005e84686a0940d823e3fc5987"
+    },
+    "scope": "Original 7680 PCM exact; integration 60 native ride frames 5.2329s, theta error 2.78e-17, zero sampled seat collisions, 240 joint contacts, three native source starts phase max 7.864deg, reduced motion zero phase/creak, original return pose and anchor; west 2 east 5 bridge cues, 248 safe route probes, door cue/start once, 6144 native mix samples RMS .017166/.026198/.025873 peak .069061, 7 screenshots verified/viewed, old journal, two disposals with zero loops/voices, no JS/HTTP. Headless font missing and physical phone listening pending."
   }
 }
