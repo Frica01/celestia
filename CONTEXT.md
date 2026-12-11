@@ -42,3 +42,26 @@ b991e80360548117056913924b8df377e47b39b7/CI48746425159成功，真实截图16张
 
 ## LONG ROAD V FINAL · 悠然自得测试发布
 6b4d1cd5e8fafc1c1ae8bb022fc1dd9275548e22/CI48836392856成功，实际证据16551708255/preview16550802637 SHA256分别861c429d608e954ea28a7cb7f3070dcd0f5a96559e53a95ca00ea8447f10f777 /52c9167796dba0e92edaa17f173e66a475716a0892b80cb7d4256bf403787281。7图逐一SHA及目视，406帧、372有效相邻对复算投影最大变化2.4290346%、尺度2.4290318%、最小光学深度3.151073m、最大FOV1.128832rad、0阻挡，离开亭恢复5.6m/.86rad、补偿关闭；备用径向机位未触发，不能覆盖全部极端角度。复用689675e/CI48834221659的26图、333移动、63076面176mesh、47.932m、座面1mm/鞋4mm、原袍摆恢复、两马嘴草5.626cm/.813cm、流水PCM及七雁篝火证据；两实际预览包除秋山源码/合同/CONTEXT外字节一致，20共享文件及16资源锁保持。只更新秋山4源文件及release，60包文件、67公网响应、其他五境52文件以abb78d2d67468c3ad1c03aca39d12fa9029e0c0b为基线逐字节保全。原马及鸦鸣资产无变化，保全冻结freeze/autumn-living-road-iv-final。真人最终体验待验，不改main/Skill、不重复成功CI、不使用Codex或付费API。
+
+
+## PAVILION REBIRTH · 随心而坐
+{
+  "base": "5a23e77245296d4e976a31d3469324b7486734e6",
+  "freeze": "freeze/autumn-leisure-v-final",
+  "humanPassed": [
+    "grazing",
+    "water visuals",
+    "water sound",
+    "campfire/geese/sunset",
+    "mobile controls"
+  ],
+  "humanFailed": [
+    "seat pose",
+    "transfer",
+    "camera autorotation and lost input"
+  ],
+  "decisions": "same orbit bearing and zoom in all local modes, no alternative heading inside pavilion; separate only roof and post render groups, fade intersecting shell while all eye endpoint and player blockers retained; no tree/horse collider changes. Reuse peach robe and leg shape, improve hands/torso; turn then ease back to seat, no additional lift, transitional shoe height floor correction. Explicit reset available seated. CDP real browser touch not physical device.",
+  "gates": "actual bearing follows two-way touch incl seated full turn, stationary no auto rotation, pinch and pan, transfer preserves target angle/zoom and final contact, projection continuity, no camera blocked, fade restored, 65000 triangles/200 meshes, reuse all prior accepted functional evidence; actual visual review required",
+  "status": "pending"
+}
+真人通过马草、水面、水声、篝火七雁夕阳及手机操作；凉亭姿态、进出、自动旋转/旋转失效不通过。正式冻结5a23e77。仅秋山亭体渲染分组、局部镜头和转身落座，保留碰撞实体及原资源。实际触控通过CDP而非真机，尚未验收，不发布；不改其他五境/main/Skill，不用Codex/付费API。

@@ -320,5 +320,24 @@
         "status": "pending real camera-only regression; no full successful CI repeat"
       }
     }
+  },
+  "pavilionRebirth": {
+    "base": "5a23e77245296d4e976a31d3469324b7486734e6",
+    "freeze": "freeze/autumn-leisure-v-final",
+    "humanPassed": [
+      "grazing",
+      "water visuals",
+      "water sound",
+      "campfire/geese/sunset",
+      "mobile controls"
+    ],
+    "humanFailed": [
+      "seat pose",
+      "transfer",
+      "camera autorotation and lost input"
+    ],
+    "decisions": "same orbit bearing and zoom in all local modes, no alternative heading inside pavilion; separate only roof and post render groups, fade intersecting shell while all eye endpoint and player blockers retained; no tree/horse collider changes. Reuse peach robe and leg shape, improve hands/torso; turn then ease back to seat, no additional lift, transitional shoe height floor correction. Explicit reset available seated. CDP real browser touch not physical device.",
+    "gates": "actual bearing follows two-way touch incl seated full turn, stationary no auto rotation, pinch and pan, transfer preserves target angle/zoom and final contact, projection continuity, no camera blocked, fade restored, 65000 triangles/200 meshes, reuse all prior accepted functional evidence; actual visual review required",
+    "status": "pending"
   }
 }
