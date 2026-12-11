@@ -70,6 +70,14 @@
       "灯坊"
     ],
     "life": "1船夫+2游客、1撑伞路人；非复杂骨骼NPC，局部关节姿态和有限动作；无主角撑伞以保原rig",
-    "budget": 65000
+    "budget": 65000,
+    "corridorRepair": {
+      "reason": "first candidate failed at x5.27,z3.908, both physical and water gap ~.60m, concave bank and arcade pinch",
+      "change": "umbrella shop i9 translated .85m away from water, retaining old building footprint as movement exclusion; route intermediate waypoints follow curve; same radius and budget",
+      "evidence": [
+        16496640299,
+        16496516097
+      ]
+    }
   }
 }
