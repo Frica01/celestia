@@ -320,5 +320,70 @@
         "status": "pending real camera-only regression; no full successful CI repeat"
       }
     }
+  },
+  "pavilionRebirth": {
+    "base": "5a23e77245296d4e976a31d3469324b7486734e6",
+    "freeze": "freeze/autumn-leisure-v-final",
+    "humanPassed": [
+      "grazing",
+      "water visuals",
+      "water sound",
+      "campfire/geese/sunset",
+      "mobile controls"
+    ],
+    "humanFailed": [
+      "seat pose",
+      "transfer",
+      "camera autorotation and lost input"
+    ],
+    "decisions": "same orbit bearing and zoom in all local modes, no alternative heading inside pavilion; separate only roof and post render groups, fade intersecting shell while all eye endpoint and player blockers retained; no tree/horse collider changes. Reuse peach robe and leg shape, improve hands/torso; turn then ease back to seat, no additional lift, transitional shoe height floor correction. Explicit reset available seated. CDP real browser touch not physical device.",
+    "gates": "actual bearing follows two-way touch incl seated full turn, stationary no auto rotation, pinch and pan, transfer preserves target angle/zoom and final contact, projection continuity, no camera blocked, fade restored, 65000 triangles/200 meshes, reuse all prior accepted functional evidence; actual visual review required",
+    "status": "pending",
+    "radialRepair": {
+      "baseline": "027298f007916b62dcbda2d9cab7c7d171320dde",
+      "ci": 48844378661,
+      "evidence": 16555945354,
+      "sha256": "97add8f46757f052674d89028501316e2ff02759595ee54559246b594e3f928a",
+      "observed": {
+        "screenshots": 21,
+        "frames": 1121,
+        "pairs": 934,
+        "maxProjectionDelta": 0.9492816263046144,
+        "turns": 14,
+        "fullOrbitRadians": 6.27186898060668,
+        "still": 4,
+        "blocked": 0,
+        "zoom": 1.6943829794728869,
+        "triangles": 63076,
+        "meshes": 180,
+        "seatRobeGap": 0.0009999973424147,
+        "shoeGap": 0.004000003720111722
+      },
+      "failure": "same-bearing camera shortened to 1.725m, actual optical depth .553m at 1.48rad cap, visible enlarged back of head; local maple boxes cut the ray, including after orbit settling. Separate pan-induced scale fluctuation.",
+      "repair": "Only nearby right-side maple visual groups separately fade while view ray crosses them, preserve all original camera endpoint AABBs and walking blockers, hard ray terrain/horse/nonlocal-tree sweeps. Same-bearing radial extension when nominal eye in local blocker, no alternate heading. Local reference depth independent of pan/follow lag; existing <6% projection gate retained, add actual endpoint box and hard ray gates. No tree geometry/material base or pose changes.",
+      "status": "pending"
+    },
+    "opticalIntervalRepair": {
+      "baseline": "03f24c8e59f8504235ff49dcc02ff82631a1bd4f",
+      "ci": 48845465440,
+      "artifact": 16555247377,
+      "sha256": "bd1659a329bde615ad6333a7915f69ff2302bb1ed4e3ef54d4a4afe74ea4de6d",
+      "screenshots": 21,
+      "frames": 1027,
+      "localFrames": 1024,
+      "pairs": 845,
+      "maxProjection": 0.37114553187962995,
+      "triangles": 63076,
+      "meshes": 195,
+      "fullOrbitDegrees": 359.35009292957324,
+      "turns": 14,
+      "still": 4,
+      "hardRayFailures": 0,
+      "eyeBoxHits": 0,
+      "minimumDepth": 0.5627207328924229,
+      "observed": "At frame317 radial8m->2.75m, depth6.828->1.578m, lens hits1.48, projection83.77->114.86px. 29 local frames at lens cap. Actual foreground tinted canopy too prominent.",
+      "repair": "Search safe radial interval satisfying fixed optical scale and lens limits, keep bearing and pitch. If impossible, limited parallel framing translation, test anchor to target hard ray and eye endpoint + hard ray. No additional geometry. Reduce already faded nearby canopy opacity to .065. Keep <6% actual projection gate and add feasibility and actual pitch constraints. User not asked to accept changed framing; fallback requires actual visual review.",
+      "status": "pending"
+    }
   }
 }

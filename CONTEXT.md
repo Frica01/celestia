@@ -42,3 +42,107 @@ b991e80360548117056913924b8df377e47b39b7/CI48746425159成功，真实截图16张
 
 ## LONG ROAD V FINAL · 悠然自得测试发布
 6b4d1cd5e8fafc1c1ae8bb022fc1dd9275548e22/CI48836392856成功，实际证据16551708255/preview16550802637 SHA256分别861c429d608e954ea28a7cb7f3070dcd0f5a96559e53a95ca00ea8447f10f777 /52c9167796dba0e92edaa17f173e66a475716a0892b80cb7d4256bf403787281。7图逐一SHA及目视，406帧、372有效相邻对复算投影最大变化2.4290346%、尺度2.4290318%、最小光学深度3.151073m、最大FOV1.128832rad、0阻挡，离开亭恢复5.6m/.86rad、补偿关闭；备用径向机位未触发，不能覆盖全部极端角度。复用689675e/CI48834221659的26图、333移动、63076面176mesh、47.932m、座面1mm/鞋4mm、原袍摆恢复、两马嘴草5.626cm/.813cm、流水PCM及七雁篝火证据；两实际预览包除秋山源码/合同/CONTEXT外字节一致，20共享文件及16资源锁保持。只更新秋山4源文件及release，60包文件、67公网响应、其他五境52文件以abb78d2d67468c3ad1c03aca39d12fa9029e0c0b为基线逐字节保全。原马及鸦鸣资产无变化，保全冻结freeze/autumn-living-road-iv-final。真人最终体验待验，不改main/Skill、不重复成功CI、不使用Codex或付费API。
+
+
+## PAVILION REBIRTH FINAL · 随心而坐测试发布
+{
+  "world": "autumn",
+  "stage": "PAVILION REBIRTH FINAL · 随心而坐",
+  "candidate": "05798cf164569b102cb823d049869165409904e2",
+  "verified_ci": 48848199995,
+  "preview_artifact": 16556994190,
+  "preview_zip_sha256": "c4088069cfabc38f8dd9eac51a7180654a9dae0a0691ca345358be3a6ec39d9e",
+  "evidence": {
+    "artifact": 16556949485,
+    "zip_sha256": "0e07b7968603a0788829221fda8e604565b44c02cf518638925f8c250a3c0f04",
+    "screenshots": 21,
+    "frames": 1122,
+    "local_frames": 1117,
+    "valid_pairs": 938,
+    "max_projection_delta": 0.0011839606319422602,
+    "minimum_depth": 2.2712320717047336,
+    "max_fov": 1.4318563196591287,
+    "feasible_frames": 1117,
+    "blocked": 0,
+    "hard_ray_failures": 0,
+    "eye_box_hits": 0,
+    "max_actual_bearing_error": 4.440892098500626e-16,
+    "max_pitch_error": 1.1102230246251565e-16,
+    "turns": 14,
+    "max_turn_response_error": 0.000029085156453612093,
+    "orbit_degrees": 359.35118728525026,
+    "still": 4,
+    "zoom_ratio": 1.6943957936837595,
+    "pan_distance": 0.2146927864458275,
+    "seat_robe_gap": 0.0009999973424147,
+    "shoe_gap": 0.004000003720111722,
+    "transfer_samples": [
+      6,
+      6
+    ],
+    "rest_exact": true,
+    "shift_frames": 28,
+    "max_shift": 0.5,
+    "max_target_step": 0.9809663723994074
+  },
+  "reused_full": {
+    "candidate": "689675e32a9e32134089487793e1d2eb60cd7074",
+    "ci": 48834221659,
+    "artifact": 16550896125,
+    "sha256": "5466ecc816dce318ccb8b0bb19f435db04c4445122d80bb0e3fad68ba580026d",
+    "preview_artifact": 16550755750,
+    "preview_sha256": "94faf778e24accd2be054577971e6040d89d6d6891e16f6094c814c2e7adf7bf",
+    "screenshots": 26,
+    "movement_samples": 333,
+    "travel": 47.93210987170218,
+    "triangles": 63076,
+    "meshes": 176,
+    "seat_robe_gap": 0.00099999734,
+    "shoe_floor_gap": 0.00400000372,
+    "grass_mouth_gaps": [
+      0.056261010811270475,
+      0.008132631387619053
+    ],
+    "water_rms": 0.15576282369862993,
+    "water_peak": 0.5836040377616882,
+    "water_signal": 0.014018216835326301
+  },
+  "reused_previous_pavilion": {
+    "artifact": 16551708255,
+    "zip_sha256": "861c429d608e954ea28a7cb7f3070dcd0f5a96559e53a95ca00ea8447f10f777",
+    "screenshots": 7,
+    "frames": 406,
+    "pairs": 372,
+    "max_projection_delta": 0.02429034564939303,
+    "max_scale_proxy_delta": 0.024290317890621527,
+    "minimum_depth": 3.151072735539706,
+    "max_fov": 1.128831646914226,
+    "blocked": 0,
+    "depth_guard_fallback_calls": 0,
+    "restored_distance": 5.6,
+    "restored_fov": 0.86,
+    "restored_scale_blending": false
+  },
+  "previous_publisher": "5a23e77245296d4e976a31d3469324b7486734e6",
+  "rollback_ref": "freeze/autumn-leisure-v-final",
+  "status": "online_test_pending_human_acceptance",
+  "files": {
+    "autumn/index.html": "3d86e2e0e1300ef2b5ad43bd7f3d23f640f68148fcf1c9acbef3e7b3f13e4e0f",
+    "autumn/boot.js": "ebde8788aa31f66e003da5d3757eaca26bd6339498b95fbc9a0570e9640f1ec3",
+    "autumn/world.js": "db6d396aef37ffcd278e433a303ae34aeb004561b80de96205ad0aedee1ff2bc",
+    "autumn/art-contract.json": "83bad64f93eceb389a46475e4f6b4889fe1f387c72e8b11f574eea2bea78cb21",
+    "autumn/horse.glb": "fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414",
+    "autumn/crow.ogg": "16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098",
+    "autumn/asset-sources.json": "a31cce006b416bd337819f602d06c19a0bb3d5bc7fa8b3f68a9e434c926cc05c"
+  },
+  "independent": {
+    "environment_triangles": 63076,
+    "scene_meshes": 195,
+    "preview_unchanged_files": 24,
+    "shared_resource_locks": 16,
+    "other_realms_files": 52,
+    "public_paths": 67
+  },
+  "art_decision": "All existing browser gates pass; actual 21 screenshots reviewed. Local 28 frames use parallel framing compensation, max .5m offset, observed target step .981m during orbit settling, and radial change 7.943m to 3.593m. Size remains stable but background may visibly shift. Authorized test release only, not human acceptance. Software WebGL/CDP touch, physical phone and subjective seating still open. Faded tree silhouette remains visible at some angles. No additional work or full CI replay."
+}
+已独立复算21图SHA、1122帧、1117局部、938对最大投影变化.118396%，14次双向真实浏览器触控、359.35°、4静止、1.694倍缩放/平移.215m、坐姿袍1mm鞋4mm、连续转身坐下起身、0实体/硬射线异常、63076面195网格；28帧平行取景偏移最大.5m，观察到目标相邻帧.981m及距离7.943->3.593m跳变，人物尺度/方位不变但背景可能跳动，明确留给真人测试而非宣称完全自然。旧成功综合CI及真人五项保全；实际预览包仅4秋山文件改变，24其余字节一致。依授权测试发布，67公网与52其他五境独立核验待完成。冻结freeze/autumn-leisure-v-final，不改main/Skill，不使用Codex/付费API。
