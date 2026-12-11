@@ -93,3 +93,29 @@ b991e80360548117056913924b8df377e47b39b7/CI48746425159成功，真实截图16张
   "status": "pending"
 }
 实际21图、1121帧934对、14次真实触控双向旋转、近360度、4静止、1.694倍缩放及平移、淡化恢复、落座起身/鞋4mm袍1mm均有效，0相机阻挡/0JS错误。唯一硬失败为局部径向缩短，最大投影+94.93%，实际后脑特写。局部邻近枫树渲染组淡化及同方向安全外移，原实体及非局部射线保全，不增加视野角上限，不自动选角，不改坐姿/草/水/声/地图。补足硬射线与原盒端点检测，沿用原6%投影门禁。未发布，不改main/Skill，无Codex/付费API。
+
+
+## 随心而坐 FINAL · 光学区间返修
+{
+  "baseline": "03f24c8e59f8504235ff49dcc02ff82631a1bd4f",
+  "ci": 48845465440,
+  "artifact": 16555247377,
+  "sha256": "bd1659a329bde615ad6333a7915f69ff2302bb1ed4e3ef54d4a4afe74ea4de6d",
+  "screenshots": 21,
+  "frames": 1027,
+  "localFrames": 1024,
+  "pairs": 845,
+  "maxProjection": 0.37114553187962995,
+  "triangles": 63076,
+  "meshes": 195,
+  "fullOrbitDegrees": 359.35009292957324,
+  "turns": 14,
+  "still": 4,
+  "hardRayFailures": 0,
+  "eyeBoxHits": 0,
+  "minimumDepth": 0.5627207328924229,
+  "observed": "At frame317 radial8m->2.75m, depth6.828->1.578m, lens hits1.48, projection83.77->114.86px. 29 local frames at lens cap. Actual foreground tinted canopy too prominent.",
+  "repair": "Search safe radial interval satisfying fixed optical scale and lens limits, keep bearing and pitch. If impossible, limited parallel framing translation, test anchor to target hard ray and eye endpoint + hard ray. No additional geometry. Reduce already faded nearby canopy opacity to .065. Keep <6% actual projection gate and add feasibility and actual pitch constraints. User not asked to accept changed framing; fallback requires actual visual review.",
+  "status": "pending"
+}
+下载实际21图哈希及目视、1027帧845对，14次旋转、359.35°、4静止、195mesh63076面、0硬射线/端点异常。失败为径向8m->2.75m时镜头达到1.48上限，投影+37.11%，29帧饱和。仅局部光学可行距离搜索，保留方向/俯仰及实体碰撞，必要时小幅平行取景移位而非转向，保留原6%门禁并添加光学可行及俯仰硬门禁；减弱已淡化近树的红色遮挡，不改变几何。坐姿/马草/水声/其他五境不改，未发布。
