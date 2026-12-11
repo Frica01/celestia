@@ -26,3 +26,17 @@
 
 ## LONG ROAD I · 古道天涯
 用户明确授权秋山延长。原15m→50m连续走廊，旧宽及角色净空保留；非无限，先证真实旅程，远景不可进入。红叶古道→老树藤蔓昏鸦与瘦马→远河孤烟落日；原创低模动物，不可骑乘；7只大雁按V字编队从地面抬升，近古道触发、本地WebAudio合成鸟鸣非真实录音，减少动态不触发，音量开关及生命周期。为了保持65000面，远处枫冠边缘装饰扇片每组10→5，保留原树体。原地形、旧通行范围及原操作保留并新增扩展验证；实际画面、音色、真机尚未验。独立分支，不改海月/公共文件、main、Skill，不用Codex、付费API。
+
+
+## LONG ROAD I 首次预算失败与精准修复
+{
+  "candidate": "c94d7831a9daf9af9031e4377b553393d31d5bf8",
+  "ci": 48743335965,
+  "artifact": 16499951790,
+  "zip_sha256": "ade06964666d4b0b0b00ee196665ffffb0807fdd5275b18f50735ae4fb974e8f",
+  "triangles": 73350,
+  "meshCount": 115,
+  "reason": "actual renderer over original 65000 budget, initial position valid, zero errors, route not tested",
+  "fix": "keep exact .5 m triangulation across entire playable strip, reduce outer terrain grid, path overlay lateral samples, thin tube tessellation, distant dune/ridge grids; preserve original budget, terrain height and walkable functions, entire route and all animals/audio unchanged"
+}
+原始失败图及report已下载，初始场景实际8帧、73350面/115mesh，WebGL2正常、无JS/HTTP错误，未进入漫游。仅修几何预算；中央地形.5米精确采样、原碰撞函数、50m长度、主要树冠、古树瘦马、雁阵与声景均保持，降低非行走外侧地表及远景、细枝及古道覆层采样，不降低65000门禁。新候选实际验收待定，保留失败证据，未部署。

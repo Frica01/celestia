@@ -19,7 +19,7 @@ const blockers=[];let radius=.60;const startPos=[0,6];
 const clamp01=x=>Math.max(0,Math.min(1,x));
 const groundGap=(x,z)=>blockers.reduce((g,b)=>Math.min(g,Math.hypot(x-b.x,z-b.z)-b.r),1e6);
 function orb2(n,x,y,z,sx,sy,sz,m,cast=false,seg=5){return orb(n,x,y,z,sx,sy,sz,m,cast,seg)}
-function tube(n,points,r,m,cast=false){return group(B.MeshBuilder.CreateTube(n,{path:points.map(p=>V(...p)),radius:r,tessellation:6,cap:B.Mesh.CAP_ALL},scene),m,cast)}
+function tube(n,points,r,m,cast=false){return group(B.MeshBuilder.CreateTube(n,{path:points.map(p=>V(...p)),radius:r,tessellation:r<.08?4:6,cap:B.Mesh.CAP_ALL},scene),m,cast)}
 function terrainMesh(name,x0,z0,nx,nz,step,fn,material){const rows=Array.from({length:nz+1},(_,j)=>Array.from({length:nx+1},(_,i)=>{const x=x0+i*step,z=z0+j*step;return [x,fn(x,z),z]}));return grid(name,rows,material,false,true)}
 function exactSurface(x,z,x0,z0,step,fn){const i=Math.floor((x-x0)/step),j=Math.floor((z-z0)/step),a=x0+i*step,b=z0+j*step,u=(x-a)/step,v=(z-b)/step;const A=fn(a,b),B=fn(a+step,b),C=fn(a,b+step),D=fn(a+step,b+step);return u+v<=1?A+(B-A)*u+(C-A)*v:D+(C-D)*(1-u)+(B-D)*(1-v)}
 // Continuous triangulated terrain, no rectangular floating platform.
@@ -28,9 +28,11 @@ const rawH=(x,z)=>.28*Math.sin(z*.29)+.12*Math.cos(x*.48)+.025*Math.sin(x*.9+z*.
 function height(x,z){return exactSurface(x,z,-14,-16,.5,rawH)}
 function pathX(z){return -.55*Math.sin(z*.39)}
 function walkable(x,z){return Number.isFinite(x+z)&&z>=-43&&z<=7&&Math.abs(x-pathX(z))<=2.0&&groundGap(x,z)>=radius}
-terrainMesh('autumn-continuous-floor',-14,-16,56,64,.5,rawH,grass);
+// Retain the exact .5m collision triangulation across the entire reachable corridor.
+terrainMesh('autumn-continuous-floor',-5,-16,20,64,.5,rawH,grass);
+for(const side of [-1,1]){const rows=Array.from({length:33},(_,j)=>{const z=-16+j;return Array.from({length:10},(_,i)=>{const x=side*(5+i);return [x,height(x,z),z]})});grid('autumn-outer-bank-lod-'+side,rows,grass,false,true)}
 terrainMesh('long-road-continuous-extension',-5,-46,20,60,.5,rawH,grass);
-const pathRows=Array.from({length:213},(_,i)=>{const z=-46+i*.25,x=pathX(z);return Array.from({length:13},(_,j)=>{const w=1.61+.10*Math.sin(z*.65);const xx=x-w+j*2*w/12;return [xx,height(xx,z)+.006,z]})});grid('meandering-earth-path',pathRows,pathMat,false,true);
+const pathRows=Array.from({length:213},(_,i)=>{const z=-46+i*.25,x=pathX(z);return Array.from({length:7},(_,j)=>{const w=1.61+.10*Math.sin(z*.65);const xx=x-w+j*2*w/6;return [xx,height(xx,z)+.006,z]})});grid('meandering-earth-path',pathRows,pathMat,false,true);
 // Original positions and route retained. Sculpt asymmetrical layered clusters, not round toy balloons.
 function crown(x,y,z,sx,sy,sz,m,i,j){
  const q=B.MeshBuilder.CreateSphere('sculpted-maple-cluster',{diameter:1,segments:4},scene),p=q.getVerticesData(B.VertexBuffer.PositionKind),idx=q.getIndices();for(let k=0;k<p.length;k+=3){const a=p[k],b=p[k+1],c=p[k+2],f=1+.18*Math.sin(a*13+b*7+c*9+i*1.37+j*2.8);p[k]=a*f;p[k+1]=b*(1+.13*Math.cos(c*12+a*8+j));p[k+2]=c*f}const n=[];B.VertexData.ComputeNormals(p,idx,n);q.setVerticesData(B.VertexBuffer.PositionKind,p);q.setVerticesData(B.VertexBuffer.NormalKind,n);q.scaling.set(sx*2,sy*2,sz*2);q.position.set(x,y,z);group(q,m,true);
@@ -45,7 +47,7 @@ for(let i=0;i<16;i++){const z=-12+rand()*20,x=(i%2?-1:1)*(3.7+rand()*4),y=height
 // Landmark pavilion outside traversable path, with clear view from the trail.
 const px=3.9,pz=-6.7,py=height(px,pz);blockers.push({x:px,z:pz,r:1.5});box('pavilion-plinth',px,py+.10,pz,2.4,.20,2.1,stone,true);for(const dx of [-.96,.96])for(const dz of [-.80,.80])box('pavilion-post',px+dx,py+1.22,pz+dz,.13,2.1,.13,bark,true);
 const rrows=Array.from({length:13},(_,j)=>{const a=j*Math.PI/6;return Array.from({length:7},(_,k)=>{const t=k/6;return [px+Math.cos(a)*1.55*t,py+3.05-.80*t+.16*t*t,pz+Math.sin(a)*1.38*t]})});const roof=grid('curved-viewing-pavilion',rrows,roofMat,true,false);roof.material.backFaceCulling=false;for(const r of rrows.filter((v,i)=>i%2===0))tube('pavilion-roof-rib',r,.035,roofMat,true);tube('pavilion-curved-eaves',rrows.map(r=>r.at(-1)),.052,roofMat,true);orb2('pavilion-finial',px,py+3.05,pz,.11,.18,.11,mats.gold,true,4);for(const dx of [-.72,.72]){orb2('pavilion-amber-lantern',px+dx,py+1.87,pz+.75,.12,.19,.12,mats.gold,true,4);tube('lantern-hanging-cord',[[px+dx,py+2.16,pz+.75],[px+dx,py+2.04,pz+.75]],.013,bark)}
-for(let l=0;l<3;l++){const rows=Array.from({length:9},(_,j)=>{const z=-49-l*8-j*1.5;return Array.from({length:41},(_,i)=>{const x=-40+i*2,t=j/8;return [x,-.55+Math.sin(t*Math.PI*.62)*(4.2+l*2.6+2.5*Math.sin(x*.13+l*1.7)+1.25*Math.sin(x*.37+l))*(.20+.80*Math.min(1,Math.abs(x)/17)),z]})});grid('layered-autumn-ridge-'+l,rows,hillM[l],false,true)}
+for(let l=0;l<3;l++){const rows=Array.from({length:7},(_,j)=>{const z=-49-l*8-j*2;return Array.from({length:31},(_,i)=>{const x=-40+i*80/30,t=j/6;return [x,-.55+Math.sin(t*Math.PI*.62)*(4.2+l*2.6+2.5*Math.sin(x*.13+l*1.7)+1.25*Math.sin(x*.37+l))*(.20+.80*Math.min(1,Math.abs(x)/17)),z]})});grid('layered-autumn-ridge-'+l,rows,hillM[l],false,true)}
 // Travel beyond the former turnaround: wind-worn grassland, an old tree and horse,
 // then an open river valley. River and desert remain scenic, outside the 4m walking corridor.
 const dry=mat('dry-grassland','#b7a17c'),sand=mat('distant-sand','#cbb38a'),riverMat=mat('long-river','#9a9b85',.12,.12),riverShine=mat('river-sunset','#e5bc80',0,.32),oldBark=mat('ancient-tree','#574439'),vineMat=mat('dry-vine','#75614b'),horseM=mat('lean-horse-bay','#92624b'),maneM=mat('horse-mane','#443c37'),hoofM=mat('horse-hoof','#514942'),crowM=mat('crow-ink','#3f4245'),gooseM=mat('goose-body','#b7b7a5'),wingM=mat('goose-wing','#565b5d');
@@ -53,7 +55,7 @@ const riverX=z=>9.5+1.7*Math.sin((z+22)*.10);
 for(const side of [-1,1]){
  const rows=Array.from({length:31},(_,j)=>{const z=-46+j;return Array.from({length:13},(_,i)=>{const u=i/12,x=side===-1?-5-30*u:5+(riverX(z)-2.2-5)*u;return [x,height(x,z),z]})});grid('wind-worn-bank-'+side,rows,dry,false,true)
 }
-const farRows=Array.from({length:41},(_,j)=>{const z=-65+j*1.225;return Array.from({length:15},(_,i)=>{const x=riverX(z)+2.2+i*2;return [x,height(x,z)+.4*Math.sin(i*.28)*Math.sin(z*.15),z]})});grid('distant-dunes',farRows,sand,false,true);
+const farRows=Array.from({length:31},(_,j)=>{const z=-65+j*49/30;return Array.from({length:11},(_,i)=>{const x=riverX(z)+2.2+i*2.8;return [x,height(x,z)+.4*Math.sin(i*.28)*Math.sin(z*.15),z]})});grid('distant-dunes',farRows,sand,false,true);
 const riverRows=Array.from({length:101},(_,i)=>{const z=-65+i*.49,x=riverX(z);return [[x-2.2,-.42,z],[x,-.42,z],[x+2.2,-.42,z]]});grid('long-river-channel',riverRows,riverMat,false,true);
 for(let i=0;i<35;i++){const z=-62+i*1.29,x=riverX(z)+.8*Math.sin(i*2.39996);box('river-broken-sunset-shine',x,-.409,z,.35+.55*(.5+.5*Math.sin(i*1.8)),.003,.09,riverShine,false)}
 const sunDisc=B.MeshBuilder.CreateSphere('low-round-setting-sun',{diameter:7.4,segments:12},scene);sunDisc.position.set(3,5.9,-74);const discMat=mat('sun-disc','#ffcc83',0,1);discMat.disableLighting=true;sunDisc.material=discMat;sunDisc.applyFog=false;sunDisc.isPickable=false;
