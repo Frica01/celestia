@@ -30,9 +30,9 @@
     16310666452
   ],
   "files": {
-    "peach/index.html": "e30a221d832357dc7ba7616bc644d1f939a75e98a7b5224f040d0ede87391582",
-    "peach/boot.js": "569b407dd61acf7b63203360bb33f198d80f2bdb1091d744fd390a113b6af85f",
-    "peach/world.js": "de7a19ae63a38fd542f53e3ae156804bef2599cd0f049a2f7a036cfda05df70f",
+    "peach/index.html": "eee22111c35c6fa7780b523d22748a17b8edf01902d422ad2fc715098006b967",
+    "peach/boot.js": "af48c3e05ceed86a14f42d74d27b4d28fddf5be41a3aa7f9e43801a3b293bd3f",
+    "peach/world.js": "5c40e15fdb99b0e0e50b0fd9f90af360138b2c9413a4743494acb3eb963bef80",
     "peach/sound.js": "807548af39e75e30c5bd21ec209480951cdd9a203d4299f8e1895809ab030bae",
     "peach/fish.js": "1771a7dee29ce66c8bd201d4dc78d3ec9f0546a94c1be6be8d199f712606c6d5",
     "peach/swing.js": "c7afa9ff8d2ecfd96a8a7b76f4125390792fa2c3366d4126dc788e0dcf7ae5f7"
@@ -582,5 +582,24 @@
       "snow/index.html": "c661049c3333a8dea4f38861cad303e7fa1429c4f2d0ed3ae9a015e4c549c00a"
     },
     "scope": "Independent 36 native emissive components exact, four screenshots, approach/rest/leave/reduced, original 132 stone lantern triangles, two new materials. Integration both sites day/night/rest/leave, 48 native emissive comparisons exact, 16 distance targets max error 1.11e-16, nine screenshot hashes, actual walking, unchanged rest position, independent overlapping response, three-world transfer, old journal, fin/fox/glints/ice/rabbit/birds retained, both disposals once, zero loops and JS/HTTP. Earlier startup and overlapping-distance test failure evidence retained. Daylight subtle; physical phone/art judgment pending."
+  },
+  "peach_creek_ripple_i_trial": {
+    "candidate": "04bbe85054b0d423718f9d94aafa30e07601e607",
+    "verified_ci": 48693203002,
+    "feature_candidate": "677831e164f460081caf81890949a02a3e3fba2b",
+    "feature_ci": 48691998778,
+    "evidence_artifacts": [
+      16476502650,
+      16476244570
+    ],
+    "previous_publisher": "01fd3e055287fb1994d019b4768fe193d11746ed",
+    "rollback_ref": "release/snow-rest-light-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/world.js": "5c40e15fdb99b0e0e50b0fd9f90af360138b2c9413a4743494acb3eb963bef80",
+      "peach/boot.js": "af48c3e05ceed86a14f42d74d27b4d28fddf5be41a3aa7f9e43801a3b293bd3f",
+      "peach/index.html": "eee22111c35c6fa7780b523d22748a17b8edf01902d422ad2fc715098006b967"
+    },
+    "scope": "Independent 50 frames, 540 native comparisons. Integration 46 frames 2.65s plus three states, 4704 actual transformed water ring vertices, minimum analytic bank clearance .182795, scale/alpha max error 1.11e-16, 2.399998x real wheel zoom, center/east approach and disappearance, fish rest/roam and original tail/fin, six screenshots verified and viewed, three-world transfer, old journal, fox/lantern/ice/bird/rabbit retained, two disposals once, zero loops and JS/HTTP. 44922 triangles. Visible ripple in close and normal view, physical phone pending."
   }
 }
