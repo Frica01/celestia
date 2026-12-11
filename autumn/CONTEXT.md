@@ -61,3 +61,29 @@
 
 ## LONG ROAD II · 古道西风
 真人反馈后仅修马儿、篝火、雁阵、乌鸦声。新马用连续13环16侧原创曲面及圆润鬃尾四肢，全部马网格实际世界顶点算径向+0.12m，再加原主角保护半径；真实摇杆向马顶靠、实际蒙皮径向/保证净空采样。原长路范围不增加。单处可见篝火及透明烟片上升替代远屋烟；七雁从首帧在高空V阵无地面起飞；原古树两乌鸦保留，新增独立本地合成两声嘶哑鸦鸣，近距触发并限频，不宣称真实录音。减少动态固定雁阵/烟、无调用，原预算与通行/操作门禁保留，缓存只改精确请求字符串、归档目录不改。待CI、截图及真人听感，未部署。海月独立发布，不修改main/Skill/其他境、不用Codex/付费API。
+
+
+## 古道西风 FINAL 实证与唯一艺术修复
+{
+  "candidate": "b46871c83b48298f693e8c5d492653102c26dc80",
+  "ci": 48757243764,
+  "evidence": 16508002979,
+  "evidenceSha256": "5f011cc681b0c16bb8f2163e38b715476cc498cc82854927b231bb797799a052",
+  "preview": 16507807164,
+  "previewSha256": "55e251251690fba10ff0beb1fe3046d8f4b846799215beb8e64d659a85bed5cf",
+  "triangles": 64778,
+  "meshes": 128,
+  "probes": 17901,
+  "walkable": 3176,
+  "samples": 124,
+  "horseEdgeSamples": 22,
+  "minimumGuaranteedGap": 0.27095746372391805,
+  "horseVertices": 2927,
+  "horseMeshRadius": 1.3876273984542098,
+  "gooseAltitudeMin": 6.209521437873744,
+  "crowCalls": 1,
+  "crowRms": 0.048332536266630526,
+  "crowPeak": 0.22258568818469646,
+  "confirmed": "Actual pony silhouette rounder, campfire visible; smoke indistinct in normal views. Only smoke texture opacity and compositing changed, no geometry or motion change. Focused real player view and static A/B/A diagnostic capture, reuse original successful full CI."
+}
+17截图逐一SHA并目视，实际124移动样本、接触误差1.39e-17、最小代理余量.279488，终点-41.968857，双指1.96854、16锁、20共享文件逐字节相同、释放通过。马儿形体明显改善、22次实际顶靠与蒙皮净空通过；雁阵从首帧高空、鸦鸣1次且PCM有效。篝火清晰，余烟在正常截图不足以辨认，仅换显式opacityTexture及alpha blend，12片原几何/动画/安全/声音保持。新增独立烟雾专项，固定诊断A/B/A和实际玩家漫游到篝火，原成功整套CI不重复。CJK字体、真人手机及音色仍待验。暂不部署、不修改main/Skill/其他境，不使用Codex/付费API。

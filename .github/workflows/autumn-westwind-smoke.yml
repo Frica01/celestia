@@ -1,0 +1,38 @@
+name: CELESTIA · WORLD V · 秋山如画 · 古道西风 · 烟雾专项
+on:
+  push:
+    branches: [verify/autumn-westwind-smoke-final]
+permissions:
+  contents: read
+jobs:
+  genesis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code b46871c83b48298f693e8c5d492653102c26dc80 HEAD -- . ':!autumn/**' ':!tools/test-autumn-westwind-smoke.cjs' ':!.github/workflows/autumn-westwind-smoke.yml'
+          node --check autumn/boot.js && node --check autumn/world.js && node --check tools/test-autumn-westwind-smoke.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-autumn-westwind-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autumn-westwind-smoke-evidence
+          path: evidence-autumn-westwind-smoke/
+          if-no-files-found: error
+      - run: |
+          mkdir -p autumn-preview
+          cp -r autumn assets vendor autumn-preview/
+          cp assets-lock.json rig.js game.js mobile.css icon.svg autumn-preview/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autumn-westwind-smoke-preview
+          path: autumn-preview/

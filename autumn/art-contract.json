@@ -132,6 +132,28 @@
       "crow": "existing two perched crows plus separate original locally synthesized rasping two-call buffer; no real recording",
       "limits": "not rideable; no additional playable area; actual aesthetics and listening pending",
       "gates": "retain 65000,200 meshes and actual 48m route, add horse contact samples, initial and route altitude, crow PCM/play invocation, reduced motion"
+    },
+    "westwindFinal": {
+      "candidate": "b46871c83b48298f693e8c5d492653102c26dc80",
+      "ci": 48757243764,
+      "evidence": 16508002979,
+      "evidenceSha256": "5f011cc681b0c16bb8f2163e38b715476cc498cc82854927b231bb797799a052",
+      "preview": 16507807164,
+      "previewSha256": "55e251251690fba10ff0beb1fe3046d8f4b846799215beb8e64d659a85bed5cf",
+      "triangles": 64778,
+      "meshes": 128,
+      "probes": 17901,
+      "walkable": 3176,
+      "samples": 124,
+      "horseEdgeSamples": 22,
+      "minimumGuaranteedGap": 0.27095746372391805,
+      "horseVertices": 2927,
+      "horseMeshRadius": 1.3876273984542098,
+      "gooseAltitudeMin": 6.209521437873744,
+      "crowCalls": 1,
+      "crowRms": 0.048332536266630526,
+      "crowPeak": 0.22258568818469646,
+      "confirmed": "Actual pony silhouette rounder, campfire visible; smoke indistinct in normal views. Only smoke texture opacity and compositing changed, no geometry or motion change. Focused real player view and static A/B/A diagnostic capture, reuse original successful full CI."
     }
   }
 }
