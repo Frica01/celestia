@@ -1,0 +1,32 @@
+name: CELESTIA · HEARTH WELCOME release integration
+on:
+  push:
+    branches: [experiment/snow-hearth-welcome-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code cf159d311a816bdab2bf5d27cc065df5e10b3557 HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-hearth-welcome-release-i.cjs' ':!.github/workflows/snow-hearth-welcome-release-i.yml'
+      - run: |
+          git show 586dc598f65521b0b05b4a6ef2da86f1dd0b484f:snow/world.js | cmp - snow/world.js
+          git show 586dc598f65521b0b05b4a6ef2da86f1dd0b484f:snow/boot.js | cmp - snow/boot.js
+          git show 586dc598f65521b0b05b4a6ef2da86f1dd0b484f:snow/index.html | cmp - snow/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-snow-hearth-welcome-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-hearth-welcome-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-hearth-welcome-release-i-evidence
+          path: evidence-snow-hearth-welcome-release-i/
