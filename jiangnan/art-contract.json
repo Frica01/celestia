@@ -1,7 +1,7 @@
 {
-  "id": "CELESTIA-WORLD-IV-REBIRTH-I",
+  "id": "CELESTIA-WORLD-IV-HUMAN-LIFE-I",
   "purpose": "实际Babylon.js独立水乡漫游第一样板",
-  "baseline": "56e9068830a9473204005ed36bfbfb54a536689c",
+  "baseline": "7ec83ea5ce9488734a2d4bff876e59cdd28916b5",
   "scope": "原创环境与成熟角色/移动外壳复用",
   "source": "原项目锁定的GLB/rig/engine；本轮原创程序化三维场景，不引入外部素材",
   "playerBounds": {
@@ -50,6 +50,47 @@
       "technical": "pass",
       "visual": "hold: empty side scenery, wall shadow acne, gable silhouette broken by roof overhang",
       "fix": "outer courtyard scenery outside q=5.5, no playable extension; gable roof junction and wall shadow receivers only; original perspective, curve, route, effects, budgets retained"
+    }
+  },
+  "humanFeedback": {
+    "publisher": "dd5354affdc638698d0a1d89efb49d4cd5122231",
+    "user": "整体通过、手机通过；墙边桥边穿模、房屋单调、船夫游客、油纸伞、桥拱偏高、昼暮夜需调整",
+    "scope": "只微调现有江南，不增地图/复杂玩法",
+    "bridge": {
+      "oldPeak": 0.86,
+      "newPeak": 0.48,
+      "segments": 56,
+      "profile": "cosine samples, exact piecewise linear surface"
+    },
+    "safety": "bind mesh radius + .16m gait allowance, rectangular obstacles, bank slope margin, railing corridor; actual skinned radial samples and input edge push; not exhaustive proof",
+    "shops": [
+      "茶肆",
+      "布庄",
+      "伞铺",
+      "灯坊"
+    ],
+    "life": "1船夫+2游客、1撑伞路人；非复杂骨骼NPC，局部关节姿态和有限动作；无主角撑伞以保原rig",
+    "budget": 65000,
+    "corridorRepair": {
+      "reason": "first candidate failed at x5.27,z3.908, both physical and water gap ~.60m, concave bank and arcade pinch",
+      "change": "umbrella shop i9 translated .85m away from water, retaining old building footprint as movement exclusion; route intermediate waypoints follow curve; same radius and budget",
+      "evidence": [
+        16496640299,
+        16496516097
+      ]
+    },
+    "visualDetailRepair": {
+      "originalCI": 48735801487,
+      "originalArtifact": 16497215356,
+      "detailCI": 48736658204,
+      "detailArtifact": 16497240952,
+      "confirmed": [
+        "mirrored sign paintings",
+        "umbrella shop sign hidden in awning",
+        "lantern shop sign occluded by willow",
+        "tourists largely hidden beneath awning"
+      ],
+      "change": "flip face orientation; place umbrella plaque on outer eave fascia and lantern sign off tree; shorten boat awning and add two visible seated tourists on small stern seats; no collision, player, bridge or movement changes"
     }
   }
 }

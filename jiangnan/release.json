@@ -1,39 +1,42 @@
 {
   "world": "jiangnan",
-  "stage": "WORLD IV REBIRTH FINAL · 柳巷深处",
-  "candidate": "7ec83ea5ce9488734a2d4bff876e59cdd28916b5",
-  "verified_ci": 48729025636,
-  "preview_artifact": 16494381417,
-  "preview_zip_sha256": "abb58bc612c49573ee858c8839a273f36c9ec92cb10bb6168ec979946b8c9557",
-  "visual_evidence": {
-    "candidate": "340d22705ca14220cb77fce569d3fa2d0bc95c63",
-    "ci": 48731237758,
-    "artifact": 16494154234,
-    "zip_sha256": "b5d229428b67fa942be2b034642d2e7e74ee11569ebc95909e13b456b7a13ab7",
-    "screenshots": 9,
-    "reason": "original 11 screenshots generated; upload directory mismatch; separate evidence recovery unchanged runtime; no successful original CI rerun"
+  "stage": "WORLD IV REBIRTH II FINAL · 雨巷人烟",
+  "candidate": "f8d376e9395894dea5aeebd951e38679e2ce4cc1",
+  "verified_ci": 48737078923,
+  "preview_artifact": 16497217111,
+  "preview_zip_sha256": "be1d00924165763bd447af431b27fff5501f8622603566e798605db3be89e5b0",
+  "evidence": {
+    "artifact": 16497376610,
+    "zip_sha256": "7310e83cc111df4109b7dbddad39a84023625eac47886d86f40548035a85aace",
+    "screenshots": 13
   },
-  "previous_publisher": "c2bdeb977aa8767db1b1dcd18598d7bcab9235e6",
-  "rollback_ref": "freeze/three-worlds-final",
+  "visual_evidence": {
+    "candidate": "2222567e32405482a046b10e6feee7f01ab7d860",
+    "ci": 48738345776,
+    "artifact": 16497267815,
+    "zip_sha256": "e18079c61484a88323576c86d1c2673c34319ce1b4b7d8a501a43acb1f5f0226",
+    "screenshots": 7
+  },
+  "previous_publisher": "dd5354affdc638698d0a1d89efb49d4cd5122231",
+  "rollback_ref": "freeze/jiangnan-courtyard-trial",
   "status": "online_test_pending_human_acceptance",
   "files": {
-    "jiangnan/index.html": "83c1357751c022ed44c6f00f05982ab32dba403555fcca3002cecbca19bd4e10",
-    "jiangnan/boot.js": "4f43398538851deb82c1499bf22db7ea9db3ea5803dfed7af4a289593c05beb6",
-    "jiangnan/world.js": "8df4e59366ff7396785f27187cd2476271d280b48857b535ccd80ed7ceaceb16",
-    "jiangnan/art-contract.json": "1010dd6a7487b55159da9cf6aa1e7173c3c36d54002b38bd8c666e0c5f24bace"
+    "jiangnan/index.html": "31e7520da728f0786120eebdfe526775f5b4095e7b7cecf1f174cec9a98c93b8",
+    "jiangnan/boot.js": "e7064b7bc231f956bd90560e606d62a7e47c47cc9625d715ba3ff4a9f6fec31c",
+    "jiangnan/world.js": "8f5f56aab50b3399080f75dc75ad6827267ff66287f9e0e1323ec8f19c24394d",
+    "jiangnan/art-contract.json": "75170e56e692394565d303ca4d468e87a8ba8c22d413826bdbe70126cdd0e873"
   },
   "independent": {
-    "environment_triangles": 58202,
-    "scene_meshes": 69,
+    "environment_triangles": 64050,
+    "scene_meshes": 116,
     "probes": 3969,
-    "walkable_probes": 1484,
-    "unchanged_walkable_mask": true,
-    "movement_samples": 41,
-    "max_contact_error": 4.163336342344337e-17,
-    "bridge_surface": 0.8347319814107654,
-    "resource_locks": 16,
-    "old_public_files": 42,
-    "old_public_response_checks": 46
+    "walkable_probes": 802,
+    "movement_samples": 40,
+    "max_sampled_radial": 0.4466217377208679,
+    "protection_radius": 0.5999999976158142,
+    "wall_proxy_clearance": 0.6020017329265213,
+    "bridge_proxy_clearance": 0.6004001369130149,
+    "resource_locks": 16
   },
-  "art_decision": "Low perspective, two banks, curve, bridge, stepped gables and layered courtyards visibly established; wall striping removed in reviewed images. Water still stylized/simple and distant streets modest; trial only, human phone and aesthetic acceptance pending. CI Chinese fonts missing. No expanded playable area, no new gameplay."
+  "art_decision": "trial: storefront orientation corrected, umbrella sign moved; willow still partly occludes lantern plaque; two stern seats behind awning, one tourist still partly obscured at certain views. CJK font missing on runner. Physical phone and subjective acceptance pending."
 }
