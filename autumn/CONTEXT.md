@@ -200,3 +200,42 @@ CI48827136037实际失败，4图逐一SHA校验并目视仅马影，第一匹马
 
 ## 悠然自得 FINAL 首轮实景及测试路径修正
 24533615f21a6742c8c1675974e49397994666fd / CI48833264815 failure，已下载证据16549191824 SHA256 03730e5b4a531b965c16c6e5872d40f0f0b8e94819e3b29af09b2ec6f3bf78d4，7张记录截图逐一哈希一致并目视另1失败截图。63076面/176mesh，实际坐姿自然弯腿，袍底凳面间隙.00099999734m，双鞋地面.00400000372m；8组上座采样全部透视scaleProxy约.501252768且相机无阻挡，坐姿/旋转相机距离约5.6005/5.5994m。比例为相机投影尺度代理非人物实际屏幕像素；后续起身、草接触、流水、长路等未验。明确失败为脚本在静心HUD隐藏期间点击#viewReset超时，游戏errors=[]。仅测试路径改为从旋转坐姿直接点击可见起身按钮，离开亭后才复位，附加进出亭相机记录与逆向过渡采样；所有原断言保留，运行源码和缓存字节不变。复跑失败专项，不重复已成功CI，不额外开发、不修改main/Skill/其他境，无Codex/付费API。未发布。
+
+
+## 悠然自得 FINAL 综合实证与边界唯一返修
+{
+  "candidate": "689675e32a9e32134089487793e1d2eb60cd7074",
+  "ci": 48834221659,
+  "artifact": 16550896125,
+  "sha256": "5466ecc816dce318ccb8b0bb19f435db04c4445122d80bb0e3fad68ba580026d",
+  "preview": 16550755750,
+  "previewSha256": "94faf778e24accd2be054577971e6040d89d6d6891e16f6094c814c2e7adf7bf",
+  "screenshots": 26,
+  "triangles": 63076,
+  "meshes": 176,
+  "probes": 17901,
+  "walkable": 3220,
+  "movementSamples": 333,
+  "travel": 47.93210987170218,
+  "seatRobeGap": 0.00099999734,
+  "shoeGap": 0.00400000372,
+  "seatTransfer": 20,
+  "grassLiveGaps": [
+    0.056261010811270475,
+    0.008132631387619053
+  ],
+  "horseGap": 0.41605806889076913,
+  "water": {
+    "rms": 0.15576282369862993,
+    "peak": 0.5836040377616882,
+    "signal": 0.014018216835326301,
+    "offsets": [
+      -0.4012879999999406,
+      -0.5882659999999333
+    ]
+  },
+  "visualReview": "26 actual images: horses visible, grass and seated pose apparent; water subtle but flowing texture visible in full resolution, campfire smoke and geese preserved; software WebGL only",
+  "confirmedFailure": "walk exit x .954 to .636 to .411 scaleProxy .5012528 -> .5629192 -> .48559, +12.3% then -13.7% across local camera hard boundary, although composite CI passed",
+  "repair": "continuous spatial weight, retain local compensation until scale converges to normal, rate limit log projected scale at .24/s, retain existing collision sweeps; independent camera-only actual per-render projection and walk/seat/exit gate; no replay successful full CI"
+}
+CI48834221659成功；独立解包SHA、26图目视、63076面176mesh、333移动样本误差1.39e-17，最小代理余量.0923m，17901探针3220可走，47.932m；上座9、离座11组投影尺度.501252768，袍底1mm、鞋4mm、原顶点恢复；两马嘴草实际采样5.63cm/.81cm，45顶靠最低.416m；水纹offset及真实PCM/Analyser有效，七雁最低6.84m，释放1/1。原综合CI通过但退出亭边界存在约+12.3%/-13.7%尺度跳跃，按真人反馈否决直接发布。只改局部相机权重与尺度连续退出，不改变碰撞、坐姿、马、草、水、篝火、雁、鸦鸣或其他境。独立局部实际帧投影硬门禁，复用综合成功产物，不重复成功CI。尚待实测，未发布，不改main/Skill，不用Codex/付费API。

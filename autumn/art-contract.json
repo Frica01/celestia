@@ -269,7 +269,42 @@
           "gates": "normal route and high V alignment, actual screenshot art review"
         }
       },
-      "limits": "No real phone or visual acceptance yet. Conservative camera compensation not proof of all collision angles; water is stylized animated surface, not fluid solver. No horse geometry or crow file change. Original 65000/200 budget and 50m route. Tests pending."
+      "limits": "No real phone or visual acceptance yet. Conservative camera compensation not proof of all collision angles; water is stylized animated surface, not fluid solver. No horse geometry or crow file change. Original 65000/200 budget and 50m route. Tests pending.",
+      "finalEvidence": {
+        "candidate": "689675e32a9e32134089487793e1d2eb60cd7074",
+        "ci": 48834221659,
+        "artifact": 16550896125,
+        "sha256": "5466ecc816dce318ccb8b0bb19f435db04c4445122d80bb0e3fad68ba580026d",
+        "preview": 16550755750,
+        "previewSha256": "94faf778e24accd2be054577971e6040d89d6d6891e16f6094c814c2e7adf7bf",
+        "screenshots": 26,
+        "triangles": 63076,
+        "meshes": 176,
+        "probes": 17901,
+        "walkable": 3220,
+        "movementSamples": 333,
+        "travel": 47.93210987170218,
+        "seatRobeGap": 0.00099999734,
+        "shoeGap": 0.00400000372,
+        "seatTransfer": 20,
+        "grassLiveGaps": [
+          0.056261010811270475,
+          0.008132631387619053
+        ],
+        "horseGap": 0.41605806889076913,
+        "water": {
+          "rms": 0.15576282369862993,
+          "peak": 0.5836040377616882,
+          "signal": 0.014018216835326301,
+          "offsets": [
+            -0.4012879999999406,
+            -0.5882659999999333
+          ]
+        },
+        "visualReview": "26 actual images: horses visible, grass and seated pose apparent; water subtle but flowing texture visible in full resolution, campfire smoke and geese preserved; software WebGL only",
+        "confirmedFailure": "walk exit x .954 to .636 to .411 scaleProxy .5012528 -> .5629192 -> .48559, +12.3% then -13.7% across local camera hard boundary, although composite CI passed",
+        "repair": "continuous spatial weight, retain local compensation until scale converges to normal, rate limit log projected scale at .24/s, retain existing collision sweeps; independent camera-only actual per-render projection and walk/seat/exit gate; no replay successful full CI"
+      }
     }
   }
 }
