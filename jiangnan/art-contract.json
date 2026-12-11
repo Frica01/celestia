@@ -78,6 +78,19 @@
         16496640299,
         16496516097
       ]
+    },
+    "visualDetailRepair": {
+      "originalCI": 48735801487,
+      "originalArtifact": 16497215356,
+      "detailCI": 48736658204,
+      "detailArtifact": 16497240952,
+      "confirmed": [
+        "mirrored sign paintings",
+        "umbrella shop sign hidden in awning",
+        "lantern shop sign occluded by willow",
+        "tourists largely hidden beneath awning"
+      ],
+      "change": "flip face orientation; place umbrella plaque on outer eave fascia and lantern sign off tree; shorten boat awning and add two visible seated tourists on small stern seats; no collision, player, bridge or movement changes"
     }
   }
 }
