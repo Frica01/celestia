@@ -4,7 +4,7 @@ try{
 engine=new B.Engine(canvas,true,{alpha:true,antialias:true,preserveDrawingBuffer:true,stencil:true,premultipliedAlpha:false},false);if(engine.webGLVersion!==2)throw Error('WebGL2 required');
 scene=new B.Scene(engine);scene.useRightHandedSystem=true;scene.clearColor=new B.Color4(0,0,0,0);scene.ambientColor=C('#777a76').scale(.16);const camera=new B.FreeCamera('Jiangnan orbit',V(7,11,14),scene);camera.mode=B.Camera.PERSPECTIVE_CAMERA;camera.fov=.86;camera.minZ=.065;camera.maxZ=95;scene.activeCamera=camera;
 const hemi=new B.HemisphericLight('Warm sky',V(0,1,0),scene),sun=new B.DirectionalLight('Jiangnan daylight',V(-.55,-.85,-.4),scene);sun.position=V(9,17,7);sun.shadowMinZ=.1;sun.shadowMaxZ=46;sun.shadowOrthoScale=.12;
-const shadow=new B.ShadowGenerator(1024,sun);shadow.usePercentageCloserFiltering=true;shadow.filteringQuality=B.ShadowGenerator.QUALITY_LOW;shadow.bias=.0008;shadow.normalBias=.018;
+const shadow=new B.ShadowGenerator(1024,sun);shadow.usePercentageCloserFiltering=true;shadow.filteringQuality=B.ShadowGenerator.QUALITY_LOW;shadow.bias=.0017;shadow.normalBias=.035;
 const mat=(name,hex,shine=.04,em=0)=>{const m=new B.StandardMaterial('JIANGNAN_'+name,scene);m.diffuseColor=C(hex);m.specularColor=new B.Color3(shine,shine,shine);m.specularPower=28;m.emissiveColor=C(hex).scale(em);return m};
 let seed=814103;const rand=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};const groups=new Map(),dynamic=[],staticMeshes=[];
 function group(m,material,cast=false){m.material=material;m.isPickable=false;const key=material.name+'|'+cast+'|'+m.getVerticesDataKinds().slice().sort().join(',');if(!groups.has(key))groups.set(key,{material,cast,meshes:[]});groups.get(key).meshes.push(m);return m}
@@ -51,12 +51,12 @@ tube('bridge-parapet',Array.from({length:13},(_,i)=>{const z=-2.65+i*5.3/12;retu
 // Distinct whitewashed waterfront houses: continuous curved double roofs and timber lattice.
 function roof(x,z,w,d,y,rise){
 for(const sign of [-1,1]){
-const rows=Array.from({length:11},(_,i)=>{const u=i/10,xx=x-w*.58+w*1.16*u;return Array.from({length:9},(_,j)=>{const t=j/8;return [xx,y+rise*(1-t)+.15*t*t+.10*Math.pow(Math.abs(2*u-1),5)*t,z+sign*d*.59*t]})});
+const rows=Array.from({length:11},(_,i)=>{const u=i/10,xx=x-w*.49+w*.98*u;return Array.from({length:9},(_,j)=>{const t=j/8;return [xx,y+rise*(1-t)+.15*t*t+.10*Math.pow(Math.abs(2*u-1),5)*t,z+sign*d*.59*t]})});
 const q=grid('curved-black-tile-roof',rows,mats.roof,true);q.material.backFaceCulling=false;
 tube('upturned-eave',rows.map(r=>r.at(-1)),Array(11).fill(.055),mats.edge,true);
-for(let i=0;i<=5;i++){const xx=x-w*.55+w*1.1*i/5;const u=(xx-(x-w*.58))/(w*1.16);tube('tile-rib',Array.from({length:7},(_,j)=>{const t=j/6;return [xx,y+rise*(1-t)+.15*t*t+.10*Math.pow(Math.abs(2*u-1),5)*t+.018,z+sign*d*.59*t]}),Array(7).fill(.022),mats.edge)}
+for(let i=0;i<=5;i++){const xx=x-w*.46+w*.92*i/5;const u=(xx-(x-w*.49))/(w*.98);tube('tile-rib',Array.from({length:7},(_,j)=>{const t=j/6;return [xx,y+rise*(1-t)+.15*t*t+.10*Math.pow(Math.abs(2*u-1),5)*t+.018,z+sign*d*.59*t]}),Array(7).fill(.022),mats.edge)}
 }
-tube('roof-ridge',[[x-w*.64,y+rise+.13,z],[x-w*.4,y+rise+.045,z],[x+w*.4,y+rise+.045,z],[x+w*.64,y+rise+.13,z]],[.06,.075,.075,.06],mats.edge,true)
+tube('roof-ridge',[[x-w*.515,y+rise+.13,z],[x-w*.36,y+rise+.045,z],[x+w*.36,y+rise+.045,z],[x+w*.515,y+rise+.13,z]],[.06,.075,.075,.06],mats.edge,true)
 }
 // Uneven roofline, north-side whitewashed residences, south-side covered shops.
 const houses=[[-15,-1,3.9,3.0,2.4],[-10.8,-1,3.6,2.7,3.15],[-6.5,-1,4.2,3.0,2.2],[-1.9,-1,3.0,2.8,3.3],[2.0,-1,3.5,2.8,2.45],[6.3,-1,4.0,3.1,2.9],[11.0,-1,3.5,2.8,2.35],[-13,1,4.3,2.9,2.75],[-7.7,1,3.6,2.7,2.25],[2.8,1,3.8,2.8,2.5],[13.5,1,3.8,2.9,3.0]];
@@ -66,7 +66,7 @@ buildings.push({x,z,w,d,h:h+1});
 box('house-plinth',x,.13,z,w+.18,.26,d+.16,mats.base,true);box('white-wall',x,h/2+.23,z,w,h,d,mats.wall,true);
 for(const sign of [-1,1]){box('corner-post',x+sign*(w/2-.055),h/2+.23,f+front*.025,.11,h,.10,mats.dark,true);
 // Stepped gable walls form the characteristic horse-head silhouette.
-const gx=x+sign*(w/2-.055);for(let step=0;step<3;step++){const width=d*(1-step*.27),gy=h+.33+step*.19;box('horse-head-gable',gx,gy,z,.13,.34,width,mats.wall,true);box('gable-black-cap',gx,gy+.19,z,.20,.075,width+.12,mats.edge,true)}}
+const gx=x+sign*w*.502;for(let step=0;step<3;step++){const width=d*(1.16-step*.32),gy=h+.21+(step+.5)*.32;box('horse-head-gable',gx,gy,z,.17,.32,width,mats.wall,true);if(step===2)box('gable-black-cap',gx,gy+.18,z,.24,.055,width+.10,mats.edge,true);else{const inner=d*(1.16-(step+1)*.32);for(const side of [-1,1])box('gable-stepped-tread',gx,gy+.18,z+side*(width+inner)/4,.24,.055,(width-inner)/2+.05,mats.edge,true)}}}
 box('base-beam',x,.32,f+front*.05,w,.16,.13,mats.wood,true);box('lintel',x,h+.08,f+front*.05,w,.16,.13,mats.dark,true);
 const dx=x-w*.28;box('door',dx,.96,f+front*.06,.76,1.43,.11,mats.dark,true);box('door-seam',dx,.96,f+front*.124,.027,1.32,.018,mats.wood);
 for(const wx of [x+w*.04,x+w*.31]){box('window-frame',wx,1.42,f+front*.07,.64,.75,.1,mats.dark,true);box('window-paper',wx,1.42,f+front*.13,.51,.62,.025,mats.gold);for(const v of [-.16,0,.16])box('lattice',wx+v,1.42,f+front*.16,.026,.62,.026,mats.dark);box('lattice-cross',wx,1.42,f+front*.16,.51,.028,.025,mats.dark)}
@@ -74,6 +74,24 @@ if(h>2.7){for(const wx of [x-.63,x+.63]){box('upper-window',wx,h-.48,f+front*.08
 roof(x,z,w,d,h+.21,.64+(i%3)*.10);
 if(i%3===0||side===1){const lx=dx+.66;box('lantern-arm',lx,2.08,f+front*.24,.08,.08,.47,mats.dark,true);orb('amber-lantern',lx,1.79,f+front*.46,.14,.22,.14,mats.gold,true,5);box('lantern-tassel',lx,1.49,f+front*.46,.03,.12,.03,mats.wood)}
 if(side===1){const az=f+front*.52;for(const u of [-1,1])box('arcade-post',x+u*w*.43,1.05,az,.12,2.1,.12,mats.wood,true);const rr=Array.from({length:9},(_,i)=>{const xx=x-w*.54+w*1.08*i/8;return [[xx,2.35,f],[xx,2.06,az+front*.32]]});const aw=grid('shop-awning',rr,mats.roof,true);aw.material.backFaceCulling=false}
+}
+// Secondary courtyard silhouettes close the visibly empty outer banks.
+// All scenery is beyond relative q=5.5; it never changes the playable strip.
+const courtyardMats={wall:mat('courtyard-lime','#d6ddd0',.02),roof:mat('courtyard-slate','#53686a',.04),wallShade:mat('courtyard-base','#9eaaa0',.03),leaf:mat('courtyard-foliage','#809d80',.01)};
+for(const [i,row] of [[-22,1,4.6,2.9,2.5],[-16.8,1,4.1,3.3,3.2],[-11.5,1,4.7,2.7,2.2],[-5.8,1,4.6,3.4,3.1],[.2,1,4.9,3.3,2.9],[6.1,1,4.4,3.1,2.5],[11.9,1,4.2,3.4,3.3],[-18,-1,4.6,3.0,2.8],[-10.3,-1,4.9,3.2,3.0],[-4.7,-1,4.3,3.5,2.6],[4.3,-1,4.7,3.2,3.1],[12.7,-1,4.5,3.4,2.6]].entries()){
+const [x,side,w,d,h]=row,z=center(x)+side*(8.1+(i%3)*.46+d/2),f=z-side*d/2;
+buildings.push({x,z,w,d,h:h+1.0});
+box('courtyard-foundation',x,.08,z,w+.16,.26,d+.12,courtyardMats.wallShade);
+box('courtyard-white-wall',x,h/2+.18,z,w,h,d,courtyardMats.wall);
+for(const sign of [-1,1]){
+const rows=Array.from({length:7},(_,j)=>{const xx=x-w*.49+w*.98*j/6;return Array.from({length:5},(_,k)=>{const t=k/4;return [xx,h+.18+.83*(1-t)+.10*t*t,z+sign*d*.58*t]})});
+const q=grid('courtyard-distant-roof',rows,courtyardMats.roof);q.material.backFaceCulling=false;
+const gx=x+sign*w*.50;for(let k=0;k<3;k++){const width=d*(1.16-k*.32),gy=h+.18+(k+.5)*.32;box('courtyard-gable',gx,gy,z,.15,.32,width,courtyardMats.wall);if(k===2)box('courtyard-gable-cap',gx,gy+.18,z,.21,.055,width+.08,courtyardMats.roof)}
+}
+for(const wx of [x-w*.26,x+w*.25]){box('courtyard-window',wx,1.36,f-side*.055,.48,.58,.065,mats.dark);box('courtyard-window-paper',wx,1.36,f-side*.095,.35,.45,.015,mats.gold)}
+// Behind the reachable path, close courtyard openings with capped low plaster walls.
+if(i%2===0){const qz=center(x)+side*6.1;box('courtyard-garden-wall',x,.57,qz,w*.85,1.18,.22,courtyardMats.wall);box('courtyard-wall-cap',x,1.19,qz,w*.88,.10,.34,courtyardMats.roof);
+for(let j=0;j<3;j++){const xx=x-w*.32+j*w*.32,zz=qz+side*.64;orb('courtyard-shrub',xx,.39,zz,.46,.43,.41,courtyardMats.leaf,false,4)}}
 }
 // Wispy willow curtains: rooted curved branches, thin drooping leaf ribbons, open sight corridors.
 for(const [x,side,scale] of [[10.5,-1,.95],[-4.8,1,1.05],[6.6,-1,.82],[-10.8,1,1.0]]){
@@ -88,7 +106,7 @@ for(let layer=0;layer<3;layer++){const rows=Array.from({length:7},(_,j)=>{const 
 for(let layer=0;layer<2;layer++){const rows=Array.from({length:7},(_,j)=>{const x=-27-layer*8-j*1.2;return Array.from({length:41},(_,i)=>{const z=-30+i*1.5,u=j/6,h=(2.8+1.5*Math.sin(z*.19+layer)+.85*Math.cos(z*.44))*Math.sin(u*Math.PI/2);return [x,h,z]})});grid('longitudinal-distant-hills',rows,layer?mats.hill2:mats.hill,false,true)}
 
 // Fixed original local art batches; moving boat and rain use separate bounded allocations.
-for(const [key,g] of groups){const q=B.Mesh.MergeMeshes(g.meshes,true,true);if(!q)throw Error('merge '+key);q.name='JIANGNAN_ART_'+key;q.material=g.material;q.isPickable=false;q.receiveShadows=true;if(g.cast)shadow.addShadowCaster(q);staticMeshes.push(q)}
+for(const [key,g] of groups){const q=B.Mesh.MergeMeshes(g.meshes,true,true);if(!q)throw Error('merge '+key);q.name='JIANGNAN_ART_'+key;q.material=g.material;q.isPickable=false;q.receiveShadows=g.material!==mats.wall;if(g.cast)shadow.addShadowCaster(q);staticMeshes.push(q)}
 const boatRoot=new B.TransformNode('JIANGNAN_BOAT',scene),boatMeshes=[];
 function boatBox(n,x,y,z,w,h,d,m){const q=B.MeshBuilder.CreateBox(n,{width:w,height:h,depth:d},scene);q.position.set(x,y,z);q.parent=boatRoot;q.material=m;q.isPickable=false;boatMeshes.push(q);return q}
 const hull=B.MeshBuilder.CreateSphere('boat-hull',{diameter:1,segments:10},scene);hull.scaling.set(2.1,.31,.62);hull.position.y=.04;hull.parent=boatRoot;hull.material=mats.boat;boatMeshes.push(hull);

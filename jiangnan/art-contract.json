@@ -42,6 +42,14 @@
     "ci": 48725947989,
     "artifact": 16491184446,
     "reason": "user rejects monotonous composition and view; technical pass is not aesthetic adoption",
-    "changes": "perspective, curved river, staggered dual banks, horse-head gables, arcade, willow ribbons, longitudinal misty hills"
+    "changes": "perspective, curved river, staggered dual banks, horse-head gables, arcade, willow ribbons, longitudinal misty hills",
+    "rebirthI": {
+      "candidate": "c6c6177691fb483ed03760e576f3912293a194a0",
+      "ci": 48726928663,
+      "artifact": 16491974003,
+      "technical": "pass",
+      "visual": "hold: empty side scenery, wall shadow acne, gable silhouette broken by roof overhang",
+      "fix": "outer courtyard scenery outside q=5.5, no playable extension; gable roof junction and wall shadow receivers only; original perspective, curve, route, effects, budgets retained"
+    }
   }
 }
