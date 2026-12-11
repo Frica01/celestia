@@ -1,0 +1,31 @@
+{
+  "horse": {
+    "creator": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://quaternius.com/packs/ultimateanimatedanimals.html",
+    "mirror": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/animals_pack/Horse.glb",
+    "gitBlob": "c93b598005fd4a6163f12782eeb31b10b6e4bc48",
+    "bytes": 682356,
+    "triangles": 2182,
+    "animations": 13,
+    "selected": [
+      "Eating",
+      "Idle_2"
+    ],
+    "mirrorConversion": "FBX2glTF; binary identical to pinned mirror, not verified against author's original archive",
+    "sha256": "fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414",
+    "runtimeAdapter": "original glTF source skin evaluation, world joint * inverse bind, 25 samples per original clip and interpolated vertex buffers at 12Hz; no Babylon direct skin loader for horse; first-pose dimensions independently verified from source"
+  },
+  "crow": {
+    "creator": "Oona Räisänen (Mysid)",
+    "license": "public-domain dedication by author",
+    "source": "https://commons.wikimedia.org/wiki/File:Corvus_cornix.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Corvus_cornix.ogg",
+    "sha1": "00b9e66823f733aae67918f4c4dd3cfe6c1d4a41",
+    "bytes": 41517,
+    "species": "hooded crow; actual recording in Finland with sparrows in background; not claim local Chinese species",
+    "status": "persisted original verified bytes, SHA1/SHA256 and git blob confirmed",
+    "sha256": "16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098",
+    "gitBlob": "308520b15648dcf4430ffd1f00b4ee7cdeb7aba4"
+  }
+}

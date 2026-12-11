@@ -1,45 +1,84 @@
 {
   "world": "autumn",
-  "stage": "LONG ROAD II FINAL · 古道西风",
-  "candidate": "99b2785d537576f82162a22518223016b4ed81ff",
-  "verified_ci": 48759638522,
-  "preview_artifact": 16510831324,
-  "preview_zip_sha256": "481473a25796177cb87b3b6cb4e44a14cf3a80d700002a422286dc83a0dd8ff2",
+  "stage": "LONG ROAD IV FINAL · 古道有情",
+  "candidate": "201e3093c9fbb8c99d7f754f47217a85426d9464",
+  "verified_ci": 48828077491,
+  "preview_artifact": 16546850977,
+  "preview_zip_sha256": "a574146f45badf600b020c9fc30c5d5b81dccdf620803480aad796db41a60dde",
   "evidence": {
-    "artifact": 16511041291,
-    "zip_sha256": "ad2eada2ced4045604f29a4b51069c64c8f29e632a30367c35c4159f7901aec9",
-    "screenshots": 6
+    "artifact": 16546696192,
+    "zip_sha256": "315200705ec075d401926f72cb409dd7ce5f1b14db8ece7cf1939764e6bd5ac8",
+    "screenshots": 10
   },
   "reused_full": {
-    "candidate": "b46871c83b48298f693e8c5d492653102c26dc80",
-    "ci": 48757243764,
-    "artifact": 16508002979,
-    "sha256": "5f011cc681b0c16bb8f2163e38b715476cc498cc82854927b231bb797799a052",
-    "samples": 124,
-    "horseEdgeSamples": 22,
-    "minimumGuaranteedRadialGap": 0.27095746372391805,
-    "travel": 47.968857409743755
+    "candidate": "bd4a6456e39a7441cf6fdabaa25f2d13e42618ed",
+    "ci": 48773671656,
+    "artifact": 16516009669,
+    "sha256": "7da395dbc10008e983e81ea25670474ab79fd2845508057bcf4a838ecd182a0f",
+    "screenshots": 21,
+    "movement_samples": 191,
+    "travel": 47.94147267627769,
+    "probes": 17901
   },
-  "previous_publisher": "6d16c1760417aa24b2d18dec872bb042a2ded7bd",
-  "rollback_ref": "freeze/moonsea-living-sea-final",
+  "reused_render": {
+    "candidate": "5ea3bf11cb36324ea8cf835b8340b08d95f656b3",
+    "ci": 48825648616,
+    "artifact": 16544866947,
+    "sha256": "3b423d5b7c3377bfcb6f01051f5af7f6d2c517140dd2d60fd134405cfcc9c77f",
+    "screenshots": 15,
+    "changed_pixels": [
+      62047,
+      33819,
+      45864
+    ],
+    "restored_pixels": [
+      0,
+      0,
+      0
+    ]
+  },
+  "previous_publisher": "54db8de5d96d79ee65b7f74d657a35fd77657716",
+  "rollback_ref": "freeze/autumn-westwind-final",
   "status": "online_test_pending_human_acceptance",
   "files": {
-    "autumn/index.html": "ee5026e79ffc275f646c9859362b7c9838e757fb9300ef88b0581a1e353e756c",
-    "autumn/boot.js": "b543b23c3893dccd3b1e8d1ac89de28899f035b798b1fcd83772707acbb87fa3",
-    "autumn/world.js": "e196c36bb5da848fee2cc7c5669dc5a09886362571c8865687018da5caf1acaa",
-    "autumn/art-contract.json": "76a18b3f0da406821fc93b236fa4768ea7f093797d38bf946204277ea525cb19"
+    "autumn/index.html": "dc3b475772fbc9dbc6a274874458864a0623012296382e6b2664f667093cc15d",
+    "autumn/boot.js": "7b6d6e83602d03b97207ad38158f39f44b6f2e005b4ab9cae5226897f59e1d8d",
+    "autumn/world.js": "0a7b7a00b7920669ba38846fcfda4fd26e94941120e901abab770e6d8bd69774",
+    "autumn/art-contract.json": "a1cc19c7c5415de882c5c7e07ee3f29c5f702df840e7acd51718f5605f770c50",
+    "autumn/horse.glb": "fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414",
+    "autumn/crow.ogg": "16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098",
+    "autumn/asset-sources.json": "a31cce006b416bd337819f602d06c19a0bb3d5bc7fa8b3f68a9e434c926cc05c"
   },
   "independent": {
-    "environment_triangles": 64898,
-    "scene_meshes": 128,
-    "probes": 17901,
-    "walkable_probes": 3176,
-    "probe_records_identical": true,
-    "movement_samples": 82,
-    "changed_pixels": 62806,
-    "max_channel_delta": 71,
-    "restored_pixels_different": 0,
-    "shared_files": 20
+    "environment_triangles": 62506,
+    "scene_meshes": 173,
+    "movement_samples": 96,
+    "changed_coordinates": [
+      9863,
+      12064,
+      10141
+    ],
+    "active_meshes": [
+      8,
+      8,
+      8
+    ],
+    "active_meshes_later": [
+      8,
+      8,
+      8
+    ],
+    "outside_vertices": 0,
+    "forced_active": false,
+    "camera_distances": [
+      5.6,
+      5.6,
+      5.6
+    ],
+    "shared_files": 20,
+    "shared_resource_locks": 16,
+    "other_realms_files": 52,
+    "public_paths": 67
   },
-  "art_decision": "Visible smoke in actual normal player shots and A/B/A diagnostic. Upper smoke dark and slightly stylized, not fluid simulation. Finite road; human device/audio/visual acceptance pending."
+  "art_decision": "Normal dynamic gameplay visible all three horses, natural low-poly silhouettes, dark brown at dusk; original Eating/Idle_2 source poses interpolated vertex animation not live skeleton; camera proxies conservative, physical device and art/audio taste pending. Only autumn files updated; crow and horse local locked sources."
 }
