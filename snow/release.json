@@ -731,5 +731,24 @@
       "snow/index.html": "2f75d1a1a540eef6b2d2872d789c607458378717089b64166ac90d069bfc6bbf"
     },
     "scope": "Original 17280 PCM unchanged. First same-route integration showed 8/11/8 cues and .200s minimum sync spacing; comfort adjustment only sync gain .32 and .25s cooldown. Final 69 frames/141312 mix samples, 8/8/8 actual starts, measured sync min .249615s, gains .32 vs .38, native stance at start, 138 hearth gain/pan formula checks max 1.39e-17, 11 synced safe footprints max contact 1.15e-7, six loops, max two voices, reduced fallback and quiet/stop, old journal, three screenshot hashes, disposal once, zero JS/HTTP. Overall RMS still higher (.02068 vs .01820), paths slightly different, no subjective comfort claim; phone listening pending. Failed sampling evidence retained."
+  },
+  "peach_fish_gather_i_trial": {
+    "candidate": "60d2ea593a97011a9968b3b3b1f9275f79f23138",
+    "verified_ci": 48707683310,
+    "feature_candidate": "bcf219dc4932a7765e20656bfe1d6c8020ac6ab3",
+    "feature_ci": 48705934995,
+    "evidence_artifacts": [
+      16482927652,
+      16485245798
+    ],
+    "previous_publisher": "23103aa3058f7073b47b1ae9f46d23c0cadb9f24",
+    "rollback_ref": "release/snow-foot-sync-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/fish.js": "2009f63b80cfe507ce4a63c14f14d4d0b0311497e40f2e4f10c46ec7952fe813",
+      "peach/boot.js": "f2f874e5b2cc217cae031699fe92110d12e303e7a3b0a60c458d96307de6b84a",
+      "peach/index.html": "0b68b4054d673ccb25ef2077b17962ab0ffb3dcfdc178f650abcb1f0d68a929e"
+    },
+    "scope": "112 sampled frames plus six states. Independently recalculated 2124 fish positions, 8496 tail and 19116 fin components, max error 2.78e-17, min reported bank clearance .1657531, min upper bounding water margin .002000256. South/north offsets +.219982/- .219988, old/reduced zero, leave fades, original ripple enabled, six fish and old journal, one scene/engine disposal, zero JS/HTTP errors, five image hashes. Camera angles/pitch equal, zoom difference .001295, parking offset .07255 and fish phases differ; not pixel identical. Visible subtle shift, no extra upward displacement. Prior three-world and original sound evidence preserved, not rerun this integration. Phone pending."
   }
 }
