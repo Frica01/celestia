@@ -1,0 +1,28 @@
+name: CELESTIA · LIVING DETAILS VIII · 踏雪扬絮
+on:
+  push:
+    branches: [experiment/snow-step-powder-i]
+permissions:
+  contents: read
+jobs:
+  powder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 01fd3e055287fb1994d019b4768fe193d11746ed HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-step-powder-i.cjs' ':!.github/workflows/snow-step-powder-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/world.js && node --check tools/test-snow-step-powder-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-step-powder-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-step-powder-i-evidence
+          path: evidence-snow-step-powder-i/
