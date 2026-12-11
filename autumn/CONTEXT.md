@@ -40,3 +40,20 @@
   "fix": "keep exact .5 m triangulation across entire playable strip, reduce outer terrain grid, path overlay lateral samples, thin tube tessellation, distant dune/ridge grids; preserve original budget, terrain height and walkable functions, entire route and all animals/audio unchanged"
 }
 原始失败图及report已下载，初始场景实际8帧、73350面/115mesh，WebGL2正常、无JS/HTTP错误，未进入漫游。仅修几何预算；中央地形.5米精确采样、原碰撞函数、50m长度、主要树冠、古树瘦马、雁阵与声景均保持，降低非行走外侧地表及远景、细枝及古道覆层采样，不降低65000门禁。新候选实际验收待定，保留失败证据，未部署。
+
+
+## 预算修复实证与摇杆测试定位修正
+{
+  "candidate": "28bcbd9c62bd3f4455f542dab18a804e53b86c9c",
+  "ci": 48743658867,
+  "artifact": 16500231312,
+  "sha256": "eff1638f5a8ee6a54959a804edd4876515f2d88c8344b7fbe8b0de53f3707f18",
+  "triangles": 60642,
+  "meshCount": 115,
+  "probes": 17901,
+  "walkable": 3193,
+  "samples": 8,
+  "reason": "first route target [0,2] was sampled at [0,1.9980014], final stop [0,1.7425376] exceeds unchanged .25m tolerance by .0074624m; no observed collision/GL/HTTP failure",
+  "fix": "test input controller slows earlier, release/settle and correct if needed, preserves final <.25 and sample clearance gates; gameplay byte-identical"
+}
+实测60642面、115mesh、17901探针3193可走，8移动样本，初始音频PCM RMS .043527/峰值.164386；未触发雁阵，未完成长路。仅修测试减速与真实摇杆纠偏，原运行代码完全不变，不放宽终点误差、不重复原失败CI。未发布。

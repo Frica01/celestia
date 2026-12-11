@@ -108,6 +108,19 @@
       "meshCount": 115,
       "reason": "actual renderer over original 65000 budget, initial position valid, zero errors, route not tested",
       "fix": "keep exact .5 m triangulation across entire playable strip, reduce outer terrain grid, path overlay lateral samples, thin tube tessellation, distant dune/ridge grids; preserve original budget, terrain height and walkable functions, entire route and all animals/audio unchanged"
+    },
+    "secondFailure": {
+      "candidate": "28bcbd9c62bd3f4455f542dab18a804e53b86c9c",
+      "ci": 48743658867,
+      "artifact": 16500231312,
+      "sha256": "eff1638f5a8ee6a54959a804edd4876515f2d88c8344b7fbe8b0de53f3707f18",
+      "triangles": 60642,
+      "meshCount": 115,
+      "probes": 17901,
+      "walkable": 3193,
+      "samples": 8,
+      "reason": "first route target [0,2] was sampled at [0,1.9980014], final stop [0,1.7425376] exceeds unchanged .25m tolerance by .0074624m; no observed collision/GL/HTTP failure",
+      "fix": "test input controller slows earlier, release/settle and correct if needed, preserves final <.25 and sample clearance gates; gameplay byte-identical"
     }
   }
 }
