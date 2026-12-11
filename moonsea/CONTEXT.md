@@ -64,3 +64,7 @@
   "fix": "extend scenic land only to +/-38m, keep +/-21m playable; use actual conservative obstacle top in camera sweep; brighten and widen existing soft reflected light, no changes to sea life, seat pose, physics, audio or original gates"
 }
 16图逐一哈希并目视，35213面/147mesh，14985探针4856可走，228移动样本接触公式误差1.39e-17，代理余量.270765，坐姿衣袍最低点对凳面误差2.3e-8米、鞋底地面最小差约.004米；离座原位置恢复。实际鱼跃1.19972m，水花调用4；合成海浪PCM RMS .0278819/peak .164699，水花RMS .0222979/peak .10004，AudioContext运行，实际Analyser RMS .00542121。低动态、双指1.90497、释放通过。未听音色/未验真机。仅修实际视觉不足：可见外岸边、镜头低障碍过保守、月路偏弱；保留原可玩区域、原功能、预算，不重复成功CI，不改其他境/Skill/main，不用付费API/Codex。待新候选真实证据。
+
+
+## LIVING SEA II 证据基础设施修复
+348ba6205344359758099ccf88574a9df5fa7689/CI48745845340：实际执行完16张截图（含长岸、坐姿、鱼跃、水花、昼暮、低动态及竖屏），日志无JS/HTTP错误，最后请求版本断言误写iii而实际boot加载ii，测试输出目录误改ii导致artifact上传失败。原始日志保留，缺失截图不宣称目视已验。仅修测试目录与准确请求版本两个字面量，全部断言、运行源码、缓存版本及预算保持，重新取得该失败候选的必要原始证据，不重复任何成功CI。旧海月仍在线，未部署。
