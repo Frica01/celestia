@@ -11,7 +11,7 @@ function createPeachLife(B,scene,engine,camera,player,stage,walkable,reduced,sou
  ell('body',body,0,.37,-.08,.25,.27,.43,fur);ell('chest',body,0,.38,.19,.205,.235,.22,light);
  const paws=[];for(const s of [-1,1])for(const z of [-.29,.22])paws.push(ell('paw',root,s*.155,.085,z,.083,.075,.12,dark));
  ell('head',head,0,0,0,.29,.255,.27,fur);ell('muzzle',head,0,-.09,.23,.21,.13,.14,light);ell('nose',head,0,-.035,.355,.059,.045,.04,ink);
- const foxBlinkEnabled=new URLSearchParams(window.location.search).get('foxBlink')!=='0';let foxBlinkAmount=0;
+ const foxBlinkEnabled=new URLSearchParams(window.location.search).get('foxBlink')!=='0';let foxBlinkAmount=0;const foxWelcomeEnabled=new URLSearchParams(window.location.search).get('foxWelcome')!=='0';let welcomeBlend=0,welcomeTarget=0;
  const eyes=[];for(const s of [-1,1]){eyes.push(ell('eye',head,s*.143,.032,.224,.036,.057,.033,ink));const ear=add(B.MeshBuilder.CreateCylinder('TAOTAO_ear',{height:.30,diameterTop:.012,diameterBottom:.235,tessellation:5},scene),head,fur);ear.position.set(s*.20,.247,-.025);ear.rotation.z=-s*.23;const e=add(B.MeshBuilder.CreateCylinder('TAOTAO_inner_ear',{height:.19,diameterTop:.006,diameterBottom:.125,tessellation:4},scene),head,inner);e.position.set(s*.20,.251,.045);e.rotation.z=-s*.23}
  const tailPath=[V(0,0,0),V(.09,.015,-.23),V(.23,.12,-.43),V(.38,.30,-.57),V(.43,.44,-.59)];
  add(B.MeshBuilder.CreateTube('TAOTAO_tail',{path:tailPath.slice(0,4),radiusFunction:i=>[.095,.17,.18,.14][i],tessellation:8,cap:B.Mesh.CAP_ALL},scene),tail,fur);
@@ -54,7 +54,8 @@ function createPeachLife(B,scene,engine,camera,player,stage,walkable,reduced,sou
  const targetY=sit?-.075:0;body.position.y+=(targetY-body.position.y)*(1-Math.exp(-5*dt));body.scaling.y=1+.025*Math.sin(t*2.3);
  head.position.set(0,.56+body.position.y+(sniff?-.10:.0)+.012*Math.sin(t*2.3),.19+(sniff?.05:0));head.rotation.x=sniff?.26+.06*Math.sin(t*5):-.05;head.rotation.z=.04*Math.sin(t*.7);head.rotation.y=.10*Math.sin(t*.9);
  const blink=(t%4.7)>4.53;const p=((t+.085)%4.7+4.7)%4.7,d=Math.min(p,4.7-p),u=Math.max(0,1-d/.17);foxBlinkAmount=foxBlinkEnabled?(reduced?0:u*u*(3-2*u)):(blink?1:0);for(const e of eyes)e.scaling.y=.114-.101*foxBlinkAmount;
- tail.rotation.y=(goodbyeUntil>time?.57:.20)*Math.sin(t*(goodbyeUntil>time?8:2.4));tail.rotation.x=.09*Math.sin(t*1.5);
+ welcomeTarget=foxWelcomeEnabled&&!reduced&&near&&!paused&&!dialog&&!moving&&goodbyeUntil<=time&&togetherUntil<=time?1:0;welcomeBlend=reduced?0:welcomeBlend+(welcomeTarget-welcomeBlend)*(1-Math.exp(-3.4*dt));const welcomeNod=.16*welcomeBlend*Math.pow(Math.max(0,Math.sin(t*2.8)),2);head.rotation.x+=welcomeNod;
+ tail.rotation.y=(goodbyeUntil>time?.57:.20+.30*welcomeBlend)*Math.sin(t*(goodbyeUntil>time?8:2.4));tail.rotation.x=.09*Math.sin(t*1.5);
  wakeMax=0;wakeCount=0;const wakeBlend=1-Math.exp(-5*dt);
  for(let i=0;i<petalCount;i++){const p=phase[i],q=(p.q+t*.075)%1,y=.13+(1-q)*4.35,bx=-1.1+p.r*Math.cos(p.a)+.31*Math.sin(q*5+p.a),bz=-2.1+p.r*Math.sin(p.a)+q*.58,theta=t*1.4+p.a,c=Math.cos(theta)*p.s,s=Math.sin(theta)*p.s,k=i*12,j=i*2;
   petalBase[i*3]=bx;petalBase[i*3+1]=y;petalBase[i*3+2]=bz;
@@ -71,8 +72,8 @@ function createPeachLife(B,scene,engine,camera,player,stage,walkable,reduced,sou
  if(blocked||q.z<0||q.z>1||x<8||x>w-8||y<77||y>sh-65){ui.bubble.hidden=true;visibleThought=false;return}
  ui.bubble.hidden=false;const bw=ui.bubble.offsetWidth,bh=ui.bubble.offsetHeight;ui.bubble.style.left=Math.max(bw/2+12,Math.min(w-bw/2-12,x))+'px';ui.bubble.style.top=Math.max(75,Math.min(sh-78-bh,y-bh-8))+'px';visibleThought=true
  }
- function reset(){clear('return');wake.fill(0);wakeMax=wakeCount=0;visit++;idle=0;seen.clear();lastThought=time;hint('已回到云门 · 慢慢游览');log('reset',{visit})}
- function inspect(){return {time,state,near,distance,dialog,together:togetherUntil>time,goodbye:goodbyeUntil>time,thought:activeThought,visibleThought,hint:!ui.hint.hidden,paused,enabled,seen:[...seen],lastThought,visit,events:events.map(e=>({...e})),foxPosition:root.position.asArray(),foxYaw:root.rotation.y,head:head.position.asArray(),blink:{enabled:foxBlinkEnabled,amount:foxBlinkAmount,eyes:eyes.map(e=>e.scaling.y)},tail:tail.rotation.asArray(),pawY:paws.map(p=>{p.computeWorldMatrix(true);return p.getBoundingInfo().boundingBox.minimumWorld.y}),meshes:meshes.length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0),petals:petalCount,petalWake:{enabled:petalWakeEnabled,reduced,max:wakeMax,count:wakeCount},petalSample:Array.from(verts.slice(0,12)),finite:verts.every(Number.isFinite)}}
+ function reset(){clear('return');welcomeBlend=welcomeTarget=0;wake.fill(0);wakeMax=wakeCount=0;visit++;idle=0;seen.clear();lastThought=time;hint('已回到云门 · 慢慢游览');log('reset',{visit})}
+ function inspect(){return {time,state,near,distance,dialog,together:togetherUntil>time,goodbye:goodbyeUntil>time,thought:activeThought,visibleThought,hint:!ui.hint.hidden,paused,enabled,seen:[...seen],lastThought,visit,events:events.map(e=>({...e})),foxPosition:root.position.asArray(),foxYaw:root.rotation.y,welcome:{enabled:foxWelcomeEnabled,blend:welcomeBlend,target:welcomeTarget,headRotation:head.rotation.asArray()},head:head.position.asArray(),blink:{enabled:foxBlinkEnabled,amount:foxBlinkAmount,eyes:eyes.map(e=>e.scaling.y)},tail:tail.rotation.asArray(),pawY:paws.map(p=>{p.computeWorldMatrix(true);return p.getBoundingInfo().boundingBox.minimumWorld.y}),meshes:meshes.length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0),petals:petalCount,petalWake:{enabled:petalWakeEnabled,reduced,max:wakeMax,count:wakeCount},petalSample:Array.from(verts.slice(0,12)),finite:verts.every(Number.isFinite)}}
  hint('已抵达 · 世外桃源');return {update,place,reset,clear,inspect,meshes,materials,wakeEvidence:()=>({base:Array.from(petalBase),offset:Array.from(wake),max:wakeMax,count:wakeCount,enabled:petalWakeEnabled,reduced})};
 }
 
