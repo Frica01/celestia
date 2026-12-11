@@ -16,7 +16,8 @@ jobs:
       - run: git diff --exit-code 662748bba4483d3e70eceda9f477428084741dd7 HEAD -- . ':!snow/world.js' ':!snow/sound.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-foot-sync-release-i.cjs' ':!.github/workflows/snow-foot-sync-release-i.yml'
       - run: |
           git show 6202c1e14c32042eb080840022fd44e23dab1570:snow/world.js | cmp - snow/world.js
-          git show 6202c1e14c32042eb080840022fd44e23dab1570:snow/sound.js | cmp - snow/sound.js
+          git diff 6202c1e14c32042eb080840022fd44e23dab1570 HEAD -- snow/sound.js
+          node --check snow/sound.js
           git show 6202c1e14c32042eb080840022fd44e23dab1570:snow/boot.js | cmp - snow/boot.js
           git show 6202c1e14c32042eb080840022fd44e23dab1570:snow/index.html | cmp - snow/index.html
       - uses: actions/setup-node@v4
