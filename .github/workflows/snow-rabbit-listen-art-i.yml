@@ -1,0 +1,28 @@
+name: CELESTIA · rabbit listening side-view art check
+on:
+  push:
+    branches: [experiment/snow-rabbit-listen-art-i]
+permissions:
+  contents: read
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 88218e3b579a8a7ae04de922da0ec5d7dfa47c35 HEAD -- . ':!tools/test-snow-rabbit-listen-art-i.cjs' ':!.github/workflows/snow-rabbit-listen-art-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-snow-rabbit-listen-art-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-rabbit-listen-art-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-rabbit-listen-art-i-evidence
+          path: evidence-snow-rabbit-listen-art-i/
