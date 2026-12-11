@@ -1,0 +1,28 @@
+name: CELESTIA · LIVING DETAILS XVII · 桃狐相迎
+on:
+  push:
+    branches: [experiment/peach-fox-welcome-i]
+permissions:
+  contents: read
+jobs:
+  fox-welcome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code e26625c830917782128d09eaaeacbe56757b54a6 HEAD -- . ':!peach/world.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-fox-welcome-i.cjs' ':!.github/workflows/peach-fox-welcome-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/world.js && node --check tools/test-peach-fox-welcome-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-fox-welcome-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-fox-welcome-i-evidence
+          path: evidence-peach-fox-welcome-i/
