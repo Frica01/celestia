@@ -163,6 +163,49 @@
       "result": "CI success but actual A/B/A identical pixels; six screenshot hashes verified; visible fire, no visible smoke; normal player views and diagnostic views inspected",
       "repair": "replace only smoke texture planes with twelve 12-sector vertex-alpha fans, unique untextured material per fan, retain positions/animation and original camera; +120 triangles expected 64898; add mandatory A!=B and A==restored image hash assertions, independently inspect visual difference",
       "limits": "not published; no other game change"
+    },
+    "livingRoadIV": {
+      "base": "99b2785d537576f82162a22518223016b4ed81ff",
+      "onlinePublisher": "54db8de5d96d79ee65b7f74d657a35fd77657716",
+      "feedback": [
+        "马儿造型/穿模",
+        "凉亭乘凉",
+        "多马吃草",
+        "乌鸦声不符",
+        "小溪不流",
+        "树木穿模"
+      ],
+      "assets": {
+        "horse": {
+          "creator": "Quaternius",
+          "license": "CC0-1.0",
+          "source": "https://quaternius.com/packs/ultimateanimatedanimals.html",
+          "mirror": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/animals_pack/Horse.glb",
+          "gitBlob": "c93b598005fd4a6163f12782eeb31b10b6e4bc48",
+          "bytes": 682356,
+          "triangles": 2182,
+          "animations": 13,
+          "selected": [
+            "Eating",
+            "Idle_2"
+          ],
+          "mirrorConversion": "FBX2glTF; binary identical to pinned mirror, not verified against author's original archive"
+        },
+        "crow": {
+          "creator": "Oona Räisänen (Mysid)",
+          "license": "public-domain dedication by author",
+          "source": "https://commons.wikimedia.org/wiki/File:Corvus_cornix.ogg",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Corvus_cornix.ogg",
+          "sha1": "00b9e66823f733aae67918f4c4dd3cfe6c1d4a41",
+          "bytes": 41517,
+          "species": "hooded crow; actual recording in Finland with sparrows in background; not claim local Chinese species",
+          "status": "CI download required; not yet in repository; cannot publish until persisted"
+        }
+      },
+      "scope": "three mature rigged horses and original eating/idle clips, actual vertex envelopes sampled 25 frames, pavilion spur and seat with original rig, visible moving river highlights, tree mesh premerge AABBs and swept camera incl pan target, original fire/geese code unchanged; maintain 65000/200, 50m route",
+      "decisions": "reduce crown decorative leaf fans 5→2 for 3 mature horses; move original pavilion to accessible -13.9 location, add short side spur; no expansion of longitudinal route; retain prior fire and geese; actual camera and asset rendering not yet validated",
+      "gates": "real engine import, full original route plus local spur, seat pose, horse animation and edge samples, camera sweep, real crow decode/call, river movement and reduced motion, original 65000/200, no external runtime requests",
+      "limitations": "camera uses conservative bounds, not exact triangle collision; field recording not yet downloaded; need persist and lock crow asset before publication; not yet verified on device"
     }
   }
 }

@@ -1,0 +1,45 @@
+name: CELESTIA · WORLD V · 秋山如画 · 古道有情
+on:
+  push:
+    branches: [experiment/world-v-autumn-living-road-iv]
+permissions:
+  contents: read
+jobs:
+  genesis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 99b2785d537576f82162a22518223016b4ed81ff HEAD -- . ':!autumn/**' ':!tools/test-autumn-living-road-iv.cjs' ':!.github/workflows/autumn-living-road-iv.yml'
+          node --check autumn/boot.js && node --check autumn/world.js && node --check tools/test-autumn-living-road-iv.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Acquire only public-domain crow recording and verify source identity
+        run: |
+          curl --fail --location --retry 2 --max-time 90 --user-agent 'CELESTIA asset verification/1.0 (public-domain recording)' 'https://upload.wikimedia.org/wikipedia/commons/9/91/Corvus_cornix.ogg' -o autumn/crow.ogg
+          echo '00b9e66823f733aae67918f4c4dd3cfe6c1d4a41  autumn/crow.ogg' | sha1sum -c -
+          test "$(wc -c < autumn/crow.ogg)" = 41517
+          sha256sum autumn/crow.ogg autumn/horse.glb
+          test "$(git hash-object autumn/horse.glb)" = c93b598005fd4a6163f12782eeb31b10b6e4bc48
+      - run: node tools/test-autumn-living-road-iv.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autumn-living-road-iv-evidence
+          path: evidence-autumn-living-road-iv/
+          if-no-files-found: error
+      - run: |
+          mkdir -p autumn-preview
+          cp -r autumn assets vendor autumn-preview/
+          cp assets-lock.json rig.js game.js mobile.css icon.svg autumn-preview/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autumn-living-road-iv-preview
+          path: autumn-preview/
