@@ -44,3 +44,23 @@
 
 ## LIVING SEA I · 月下听潮
 用户授权海岸延长，42m横向连续可玩、原水域禁行及保护半径保留，新增安全障碍，不做无限生成。沿用真实已发布d98173f/CI48741163644，海岸一波波前进的低浪、随观察位置的柔和月路（非物理反射）、3近表鱼+2跃鱼水花、一叶双人舟及划桨、两处长凳（本境局部原骨骼坐姿+鞋底及长凳接触门禁，原rig.js不改）、原创本地海浪PCM/鱼跃水花声及实际浏览器Analyser。用户手势解锁，背景挂起与退出关闭；低动态冻结生灵动作。有限原型，原海岸景观和角色/手机框架保留，非真人听感或实机保证。独立分支不改其他境、main、Skill，不用Codex/付费API；待真实CI和画面。
+
+## LIVING SEA I 真实实证与视觉修正
+{
+  "candidate": "8887e4797fe17beef108f6d46da1a81a52fb12cd",
+  "ci": 48745262958,
+  "artifact": 16501047870,
+  "sha256": "a55c55edfb15038e141bfd04e6dc2c3c0ba5592736d974f1ffc59bd03f872868",
+  "triangles": 35213,
+  "meshes": 147,
+  "probes": 14985,
+  "walkable": 4856,
+  "samples": 228,
+  "confirmed": [
+    "visible shore end at x19.9",
+    "excessive camera shortening near bench and low rocks",
+    "moon reflection remains weak in real screenshots"
+  ],
+  "fix": "extend scenic land only to +/-38m, keep +/-21m playable; use actual conservative obstacle top in camera sweep; brighten and widen existing soft reflected light, no changes to sea life, seat pose, physics, audio or original gates"
+}
+16图逐一哈希并目视，35213面/147mesh，14985探针4856可走，228移动样本接触公式误差1.39e-17，代理余量.270765，坐姿衣袍最低点对凳面误差2.3e-8米、鞋底地面最小差约.004米；离座原位置恢复。实际鱼跃1.19972m，水花调用4；合成海浪PCM RMS .0278819/peak .164699，水花RMS .0222979/peak .10004，AudioContext运行，实际Analyser RMS .00542121。低动态、双指1.90497、释放通过。未听音色/未验真机。仅修实际视觉不足：可见外岸边、镜头低障碍过保守、月路偏弱；保留原可玩区域、原功能、预算，不重复成功CI，不改其他境/Skill/main，不用付费API/Codex。待新候选真实证据。
