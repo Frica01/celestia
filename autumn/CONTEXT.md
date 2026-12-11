@@ -87,3 +87,16 @@
   "confirmed": "Actual pony silhouette rounder, campfire visible; smoke indistinct in normal views. Only smoke texture opacity and compositing changed, no geometry or motion change. Focused real player view and static A/B/A diagnostic capture, reuse original successful full CI."
 }
 17截图逐一SHA并目视，实际124移动样本、接触误差1.39e-17、最小代理余量.279488，终点-41.968857，双指1.96854、16锁、20共享文件逐字节相同、释放通过。马儿形体明显改善、22次实际顶靠与蒙皮净空通过；雁阵从首帧高空、鸦鸣1次且PCM有效。篝火清晰，余烟在正常截图不足以辨认，仅换显式opacityTexture及alpha blend，12片原几何/动画/安全/声音保持。新增独立烟雾专项，固定诊断A/B/A和实际玩家漫游到篝火，原成功整套CI不重复。CJK字体、真人手机及音色仍待验。暂不部署、不修改main/Skill/其他境，不使用Codex/付费API。
+
+
+## 烟雾专项实际像素否决
+{
+  "candidate": "e24917127c87468871bd284f9c0d4b409d3d1304",
+  "ci": 48758083839,
+  "artifact": 16506813157,
+  "sha256": "f8bdc94ad5b454a46ad11dd226d7ee0a3ace866656b0e695b97d640e5a7653bb",
+  "result": "CI success but actual A/B/A identical pixels; six screenshot hashes verified; visible fire, no visible smoke; normal player views and diagnostic views inspected",
+  "repair": "replace only smoke texture planes with twelve 12-sector vertex-alpha fans, unique untextured material per fan, retain positions/animation and original camera; +120 triangles expected 64898; add mandatory A!=B and A==restored image hash assertions, independently inspect visual difference",
+  "limits": "not published; no other game change"
+}
+6图哈希一致于报告，实际正常位置z-31.935，88移动样本，64778面。固定A/B/A原始PNG SHA均为144eabf9861d0220f5730ff48242ed8ff1da32cd3e093ce6c0d6855245d46791，逐像素差异0；不能视为艺术通过。仅替换烟雾绘制为12个带顶点alpha的柔边扇形，每片12面，不依赖动态贴图clone；预估64898面，原65000门禁不变，实际待验。新增像素可见及恢复硬断言，原成功长路CI不重跑。未发布、不改其他境/main/Skill。

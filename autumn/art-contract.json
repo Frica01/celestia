@@ -154,6 +154,15 @@
       "crowRms": 0.048332536266630526,
       "crowPeak": 0.22258568818469646,
       "confirmed": "Actual pony silhouette rounder, campfire visible; smoke indistinct in normal views. Only smoke texture opacity and compositing changed, no geometry or motion change. Focused real player view and static A/B/A diagnostic capture, reuse original successful full CI."
+    },
+    "smokeVisualFailure": {
+      "candidate": "e24917127c87468871bd284f9c0d4b409d3d1304",
+      "ci": 48758083839,
+      "artifact": 16506813157,
+      "sha256": "f8bdc94ad5b454a46ad11dd226d7ee0a3ace866656b0e695b97d640e5a7653bb",
+      "result": "CI success but actual A/B/A identical pixels; six screenshot hashes verified; visible fire, no visible smoke; normal player views and diagnostic views inspected",
+      "repair": "replace only smoke texture planes with twelve 12-sector vertex-alpha fans, unique untextured material per fan, retain positions/animation and original camera; +120 triangles expected 64898; add mandatory A!=B and A==restored image hash assertions, independently inspect visual difference",
+      "limits": "not published; no other game change"
     }
   }
 }
