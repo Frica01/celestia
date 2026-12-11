@@ -1,0 +1,32 @@
+name: CELESTIA · REST LIGHT release integration
+on:
+  push:
+    branches: [experiment/snow-rest-light-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code b999fe38dffd05773ecd3dbffcf9cd258ba86da4 HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-rest-light-release-i.cjs' ':!.github/workflows/snow-rest-light-release-i.yml'
+      - run: |
+          git show a42110e0f0884674d09763c51bcac980dc164d9f:snow/world.js | cmp - snow/world.js
+          git show a42110e0f0884674d09763c51bcac980dc164d9f:snow/boot.js | cmp - snow/boot.js
+          git show a42110e0f0884674d09763c51bcac980dc164d9f:snow/index.html | cmp - snow/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-snow-rest-light-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-rest-light-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-rest-light-release-i-evidence
+          path: evidence-snow-rest-light-release-i/
