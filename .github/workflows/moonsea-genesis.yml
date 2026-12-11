@@ -1,0 +1,38 @@
+name: CELESTIA · WORLD VI · 海上生明月 GENESIS
+on:
+  push:
+    branches: [experiment/world-vi-moonsea-genesis]
+permissions:
+  contents: read
+jobs:
+  genesis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code dd5354affdc638698d0a1d89efb49d4cd5122231 HEAD -- . ':!moonsea/**' ':!tools/test-moonsea-genesis.cjs' ':!.github/workflows/moonsea-genesis.yml'
+          node --check moonsea/boot.js && node --check moonsea/world.js && node --check tools/test-moonsea-genesis.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-moonsea-genesis.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moonsea-genesis-evidence
+          path: evidence-moonsea-genesis/
+          if-no-files-found: error
+      - run: |
+          mkdir -p moonsea-preview
+          cp -r moonsea assets vendor moonsea-preview/
+          cp assets-lock.json rig.js game.js mobile.css icon.svg moonsea-preview/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moonsea-genesis-preview
+          path: moonsea-preview/
