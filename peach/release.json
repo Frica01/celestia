@@ -678,5 +678,24 @@
       "peach/index.html": "f5ece6bf421673cee044240fed2005c2aca931b8858c7d677bad09cc5aa46e19"
     },
     "scope": "Original audio blob preserved; west 4/east 6 footsteps, 248 safe route probes, 4560 PCM exactly matches accepted source, native mix two 2048 samples RMS .01111249/.02458716, max peak .06431264, original door start 20640 samples and one cue, warm glow preserved, environment mute and stop, original five loops, disposal scene/engine once and zero loops/voices, four image hashes, no JS/HTTP errors. Human speaker listening pending. Prior east route failure retained."
+  },
+  "snow_hearth_welcome_i_trial": {
+    "candidate": "0546badffda4f0dfcfac5056f6cfd6b8d4597da0",
+    "verified_ci": 48701898949,
+    "feature_candidate": "586dc598f65521b0b05b4a6ef2da86f1dd0b484f",
+    "feature_ci": 48699836930,
+    "evidence_artifacts": [
+      16481205935,
+      16481878901
+    ],
+    "previous_publisher": "cf159d311a816bdab2bf5d27cc065df5e10b3557",
+    "rollback_ref": "release/peach-bridge-steps-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/world.js": "71b9f276386ebbb74d30e0e3203db328b4b1f74196a513f812790f43383f86b8",
+      "snow/boot.js": "4a7e82bed8f48bca51e5a70f688bfda7ba938687d35bdf1555ee742b74880472",
+      "snow/index.html": "a556ece22e7a95ca228f22bd37ab549f069e72b2c4a4ff05f92188e63eb73355"
+    },
+    "scope": "Independent 28 native light comparisons max 5.55e-17, original three lights. Integration 2.4x close day/night and control, 26 light and audio target comparisons max 3.33e-16, night 1.009117 vs old .757029, walk-away .741079, 6 original loops and hearth gain/pan retained, 21 safe prints max error 2.65363e-8, seven screenshots viewed, three-world travel, old journal, three disposals, zero JS/HTTP. Visible local warm light; slightly different poses not pixel-identical, physical phone pending."
   }
 }
