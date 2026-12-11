@@ -28,9 +28,9 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "a0a276f10a064cc681f7f3dfbdb03b71039f93ddbcb48ea17ea6a81dd8967518",
-    "snow/boot.js": "261c17cc50fe074c015664ebcbe8a5f8006e0c4a47a4cd160e8a58da5e8d78c8",
-    "snow/world.js": "9b8c79156c878e068c6626fb75dd0225e7290882dbebb861b478281c3a42c6cf",
+    "snow/index.html": "c661049c3333a8dea4f38861cad303e7fa1429c4f2d0ed3ae9a015e4c549c00a",
+    "snow/boot.js": "ed8d25afeb5517e1cac6e7ea22459282a191d52f635547792912140daf0a39cf",
+    "snow/world.js": "c5c134b4a0634647003bf4a19c1e1da32ac2c219f965d0581783025c7d5f126c",
     "snow/ice.js": "b2d023e66b8fd34587faa1763435468dfdb7969c7bdd936c72526e2b5a54c347",
     "snow/sound.js": "08bb9936498ea3124dbe96f1a12d58229c2fbd9df2ec7e334cfc87a37e553052",
     "snow/rabbit.js": "801f60ced3729a43f1422bd50b17b9eced4cd92f2da0a8a10020182212051979",
@@ -555,5 +555,24 @@
       "peach/index.html": "e30a221d832357dc7ba7616bc644d1f939a75e98a7b5224f040d0ede87391582"
     },
     "scope": "Independent 40 frames and two controls, 6804 coordinate comparisons. Integration 26 native frames plus close, 4374 fin coordinate comparisons exact, tail before and after error zero, max fin displacement .0079943355 and minimum bank clearance .3849531, actual bank walk and 2.3557x zoom, four screenshot hashes, three-world transfer, fox/glints/ice/rabbit/birds retained, old journal and two disposals once each with no audio loops, zero JS/HTTP. Fish visible in close shot, fin motion still subtle; physical phone pending."
+  },
+  "snow_rest_light_i_trial": {
+    "candidate": "370098073af453274a5a26c6b5a4aeeaf18bde61",
+    "verified_ci": 48692170262,
+    "feature_candidate": "a42110e0f0884674d09763c51bcac980dc164d9f",
+    "feature_ci": 48628883724,
+    "evidence_artifacts": [
+      16445753960,
+      16476946877
+    ],
+    "previous_publisher": "b999fe38dffd05773ecd3dbffcf9cd258ba86da4",
+    "rollback_ref": "release/peach-fish-fin-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/world.js": "c5c134b4a0634647003bf4a19c1e1da32ac2c219f965d0581783025c7d5f126c",
+      "snow/boot.js": "ed8d25afeb5517e1cac6e7ea22459282a191d52f635547792912140daf0a39cf",
+      "snow/index.html": "c661049c3333a8dea4f38861cad303e7fa1429c4f2d0ed3ae9a015e4c549c00a"
+    },
+    "scope": "Independent 36 native emissive components exact, four screenshots, approach/rest/leave/reduced, original 132 stone lantern triangles, two new materials. Integration both sites day/night/rest/leave, 48 native emissive comparisons exact, 16 distance targets max error 1.11e-16, nine screenshot hashes, actual walking, unchanged rest position, independent overlapping response, three-world transfer, old journal, fin/fox/glints/ice/rabbit/birds retained, both disposals once, zero loops and JS/HTTP. Earlier startup and overlapping-distance test failure evidence retained. Daylight subtle; physical phone/art judgment pending."
   }
 }
