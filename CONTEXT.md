@@ -65,3 +65,31 @@ b991e80360548117056913924b8df377e47b39b7/CI48746425159成功，真实截图16张
   "status": "pending"
 }
 真人通过马草、水面、水声、篝火七雁夕阳及手机操作；凉亭姿态、进出、自动旋转/旋转失效不通过。正式冻结5a23e77。仅秋山亭体渲染分组、局部镜头和转身落座，保留碰撞实体及原资源。实际触控通过CDP而非真机，尚未验收，不发布；不改其他五境/main/Skill，不用Codex/付费API。
+
+
+## 随心而坐 FINAL · 径向缩短返修
+{
+  "baseline": "027298f007916b62dcbda2d9cab7c7d171320dde",
+  "ci": 48844378661,
+  "evidence": 16555945354,
+  "sha256": "97add8f46757f052674d89028501316e2ff02759595ee54559246b594e3f928a",
+  "observed": {
+    "screenshots": 21,
+    "frames": 1121,
+    "pairs": 934,
+    "maxProjectionDelta": 0.9492816263046144,
+    "turns": 14,
+    "fullOrbitRadians": 6.27186898060668,
+    "still": 4,
+    "blocked": 0,
+    "zoom": 1.6943829794728869,
+    "triangles": 63076,
+    "meshes": 180,
+    "seatRobeGap": 0.0009999973424147,
+    "shoeGap": 0.004000003720111722
+  },
+  "failure": "same-bearing camera shortened to 1.725m, actual optical depth .553m at 1.48rad cap, visible enlarged back of head; local maple boxes cut the ray, including after orbit settling. Separate pan-induced scale fluctuation.",
+  "repair": "Only nearby right-side maple visual groups separately fade while view ray crosses them, preserve all original camera endpoint AABBs and walking blockers, hard ray terrain/horse/nonlocal-tree sweeps. Same-bearing radial extension when nominal eye in local blocker, no alternate heading. Local reference depth independent of pan/follow lag; existing <6% projection gate retained, add actual endpoint box and hard ray gates. No tree geometry/material base or pose changes.",
+  "status": "pending"
+}
+实际21图、1121帧934对、14次真实触控双向旋转、近360度、4静止、1.694倍缩放及平移、淡化恢复、落座起身/鞋4mm袍1mm均有效，0相机阻挡/0JS错误。唯一硬失败为局部径向缩短，最大投影+94.93%，实际后脑特写。局部邻近枫树渲染组淡化及同方向安全外移，原实体及非局部射线保全，不增加视野角上限，不自动选角，不改坐姿/草/水/声/地图。补足硬射线与原盒端点检测，沿用原6%投影门禁。未发布，不改main/Skill，无Codex/付费API。
