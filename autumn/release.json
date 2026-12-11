@@ -1,0 +1,37 @@
+{
+  "world": "autumn",
+  "stage": "WORLD V GENESIS FINAL · 枫径寻秋",
+  "candidate": "4ce1f4315787fe7abb75858e43f981cb95b9f3c4",
+  "verified_ci": 48740120195,
+  "preview_artifact": 16499235233,
+  "preview_zip_sha256": "582167747eaf06916c36ca2187b3c486284dab3dfbc2cd8ca9f5fe6cf8bf2e9d",
+  "evidence": {
+    "artifact": 16498154960,
+    "zip_sha256": "8b76e20bb08ea28ed0a1030ae68ba1dcfb73fdb186281e89d117a28686c6cb47",
+    "screenshots": 10
+  },
+  "previous_publisher": "df3392ce88f128bf314a7268a658d7433ba66e2f",
+  "rollback_ref": "freeze/four-worlds-rain-lane-final",
+  "status": "online_test_pending_human_acceptance",
+  "files": {
+    "autumn/index.html": "bf70fc1dd09180273fb319875f09c4b969b24bb9cecc4e571c99967c6d3baa6b",
+    "autumn/boot.js": "74e442fa160917eba1c37e9e49963b4e54d4f79f1d03aaeaf8af4d6759ab5f0e",
+    "autumn/world.js": "4513906bbc113755a2d2d448c64b4990b730aa809386ddbe64b993963915299c",
+    "autumn/art-contract.json": "42f70d5b97a4416517e24e021d29b0e4a3e643a71137f7df9452038519ba4bbc"
+  },
+  "independent": {
+    "environment_triangles": 59964,
+    "scene_meshes": 58,
+    "probes": 6561,
+    "walkable_probes": 964,
+    "unchanged_walkable_mask": true,
+    "movement_samples": 25,
+    "contact_error": 1.3877787807814457e-17,
+    "minimum_proxy_margin": 1.318094429302283,
+    "leaf_response": 0.9238770170296754,
+    "pinch": 2.0264326434535715,
+    "resource_locks": 16,
+    "shared_files": 20
+  },
+  "art_decision": "Autumn trail red-gold canopies, leaf shapes, pavilion and layered distant silhouettes established. Simplified stylized terrain and trees, missing CJK in CI, actual phone and human aesthetic pending; no audio or inter-realm gates."
+}
