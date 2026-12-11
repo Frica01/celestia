@@ -239,3 +239,21 @@ CI48827136037实际失败，4图逐一SHA校验并目视仅马影，第一匹马
   "repair": "continuous spatial weight, retain local compensation until scale converges to normal, rate limit log projected scale at .24/s, retain existing collision sweeps; independent camera-only actual per-render projection and walk/seat/exit gate; no replay successful full CI"
 }
 CI48834221659成功；独立解包SHA、26图目视、63076面176mesh、333移动样本误差1.39e-17，最小代理余量.0923m，17901探针3220可走，47.932m；上座9、离座11组投影尺度.501252768，袍底1mm、鞋4mm、原顶点恢复；两马嘴草实际采样5.63cm/.81cm，45顶靠最低.416m；水纹offset及真实PCM/Analyser有效，七雁最低6.84m，释放1/1。原综合CI通过但退出亭边界存在约+12.3%/-13.7%尺度跳跃，按真人反馈否决直接发布。只改局部相机权重与尺度连续退出，不改变碰撞、坐姿、马、草、水、篝火、雁、鸦鸣或其他境。独立局部实际帧投影硬门禁，复用综合成功产物，不重复成功CI。尚待实测，未发布，不改main/Skill，不用Codex/付费API。
+
+
+## 悠然自得 · 镜头光学深度专项
+{
+  "candidate": "5dd43884aac444fd3a0d8419df5e14f715c0769c",
+  "ci": 48835393363,
+  "artifact": 16550417830,
+  "sha256": "3189a232d6f7729399fc50a1045a1421345625f5fc32fd321e2ccf31ca8d96f4",
+  "screenshots": 6,
+  "frames": 379,
+  "pairs": 375,
+  "maxProjection": 0.5718263319870716,
+  "maxProxy": 0.5718257503572228,
+  "observed": "frame 434: eye smoothing moved actual optical depth 2.585812 to 1.390034, FOV capped at 1.48, reference 82.957329 to 130.394514 px. Frames 435/436 recover with -27.8%/-11.9%. Other pairs max 1.6113%. No JS errors; seat robe +1mm, shoe +4mm, pose restored.",
+  "repair": "local guard checks true player optical depth before accepting interpolated camera, keeps existing collision sweeps and 1.48 rad lens cap, chooses safe prior/desired viewpoint or nearest feasible radial orbit when required. Preserve continuous scale blend. Extend actual exit route beyond spatial weight to z=-17.55 and require normal lens restored; same <4% proxy/<6% matrix projection hard gate.",
+  "status": "pending real camera-only regression; no full successful CI repeat"
+}
+实际下载失败产物并复算379帧/375对，6图哈希及目视；确认相机插值穿过过近的有效光学深度，而非单纯边界权重；不增FOV上限、不绕过碰撞，先守真实投影深度再选安全机位。补足离开权重区实际路线及复位断言，原4%/6%门禁不变，旧综合成功证据复用。保全所有已验动作、资产、音频、地图；未发布，不改main/Skill、无Codex/付费API。

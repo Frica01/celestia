@@ -304,6 +304,20 @@
         "visualReview": "26 actual images: horses visible, grass and seated pose apparent; water subtle but flowing texture visible in full resolution, campfire smoke and geese preserved; software WebGL only",
         "confirmedFailure": "walk exit x .954 to .636 to .411 scaleProxy .5012528 -> .5629192 -> .48559, +12.3% then -13.7% across local camera hard boundary, although composite CI passed",
         "repair": "continuous spatial weight, retain local compensation until scale converges to normal, rate limit log projected scale at .24/s, retain existing collision sweeps; independent camera-only actual per-render projection and walk/seat/exit gate; no replay successful full CI"
+      },
+      "cameraDepthRepair": {
+        "candidate": "5dd43884aac444fd3a0d8419df5e14f715c0769c",
+        "ci": 48835393363,
+        "artifact": 16550417830,
+        "sha256": "3189a232d6f7729399fc50a1045a1421345625f5fc32fd321e2ccf31ca8d96f4",
+        "screenshots": 6,
+        "frames": 379,
+        "pairs": 375,
+        "maxProjection": 0.5718263319870716,
+        "maxProxy": 0.5718257503572228,
+        "observed": "frame 434: eye smoothing moved actual optical depth 2.585812 to 1.390034, FOV capped at 1.48, reference 82.957329 to 130.394514 px. Frames 435/436 recover with -27.8%/-11.9%. Other pairs max 1.6113%. No JS errors; seat robe +1mm, shoe +4mm, pose restored.",
+        "repair": "local guard checks true player optical depth before accepting interpolated camera, keeps existing collision sweeps and 1.48 rad lens cap, chooses safe prior/desired viewpoint or nearest feasible radial orbit when required. Preserve continuous scale blend. Extend actual exit route beyond spatial weight to z=-17.55 and require normal lens restored; same <4% proxy/<6% matrix projection hard gate.",
+        "status": "pending real camera-only regression; no full successful CI repeat"
       }
     }
   }

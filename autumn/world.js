@@ -201,12 +201,36 @@ function sweep(a,b){const delta=b.subtract(a),len=delta.length();let last=a.clon
 const pavilionWeight=seated?1:ease((pos[0]+.15)/.65)*ease((3.35-Math.abs(pos[1]-pz))/.70),pavilionNear=pavilionWeight>0,seatDir=V(-Math.cos(angle)*Math.cos(pitch),Math.sin(pitch),Math.sin(angle)*Math.cos(pitch)),viewDir=B.Vector3.Lerp(dir,seatDir,mix).normalize(),aim=B.Vector3.Lerp(desiredTarget,V(player.position.x+pan[0],player.position.y+.68+pan[1],player.position.z+pan[2]),mix);let target=sweep(anchor,aim),eye=sweep(target,target.add(viewDir.scale(rad)));
 if(pavilionNear&&B.Vector3.Distance(eye,target)<rad*.72){let best=B.Vector3.Distance(eye,target);for(const a of [-Math.PI/2,-1.20,-1.95,Math.PI/2,Math.PI,0]){const q=sweep(target,target.add(V(Math.sin(a)*Math.cos(pitch),Math.sin(pitch),Math.cos(a)*Math.cos(pitch)).scale(rad)));const d=B.Vector3.Distance(q,target);if(d>best+.15){eye=q;best=d}}}
 if(B.Vector3.Distance(eye,target)<.30){for(const a of [Math.PI/2,-Math.PI/2,Math.PI]){const q=sweep(target,target.add(V(Math.sin(angle+a)*.8,.35,Math.cos(angle+a)*.8)));if(B.Vector3.Distance(q,target)>B.Vector3.Distance(eye,target))eye=q}}
-if(pavilionNear&&cameraAudit&&!blocked(camera.position)){const candidate=B.Vector3.Lerp(camera.position,eye,smooth(8,dt)),safe=sweep(camera.position,candidate);if(B.Vector3.Distance(safe,candidate)<.08&&B.Vector3.Distance(safe,target)>1.65&&B.Vector3.Distance(sweep(target,safe),safe)<.08)eye=safe}
-camera.position.copyFrom(eye);camera.setTarget(target);const forward=target.subtract(eye).normalize(),depth=Math.max(.2,B.Vector3.Dot(player.position.add(V(0,.70,0)).subtract(eye),forward)),refDepth=Math.max(1.6,rad-1.25),compensated=2*Math.atan(Math.tan(baseFov/2)*refDepth/Math.max(1.45,depth));// Preserve the local projection scale through the old hard x=.8 boundary.
+// A collision-safe chord can still pass too close to the player. Check actual optical depth
+// before accepting smoothing, not merely target distance. Keep the existing 1.48 rad lens cap.
+const refDepth=Math.max(1.6,rad-1.25),localScale=1/(refDepth*Math.tan(baseFov/2)),focus=player.position.add(V(0,.70,0)),depthAt=q=>B.Vector3.Dot(focus.subtract(q),target.subtract(q).normalize()),localGuard=pavilionNear||pavilionScale!==null,heldScale=pavilionScale??cameraAudit?.scaleProxy??localScale,minOpticalDepth=1.025/(Math.max(.001,heldScale)*Math.exp(-.24*dt)*Math.tan(1.48/2));
+const safeEye=q=>!blocked(q)&&B.Vector3.Distance(q,target)>1.65&&B.Vector3.Distance(sweep(target,q),q)<.008;
+const usable=q=>safeEye(q)&&depthAt(q)>=minOpticalDepth;
+let depthGuardUsed=false;
+if(localGuard&&cameraAudit&&!blocked(camera.position)){
+ const desired=eye.clone(),candidate=B.Vector3.Lerp(camera.position,desired,smooth(8,dt)),safe=sweep(camera.position,candidate);
+ if(B.Vector3.Distance(safe,candidate)<.008&&usable(safe))eye=safe;
+ else if(usable(desired))eye=desired;
+ else if(usable(camera.position)){eye=camera.position.clone();depthGuardUsed=true}
+}
+if(localGuard&&!usable(eye)){
+ depthGuardUsed=true;
+ // Only on infeasible optical depth: choose a swept, unobstructed orbit with enough
+ // projection distance, preferring the previous visible viewpoint over a crossing chord.
+ const origin=cameraAudit?camera.position.clone():eye.clone();let best=null,bestCost=Infinity,bestDepth=-Infinity,fallback=eye;
+ for(const p of [pitch,.17,.35])for(let i=0;i<24;i++){
+   const a=angle+i*Math.PI/12,q=sweep(target,target.add(V(Math.sin(a)*Math.cos(p),Math.sin(p),Math.cos(a)*Math.cos(p)).scale(rad)));
+   if(!safeEye(q))continue;const d=depthAt(q);if(d>bestDepth){bestDepth=d;fallback=q}
+   if(d<minOpticalDepth)continue;const cost=B.Vector3.Distance(q,origin)+.20*B.Vector3.Distance(q,eye);
+   if(cost<bestCost){bestCost=cost;best=q}
+ }
+ eye=best||fallback;
+}
+camera.position.copyFrom(eye);camera.setTarget(target);const depth=Math.max(.2,depthAt(eye));// Preserve the local projection scale through the old hard x=.8 boundary.
 // Continue a bounded-rate exit blend until the normal orbit scale is recovered; never bypass collision.
 const baseScale=1/(depth*Math.tan(baseFov/2)),restScale=1/(refDepth*Math.tan(baseFov/2)),wantedScale=baseScale+(restScale-baseScale)*pavilionWeight;
 if(pavilionNear||pavilionScale!==null){if(pavilionScale===null)pavilionScale=cameraAudit?.scaleProxy??wantedScale;const delta=Math.log(wantedScale/Math.max(.001,pavilionScale));pavilionScale*=Math.exp(clamp(delta,-.24*dt,.24*dt));camera.fov=clamp(2*Math.atan(1/(depth*pavilionScale)),.34,1.48);if(!pavilionNear&&Math.abs(Math.log(wantedScale/pavilionScale))<.003){pavilionScale=null;camera.fov=baseFov}}else camera.fov=baseFov;
-cameraAudit={position:eye.asArray(),target:target.asArray(),blocked:blocked(eye),distance:B.Vector3.Distance(eye,target),fov:camera.fov,depth,scaleProxy:1/(depth*Math.tan(camera.fov/2)),pavilionNear,pavilionWeight,scaleBlending:pavilionScale!==null};
+cameraAudit={position:eye.asArray(),target:target.asArray(),blocked:blocked(eye),distance:B.Vector3.Distance(eye,target),fov:camera.fov,depth,scaleProxy:1/(depth*Math.tan(camera.fov/2)),pavilionNear,pavilionWeight,scaleBlending:pavilionScale!==null,depthGuardUsed,minOpticalDepth:localGuard?minOpticalDepth:null};
 const label=zone();if(label!==location){location=label;$('location').textContent=label}const start=performance.now();scene.render();lastMS=performance.now()-start;frames++;raf=requestAnimationFrame(frame)}
 const gl=engine._gl;const all=()=>[...staticMeshes,...dynamicMeshes,...journeyMeshes,...horseMeshes];
 window.realmState=()=>({id:'autumn',camera:cameraAudit,seated,seatAvailable:seatAvailable(),seat:seated?{top:seat.top,position:player.position.asArray(),legs:sittingLegs.every(q=>q.mesh.isEnabled()),mode:seatMode,progress:seatProgress,blend:seatBlend}:null,frames,clock,position:[...pos],velocity:[...vel],walkable:walkable(...pos),surface:height(...pos),playerY:player.position.y,radius,clearance:groundGap(...pos),sky,angle,pitch,zoom,targetZoom,pan:[...pan],joystick,stick:[...stick],dream,location,layout:platform.layout,webGL:engine.webGLVersion,glError:gl.getError(),envTriangles:all().reduce((n,m)=>n+m.getTotalIndices()/3,0),meshCount:scene.meshes.length,playerParts:parts.length,effect:effectState(),reduced,raf:[...rafSamples]});
