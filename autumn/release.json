@@ -1,37 +1,45 @@
 {
   "world": "autumn",
-  "stage": "WORLD V GENESIS FINAL · 枫径寻秋",
-  "candidate": "4ce1f4315787fe7abb75858e43f981cb95b9f3c4",
-  "verified_ci": 48740120195,
-  "preview_artifact": 16499235233,
-  "preview_zip_sha256": "582167747eaf06916c36ca2187b3c486284dab3dfbc2cd8ca9f5fe6cf8bf2e9d",
+  "stage": "WORLD V LONG ROAD I FINAL · 古道天涯",
+  "candidate": "bd2e35b43d0b0588ce8422d96f459d1a464a6ba5",
+  "verified_ci": 48744691367,
+  "preview_artifact": 16500766407,
+  "preview_zip_sha256": "ac371e548849a546df5e8ccbe98d4e58de235b0e3613b7c17ac79905458aac52",
   "evidence": {
-    "artifact": 16498154960,
-    "zip_sha256": "8b76e20bb08ea28ed0a1030ae68ba1dcfb73fdb186281e89d117a28686c6cb47",
-    "screenshots": 10
+    "artifact": 16500901033,
+    "zip_sha256": "e5c679d137ba7916fb1f138f0729c2692feb8de5473f94e30aa749ba537c25bc",
+    "screenshots": 17
   },
-  "previous_publisher": "df3392ce88f128bf314a7268a658d7433ba66e2f",
-  "rollback_ref": "freeze/four-worlds-rain-lane-final",
+  "previous_publisher": "f7e8d1292c5c2685f98ff61e8f4dfe7e6864bf75",
+  "rollback_ref": "freeze/six-worlds-genesis-final",
   "status": "online_test_pending_human_acceptance",
   "files": {
-    "autumn/index.html": "bf70fc1dd09180273fb319875f09c4b969b24bb9cecc4e571c99967c6d3baa6b",
-    "autumn/boot.js": "74e442fa160917eba1c37e9e49963b4e54d4f79f1d03aaeaf8af4d6759ab5f0e",
-    "autumn/world.js": "4513906bbc113755a2d2d448c64b4990b730aa809386ddbe64b993963915299c",
-    "autumn/art-contract.json": "42f70d5b97a4416517e24e021d29b0e4a3e643a71137f7df9452038519ba4bbc"
+    "autumn/index.html": "23564dad290ef4a7fdd64959f33455454670743f6b98d73f325cc3e5e4200dd8",
+    "autumn/boot.js": "8057b5fac180a7dc5da8c757e9deefe78907b06c412e3b8ee2e41ac96bf96ab2",
+    "autumn/world.js": "b861451b990287cb6553e9ccd070ee3825b34e324ced421c1a4f6edef47e9afc",
+    "autumn/art-contract.json": "d93c50332894bf0132edb3b05b3a7c302c329a22d328cb2c1a00b0af88d52732"
   },
   "independent": {
-    "environment_triangles": 59964,
-    "scene_meshes": 58,
-    "probes": 6561,
-    "walkable_probes": 964,
-    "unchanged_walkable_mask": true,
-    "movement_samples": 25,
+    "environment_triangles": 60642,
+    "scene_meshes": 115,
+    "probes": 17901,
+    "walkable_probes": 3193,
+    "movement_samples": 172,
     "contact_error": 1.3877787807814457e-17,
-    "minimum_proxy_margin": 1.318094429302283,
-    "leaf_response": 0.9238770170296754,
-    "pinch": 2.0264326434535715,
+    "minimum_proxy_margin": 1.3583925875514944,
+    "final_position": [
+      5.740451610319605e-8,
+      -41.92232761430548
+    ],
+    "longitudinal_travel": 47.92232761430548,
+    "geese": 7,
+    "formation_flight": 3.4997000000000043,
+    "call_count": 1,
+    "pcm_rms": 0.04352715121120907,
+    "pcm_peak": 0.16438552637908274,
+    "pinch": 1.8717052683129298,
     "resource_locks": 16,
     "shared_files": 20
   },
-  "art_decision": "Autumn trail red-gold canopies, leaf shapes, pavilion and layered distant silhouettes established. Simplified stylized terrain and trees, missing CJK in CI, actual phone and human aesthetic pending; no audio or inter-realm gates."
+  "art_decision": "Trial only: continuous autumn trail, old tree, crows, lean horse, V formation, distant smoke and sunset verified in actual views. River, horse and distant scenery stylized; end of path remains finite, CI Chinese font missing; audio is original synthesized bird-like call, not real field recording or measured speaker output. Physical phone pending."
 }

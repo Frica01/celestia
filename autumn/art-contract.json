@@ -62,5 +62,65 @@
       "images": 10
     },
     "newDecision": "pending new screenshots and necessary gates"
+  },
+  "longRoad": {
+    "baseline": "4ce1f4315787fe7abb75858e43f981cb95b9f3c4",
+    "feedback": [
+      "小道太短",
+      "枯藤老树昏鸦、古道凉亭瘦马",
+      "大漠孤烟直、长河落日圆",
+      "大雁人字起飞与鸟叫"
+    ],
+    "route": {
+      "oldZ": [
+        -8,
+        7
+      ],
+      "newZ": [
+        -43,
+        7
+      ],
+      "length": 50,
+      "width": "original 4m nominal corridor; blockers and original radius",
+      "infinite": false
+    },
+    "chapters": [
+      "枫林古道",
+      "古道西风",
+      "长河落日"
+    ],
+    "sound": "original local WebAudio synthesized bird-like call, not field recording; trusted interaction unlock, menu toggle, no reduced-motion launch, lifecycle cleanup",
+    "limits": "not infinite, not rideable horse, scenic river/desert outside walkable corridor; no new shared dependencies; visual and physical phone pending",
+    "gates": [
+      "previous gates retained",
+      "extended grid through -45",
+      "actual 48m travel",
+      "seven geese formation takeoff and actual call scheduling, finite PCM RMS",
+      "reduced motion and release",
+      "original budget 65000 triangles/200 meshes"
+    ],
+    "firstFailure": {
+      "candidate": "c94d7831a9daf9af9031e4377b553393d31d5bf8",
+      "ci": 48743335965,
+      "artifact": 16499951790,
+      "zip_sha256": "ade06964666d4b0b0b00ee196665ffffb0807fdd5275b18f50735ae4fb974e8f",
+      "triangles": 73350,
+      "meshCount": 115,
+      "reason": "actual renderer over original 65000 budget, initial position valid, zero errors, route not tested",
+      "fix": "keep exact .5 m triangulation across entire playable strip, reduce outer terrain grid, path overlay lateral samples, thin tube tessellation, distant dune/ridge grids; preserve original budget, terrain height and walkable functions, entire route and all animals/audio unchanged"
+    },
+    "secondFailure": {
+      "candidate": "28bcbd9c62bd3f4455f542dab18a804e53b86c9c",
+      "ci": 48743658867,
+      "artifact": 16500231312,
+      "sha256": "eff1638f5a8ee6a54959a804edd4876515f2d88c8344b7fbe8b0de53f3707f18",
+      "triangles": 60642,
+      "meshCount": 115,
+      "probes": 17901,
+      "walkable": 3193,
+      "samples": 8,
+      "reason": "first route target [0,2] was sampled at [0,1.9980014], final stop [0,1.7425376] exceeds unchanged .25m tolerance by .0074624m; no observed collision/GL/HTTP failure",
+      "fix": "test input controller slows earlier, release/settle and correct if needed, preserves final <.25 and sample clearance gates; gameplay byte-identical"
+    }
   }
 }
