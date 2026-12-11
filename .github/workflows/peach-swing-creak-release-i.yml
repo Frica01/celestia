@@ -1,0 +1,34 @@
+name: CELESTIA · SWING CREAK release integration
+on:
+  push:
+    branches: [experiment/peach-swing-creak-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 2b42efd875d524dadd50d60c0da98b092c485352 HEAD -- . ':!peach/world.js' ':!peach/swing.js' ':!peach/sound.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-swing-creak-release-i.cjs' ':!.github/workflows/peach-swing-creak-release-i.yml'
+      - run: |
+          git show d6370e7ac5588151a6f429e8e5e0870e0ce60ece:peach/world.js | cmp - peach/world.js
+          git show d6370e7ac5588151a6f429e8e5e0870e0ce60ece:peach/swing.js | cmp - peach/swing.js
+          git show d6370e7ac5588151a6f429e8e5e0870e0ce60ece:peach/sound.js | cmp - peach/sound.js
+          git show d6370e7ac5588151a6f429e8e5e0870e0ce60ece:peach/boot.js | cmp - peach/boot.js
+          git show d6370e7ac5588151a6f429e8e5e0870e0ce60ece:peach/index.html | cmp - peach/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-peach-swing-creak-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-swing-creak-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-swing-creak-release-i-evidence
+          path: evidence-peach-swing-creak-release-i/
