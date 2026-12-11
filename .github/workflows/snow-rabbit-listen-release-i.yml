@@ -1,0 +1,32 @@
+name: CELESTIA · RABBIT LISTEN release integration
+on:
+  push:
+    branches: [experiment/snow-rabbit-listen-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code e26625c830917782128d09eaaeacbe56757b54a6 HEAD -- . ':!snow/rabbit.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-rabbit-listen-release-i.cjs' ':!.github/workflows/snow-rabbit-listen-release-i.yml'
+      - run: |
+          git show f0e4a8a1cf21f059b34882bef787fcbf97b48ee8:snow/rabbit.js | cmp - snow/rabbit.js
+          git show f0e4a8a1cf21f059b34882bef787fcbf97b48ee8:snow/boot.js | cmp - snow/boot.js
+          git show f0e4a8a1cf21f059b34882bef787fcbf97b48ee8:snow/index.html | cmp - snow/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-snow-rabbit-listen-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-rabbit-listen-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-rabbit-listen-release-i-evidence
+          path: evidence-snow-rabbit-listen-release-i/
