@@ -28,7 +28,7 @@ function createPeachFish(B,scene,river){
   const target={quiet:.26,night:.25,scatter:1.45,rest:.35,roam:.65}[mode];speed+=(target-speed)*(1-Math.exp(-2.4*dt));const tailTarget=tailCalmEnabled&&!reduced?{quiet:.022,night:.024,scatter:.05,rest:.028,roam:.05}[mode]:.05;tailAmplitude+=(tailTarget-tailAmplitude)*(1-Math.exp(-3*dt));
   for(let i=0;i<fish.length;i++){
    const f=fish[i],q=f.q;if(!reduced)f.phase+=dt*speed*(1+.025*(i%3));const a=f.phase,span=1.03+.10*(i%3),lateral=.21+.025*(i%3),x=f.center+span*Math.cos(a),r=river(x),z=r.c+lateral*Math.sin(a)+.22*gather,vx=-span*Math.sin(a),vz=lateral*Math.cos(a)+.38*.46*Math.cos(x*.46)*vx;
-   q.position.set(x,-.225+.012*Math.sin(a*1.8+i)+.052*Math.abs(gather),z);q.rotation.y=Math.atan2(-vz,vx);
+   q.position.set(x,-.225+.012*Math.sin(a*1.8+i)+.035*Math.abs(gather),z);q.rotation.y=Math.atan2(-vz,vx);
    for(let j=f.tail;j<f.fin;j++){const b=j*3,w=clamp((-f.base[b]-.15*f.size)/(.12*f.size),0,1);f.p[b+2]=f.base[b+2]+w*tailAmplitude*f.size*Math.sin(a*9+j%2*.12)}
    // Keep both pectoral roots fixed, swing each existing triangular fin about its local X axis.
    const finAngle=finMotionEnabled&&!reduced?.12*Math.sin(a*7+i*.4):0;
