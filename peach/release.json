@@ -30,9 +30,9 @@
     16310666452
   ],
   "files": {
-    "peach/index.html": "eee22111c35c6fa7780b523d22748a17b8edf01902d422ad2fc715098006b967",
-    "peach/boot.js": "af48c3e05ceed86a14f42d74d27b4d28fddf5be41a3aa7f9e43801a3b293bd3f",
-    "peach/world.js": "5c40e15fdb99b0e0e50b0fd9f90af360138b2c9413a4743494acb3eb963bef80",
+    "peach/index.html": "cd3575c57c3b40e1a697e5144f23e86a14470a51c078bd5b5f883b7d1afead75",
+    "peach/boot.js": "674cbc347f05fd8044fb0f76e3ebdbb80bec2b5acdf1a563f855a9006b9f8f4f",
+    "peach/world.js": "f1b05c0fa518ae57c5f5392ce66992619298e2a55d2bab437ce284f98140bf32",
     "peach/sound.js": "807548af39e75e30c5bd21ec209480951cdd9a203d4299f8e1895809ab030bae",
     "peach/fish.js": "1771a7dee29ce66c8bd201d4dc78d3ec9f0546a94c1be6be8d199f712606c6d5",
     "peach/swing.js": "c7afa9ff8d2ecfd96a8a7b76f4125390792fa2c3366d4126dc788e0dcf7ae5f7"
@@ -620,5 +620,24 @@
       "snow/index.html": "977eec91b6f95f3c303bddb65a891f657af025c32a728f2d854b805edeba36f3"
     },
     "scope": "Independent 1440 coordinates, 21 emissions, ten tracks, stop/reduced controls. Integration real wheel/pan, day/night idle/walk/stop, slope .220740928 and original five footprint contacts max error 8.50e-8, 768 native coordinates max error 4.0736e-7, min vertical clearance .09, ten screenshot hashes verified and viewed relevant close-ups, three-world handoff, old journal, creek/fin/fox/lantern/ice/bird/rabbit preserved, two disposals once, zero JS/HTTP. Night powder visibly distinct, day subtle and square particle style retained; physical phone pending. Earlier wheel test failure retained."
+  },
+  "peach_door_glow_i_trial": {
+    "candidate": "3ea3d6a63a63c3c2511b2422ddc5eccdd716d4cb",
+    "verified_ci": 48697918453,
+    "feature_candidate": "57016ba661734276e5a20ded80cfab40c9384197",
+    "feature_ci": 48694547770,
+    "evidence_artifacts": [
+      16478008121,
+      16478484775
+    ],
+    "previous_publisher": "fa2bd8cd447f7e7a33fc262e11f727fc03e89404",
+    "rollback_ref": "release/snow-step-powder-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/world.js": "f1b05c0fa518ae57c5f5392ce66992619298e2a55d2bab437ce284f98140bf32",
+      "peach/boot.js": "674cbc347f05fd8044fb0f76e3ebdbb80bec2b5acdf1a563f855a9006b9f8f4f",
+      "peach/index.html": "cd3575c57c3b40e1a697e5144f23e86a14470a51c078bd5b5f883b7d1afead75"
+    },
+    "scope": "Independent 10 opening frames, 84 native color comparisons. Integration two 248-point actual route probes, 2.4x oblique camera, day/night opening and return, reduced motion, 54 native/shared color components and angles exact, two real portal destinations, original audio, journal, creek/fin/fox/snow powder/lantern/birds/ice preserved, seven screenshot hashes viewed, two scene/engine disposals once with zero audio loops/voices and JS/HTTP. Door glow visible but partially obscured by player; small detail, physical phone pending. Prior test failures preserved."
   }
 }

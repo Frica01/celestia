@@ -18,7 +18,7 @@
   },
   "union_files": {
     "index.html": "5c17f11a36f79d071e2603b5262279ba0b60dac2e4c302f590e29f07a1e57599",
-    "peach/index.html": "eee22111c35c6fa7780b523d22748a17b8edf01902d422ad2fc715098006b967",
+    "peach/index.html": "cd3575c57c3b40e1a697e5144f23e86a14470a51c078bd5b5f883b7d1afead75",
     "snow/index.html": "977eec91b6f95f3c303bddb65a891f657af025c32a728f2d854b805edeba36f3",
     "world-gates.js": "3661caf1bc48dd4e759606d920a854d7ab0899f996432268b783047160419349",
     "sw.js": "34190eb2933e9f6103ee3726e8344f3eef7c13aec2d0f05cbea801b5d095f7f5"
@@ -586,5 +586,24 @@
       "snow/index.html": "977eec91b6f95f3c303bddb65a891f657af025c32a728f2d854b805edeba36f3"
     },
     "scope": "Independent 1440 coordinates, 21 emissions, ten tracks, stop/reduced controls. Integration real wheel/pan, day/night idle/walk/stop, slope .220740928 and original five footprint contacts max error 8.50e-8, 768 native coordinates max error 4.0736e-7, min vertical clearance .09, ten screenshot hashes verified and viewed relevant close-ups, three-world handoff, old journal, creek/fin/fox/lantern/ice/bird/rabbit preserved, two disposals once, zero JS/HTTP. Night powder visibly distinct, day subtle and square particle style retained; physical phone pending. Earlier wheel test failure retained."
+  },
+  "peach_door_glow_i_trial": {
+    "candidate": "3ea3d6a63a63c3c2511b2422ddc5eccdd716d4cb",
+    "verified_ci": 48697918453,
+    "feature_candidate": "57016ba661734276e5a20ded80cfab40c9384197",
+    "feature_ci": 48694547770,
+    "evidence_artifacts": [
+      16478008121,
+      16478484775
+    ],
+    "previous_publisher": "fa2bd8cd447f7e7a33fc262e11f727fc03e89404",
+    "rollback_ref": "release/snow-step-powder-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/world.js": "f1b05c0fa518ae57c5f5392ce66992619298e2a55d2bab437ce284f98140bf32",
+      "peach/boot.js": "674cbc347f05fd8044fb0f76e3ebdbb80bec2b5acdf1a563f855a9006b9f8f4f",
+      "peach/index.html": "cd3575c57c3b40e1a697e5144f23e86a14470a51c078bd5b5f883b7d1afead75"
+    },
+    "scope": "Independent 10 opening frames, 84 native color comparisons. Integration two 248-point actual route probes, 2.4x oblique camera, day/night opening and return, reduced motion, 54 native/shared color components and angles exact, two real portal destinations, original audio, journal, creek/fin/fox/snow powder/lantern/birds/ice preserved, seven screenshot hashes viewed, two scene/engine disposals once with zero audio loops/voices and JS/HTTP. Door glow visible but partially obscured by player; small detail, physical phone pending. Prior test failures preserved."
   }
 }
