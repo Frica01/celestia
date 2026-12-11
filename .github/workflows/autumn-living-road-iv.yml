@@ -28,6 +28,11 @@ jobs:
           test "$(wc -c < autumn/crow.ogg)" = 41517
           sha256sum autumn/crow.ogg autumn/horse.glb
           test "$(git hash-object autumn/horse.glb)" = c93b598005fd4a6163f12782eeb31b10b6e4bc48
+          echo '16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098  autumn/crow.ogg' | sha256sum -c -
+          # Retain only this public-domain recording even if browser initialization fails.
+          mkdir -p evidence-autumn-living-road-iv
+          cp autumn/crow.ogg evidence-autumn-living-road-iv/crow.ogg
+          base64 -w 768 autumn/crow.ogg | sed 's/^/PUBLIC_CROW_BYTES:/'
       - run: node tools/test-autumn-living-road-iv.cjs
       - uses: actions/upload-artifact@v4
         if: always()

@@ -12,7 +12,8 @@
       "Eating",
       "Idle_2"
     ],
-    "mirrorConversion": "FBX2glTF; binary identical to pinned mirror, not verified against author's original archive"
+    "mirrorConversion": "FBX2glTF; binary identical to pinned mirror, not verified against author's original archive",
+    "sha256": "fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414"
   },
   "crow": {
     "creator": "Oona Räisänen (Mysid)",
@@ -22,6 +23,7 @@
     "sha1": "00b9e66823f733aae67918f4c4dd3cfe6c1d4a41",
     "bytes": 41517,
     "species": "hooded crow; actual recording in Finland with sparrows in background; not claim local Chinese species",
-    "status": "CI download required; not yet in repository; cannot publish until persisted"
+    "status": "CI48769673612 verified source download size, SHA1 and SHA256. Original binary archive missing on browser failure; preserve public bytes in evidence regardless of browser result. Not persisted until actual bytes recovered.",
+    "sha256": "16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098"
   }
 }

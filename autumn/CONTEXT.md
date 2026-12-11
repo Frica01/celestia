@@ -104,3 +104,7 @@
 
 ## LONG ROAD IV · 古道有情
 真人两项返修与新增五项已授权。保留篝火、七雁、50m纵向路及原操作；鸟鸣反馈后仅替换鸦鸣。实际取得并复制Quaternius CC0成熟GLB，固定镜像提交e47a86c，Git blob c93b5980逐字节同源，GLB 682356字节/2182面/13clips/1skin/无外链，原生Eating与Idle_2。三马实际导入和蒙皮25帧包围范围待验；不再几何拼接。鸦鸣用公有领域Oona Räisänen灰鸦原录音，容器直接下载失败，CI以来源SHA1+长度校验后本地解码；未持久化前禁止发布。既有亭迁到z-13.9并增加短入口及局部坐姿；流水高光连续移动；树冠/枝干/根/亭预合并实际AABB与相机目标、镜头双段扫掠；原50m长度不增加；为三马预算减少枫冠边缘装饰扇片5→2。保留原预算、手机操作、原篝火/雁动画。实际效果、音色、穿模与真机尚未通过；独立候选，不修改main/Skill/其他境，无Codex/付费API。
+
+
+## 古道有情首轮失败精准修复
+86949e732abed4e4052e74dd880dac09ad295bd0 / CI48769673612：真实鸦鸣下载与41517字节、SHA1 00b9e66823f733aae67918f4c4dd3cfe6c1d4a41通过，实测SHA256 16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098；马GLB SHA256 fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414。失败artifact16514716243 SHA256 a761820a71263123f4d2d64d2e3dfc5ec4cbaefb22f687cdb24932d68cc4093f已实际下载；无成功画面，ReferenceError: Cannot access 'location' before initialization。只修局部同名location遮蔽为window.location.href；增加原录音SHA256硬校验并随失败证据保留公开音频字节，方便后续持久入库。其余游戏源码、断言及预算不变，不重复成功CI，不改main/Skill，不部署。
