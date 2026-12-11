@@ -771,5 +771,24 @@
       "snow/index.html": "ec7424396c939e43aa6ea78f8cab27d6a41a4c9a21f82cb5c21b3b9a730832b4"
     },
     "scope": "Integrated original rabbit listening with blink, hops and snow audio; integration and both art runs succeeded. Four downloaded ZIPs including fox evidence independently checked; rabbit integration and side/north images 10/10 SHA256 match, zero reported JS/HTTP errors. North view shows subtle alternating ear tilts; side view obstructed by bamboo; no pixel-identical or physical phone claim. All three tested runtime blobs identical across the art candidates."
+  },
+  "peach_fox_welcome_i_trial": {
+    "candidate": "3035df561631d4143a2c6301da0a7cd4a736b317",
+    "verified_ci": 48715254128,
+    "feature_candidate": "972026968cc676593c09a97a00eefe60e65f24e5",
+    "feature_ci": 48712541178,
+    "evidence_artifacts": [
+      16486652458,
+      16488660463
+    ],
+    "previous_publisher": "9bc21f268098837fd31e65dad1d5b69b5998067d",
+    "rollback_ref": "release/snow-rabbit-listen-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/world.js": "0f176e0f7153725f0fb6940a23bf890850f7c01299abe29933c6938730662f45",
+      "peach/boot.js": "8069b7666687e242eaf1a052fcffe5bd8337cd34eff4039ab52ad6d16211a2f4",
+      "peach/index.html": "f0b7699b6431f73072b6ddddf2dcc9810af747aedf49134566704791423728c0"
+    },
+    "scope": "Integration 36 new and 30 control frames plus 6 states, 72 tail and 70 head comparisons independently exact, peak tail .499187 vs .200000, head .109385 vs -.05; paw height abs max .01. Five image hashes verified, 2.4x same angle/pitch, parking difference .08904; tail visible, subtle nod and partial canopy occlusion, not pixel-identical. Together/goodbye, leave, old journal, fish/ripple, snow rabbit listen/blink startup, three scene/engine disposals each once, zero JS/HTTP. Reduced motion independent evidence retained; physical phone pending."
   }
 }
