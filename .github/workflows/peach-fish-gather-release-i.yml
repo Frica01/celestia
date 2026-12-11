@@ -1,0 +1,32 @@
+name: CELESTIA · FISH GATHER release integration
+on:
+  push:
+    branches: [experiment/peach-fish-gather-release-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 23103aa3058f7073b47b1ae9f46d23c0cadb9f24 HEAD -- . ':!peach/fish.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-fish-gather-release-i.cjs' ':!.github/workflows/peach-fish-gather-release-i.yml'
+      - run: |
+          git show bcf219dc4932a7765e20656bfe1d6c8020ac6ab3:peach/fish.js | cmp - peach/fish.js
+          git show bcf219dc4932a7765e20656bfe1d6c8020ac6ab3:peach/boot.js | cmp - peach/boot.js
+          git show bcf219dc4932a7765e20656bfe1d6c8020ac6ab3:peach/index.html | cmp - peach/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/test-peach-fish-gather-release-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-fish-gather-release-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-fish-gather-release-i-evidence
+          path: evidence-peach-fish-gather-release-i/
