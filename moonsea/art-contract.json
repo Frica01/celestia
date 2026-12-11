@@ -1,0 +1,80 @@
+{
+  "id": "CELESTIA-WORLD-VI-GENESIS-I",
+  "title": "海上生明月",
+  "chapter": "月海初望",
+  "verse": "海上生明月，天涯共此时。",
+  "base": "dd5354affdc638698d0a1d89efb49d4cd5122231",
+  "shared": "unchanged frozen four-world publisher, locked original GLB/rig/Babylon/mobile resources; local copies of boot and controller adapted, no shared writes",
+  "design": "低视角礁岸、宽阔海平线、实际月体、程序化潮线和月光碎影（非真实反射）、近岸响应；陆地通行、水域禁止",
+  "start": [
+    0,
+    5.5
+  ],
+  "route": [
+    [
+      0,
+      2
+    ],
+    [
+      -3,
+      1
+    ],
+    [
+      3,
+      1
+    ]
+  ],
+  "budget": {
+    "envTriangles": 65000,
+    "meshes": 200
+  },
+  "gates": [
+    "actual mobile emulation WebGL2",
+    "locked assets",
+    "geometry and indices",
+    "actual input route and surface formula",
+    "6600+ bounds probes",
+    "three sky modes",
+    "pinch and reset",
+    "quiet",
+    "reduced",
+    "portrait",
+    "disposal",
+    "actual screenshot review"
+  ],
+  "limits": "first playable art sample; no audio, no gates to other realms, no live deployment, true phone pending",
+  "source": "original procedural geometry, reused original locked player and engine",
+  "decision": "pending actual screenshots and CI",
+  "artReview": {
+    "baseline": "f2c5354becc014c93cf59f99175cd894925909d3",
+    "ci": 48738840763,
+    "artifact": 16498675265,
+    "zip_sha256": "99fd8b2f7dd3acade57f4743c36ff91c0d520f81cbf935771d09aa28ac389396",
+    "technical": "pass",
+    "visual": "flat dark ocean, weak moonlight and repetitive rounded rocks",
+    "repair": "vertex-colored ocean surface, broader moving foam, denser stylized moonlight path, emissive moon with alpha halo and quiet stars, rock silhouettes and night palette; no water entry or route changes",
+    "prior": {
+      "triangles": 18042,
+      "meshes": 60,
+      "samples": 40,
+      "probes": 6561,
+      "walkable": 1725,
+      "images": 10
+    },
+    "newDecision": "pending new screenshots and necessary gates",
+    "refinementII": {
+      "candidate": "11659c2f87b72eec3ce51f95cb8e45a85129a466",
+      "ci": 48740140803,
+      "artifact": 16498352294,
+      "geometry": 27604,
+      "meshes": 85,
+      "probes": 6561,
+      "walkable": 1725,
+      "unchangedMask": true,
+      "frames": 33,
+      "images": 10,
+      "confirmed": "Moon visible, but reflection rectangular regular strips and dusk halo dark; all three actual waypoints response=0. Hold publication.",
+      "fix": "original soft alpha flecks instead of rigid bars, additive halo, tapered uneven foam, local player-followed near-shore crest with 4.4m onset/2.2m blend; retain water exclusion and unchanged walkable bounds, test entry/near/exit/reduced."
+    }
+  }
+}

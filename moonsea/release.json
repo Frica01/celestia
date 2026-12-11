@@ -1,0 +1,42 @@
+{
+  "world": "moonsea",
+  "stage": "WORLD VI GENESIS FINAL · 月华如水",
+  "candidate": "d98173f076fcf885df875941167394d94866f460",
+  "verified_ci": 48741163644,
+  "preview_artifact": 16499555345,
+  "preview_zip_sha256": "26af21713156ad14d510a35a1b273de7d694c227aaa12bfd74139d59231dd89b",
+  "evidence": {
+    "artifact": 16498911637,
+    "zip_sha256": "99a9b7ee0fbb3ffd0426c5b6793277bf5640794edf918ebd8f2dae8c6a022b7d",
+    "screenshots": 10
+  },
+  "previous_publisher": "994ac471b67c814786f81045b9c8f9211884d2ed",
+  "rollback_ref": "freeze/five-worlds-autumn-genesis",
+  "status": "online_test_pending_human_acceptance",
+  "files": {
+    "moonsea/index.html": "74ad8628c8a3867761fe791e52b05ac10e54a93482495d0c01c2fe17efc14533",
+    "moonsea/boot.js": "0cc14b8b2911ad47e79fce0b4db8849dc7db40af8aeed28c650ae77c5622b7d2",
+    "moonsea/world.js": "201f9666b1b6564026c2b57bd834dff4534a3c07541fcc7f7e34563ebc424cb1",
+    "moonsea/art-contract.json": "45a44a7c3f4b6799e29a75b2b1fabc59231210bd6f93508e9f390d3d7dcfe5b5"
+  },
+  "independent": {
+    "environment_triangles": 27632,
+    "scene_meshes": 99,
+    "probes": 6561,
+    "walkable_probes": 1725,
+    "unchanged_walkable_mask": true,
+    "movement_samples": 50,
+    "contact_error": 1.3877787807814457e-17,
+    "minimum_proxy_margin": 1.4122840541887807,
+    "near_responses": [
+      0.3431292403465263,
+      0.5224995178989258,
+      0.8133806068305253
+    ],
+    "leave_response": 0,
+    "pinch": 1.952022678495276,
+    "resource_locks": 16,
+    "shared_files": 20
+  },
+  "art_decision": "Trial only: irregular soft flecks visible, near shore response operational; flat coast, muted halo and sparse moonlight remain visually simple. No physical reflection, audio, or six-realm gates; actual phone and subjective acceptance pending."
+}
