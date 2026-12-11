@@ -1,0 +1,55 @@
+{
+  "id": "CELESTIA-WORLD-IV-REBIRTH-I",
+  "purpose": "实际Babylon.js独立水乡漫游第一样板",
+  "baseline": "56e9068830a9473204005ed36bfbfb54a536689c",
+  "scope": "原创环境与成熟角色/移动外壳复用",
+  "source": "原项目锁定的GLB/rig/engine；本轮原创程序化三维场景，不引入外部素材",
+  "playerBounds": {
+    "x": [
+      -8.65,
+      8.65
+    ],
+    "relativeCanalZ": [
+      -4.35,
+      4.45
+    ],
+    "bridge": "unchanged",
+    "note": "curved banks narrower, no enlargement of playable area"
+  },
+  "view": "低角度透视第三人称，沿水巷纵深取景；近处主角与屋檐/柳条、中景拱桥、远景河道与层叠屋脊。保持缩放/自由转动、减少动态和静心。",
+  "budget": {
+    "environmentTriangles": 65000,
+    "sceneMeshes": 200,
+    "rain": 112,
+    "glints": 14,
+    "rings": 5
+  },
+  "gates": {
+    "geometry": "finite, indices, actual mesh counts",
+    "movement": "real joystick walk, canal collision proxy, bridge height",
+    "art": "new real perspective screenshots arrival, curve, bridge, far shore, dusk/night, close-up and quiet; explicit human visual adoption",
+    "lifecycle": "real disposal, reduced motion, portrait, original journal bytes"
+  },
+  "limitations": [
+    "No new source audio yet",
+    "No riding boat or entering houses",
+    "No four-world gate or offline certification",
+    "Software WebGL and simulated mobile only",
+    "Artist and human phone acceptance pending"
+  ],
+  "artReview": {
+    "rejected": "56e9068830a9473204005ed36bfbfb54a536689c",
+    "ci": 48725947989,
+    "artifact": 16491184446,
+    "reason": "user rejects monotonous composition and view; technical pass is not aesthetic adoption",
+    "changes": "perspective, curved river, staggered dual banks, horse-head gables, arcade, willow ribbons, longitudinal misty hills",
+    "rebirthI": {
+      "candidate": "c6c6177691fb483ed03760e576f3912293a194a0",
+      "ci": 48726928663,
+      "artifact": 16491974003,
+      "technical": "pass",
+      "visual": "hold: empty side scenery, wall shadow acne, gable silhouette broken by roof overhang",
+      "fix": "outer courtyard scenery outside q=5.5, no playable extension; gable roof junction and wall shadow receivers only; original perspective, curve, route, effects, budgets retained"
+    }
+  }
+}

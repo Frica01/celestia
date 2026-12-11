@@ -1,0 +1,39 @@
+{
+  "world": "jiangnan",
+  "stage": "WORLD IV REBIRTH FINAL · 柳巷深处",
+  "candidate": "7ec83ea5ce9488734a2d4bff876e59cdd28916b5",
+  "verified_ci": 48729025636,
+  "preview_artifact": 16494381417,
+  "preview_zip_sha256": "abb58bc612c49573ee858c8839a273f36c9ec92cb10bb6168ec979946b8c9557",
+  "visual_evidence": {
+    "candidate": "340d22705ca14220cb77fce569d3fa2d0bc95c63",
+    "ci": 48731237758,
+    "artifact": 16494154234,
+    "zip_sha256": "b5d229428b67fa942be2b034642d2e7e74ee11569ebc95909e13b456b7a13ab7",
+    "screenshots": 9,
+    "reason": "original 11 screenshots generated; upload directory mismatch; separate evidence recovery unchanged runtime; no successful original CI rerun"
+  },
+  "previous_publisher": "c2bdeb977aa8767db1b1dcd18598d7bcab9235e6",
+  "rollback_ref": "freeze/three-worlds-final",
+  "status": "online_test_pending_human_acceptance",
+  "files": {
+    "jiangnan/index.html": "83c1357751c022ed44c6f00f05982ab32dba403555fcca3002cecbca19bd4e10",
+    "jiangnan/boot.js": "4f43398538851deb82c1499bf22db7ea9db3ea5803dfed7af4a289593c05beb6",
+    "jiangnan/world.js": "8df4e59366ff7396785f27187cd2476271d280b48857b535ccd80ed7ceaceb16",
+    "jiangnan/art-contract.json": "1010dd6a7487b55159da9cf6aa1e7173c3c36d54002b38bd8c666e0c5f24bace"
+  },
+  "independent": {
+    "environment_triangles": 58202,
+    "scene_meshes": 69,
+    "probes": 3969,
+    "walkable_probes": 1484,
+    "unchanged_walkable_mask": true,
+    "movement_samples": 41,
+    "max_contact_error": 4.163336342344337e-17,
+    "bridge_surface": 0.8347319814107654,
+    "resource_locks": 16,
+    "old_public_files": 42,
+    "old_public_response_checks": 46
+  },
+  "art_decision": "Low perspective, two banks, curve, bridge, stepped gables and layered courtyards visibly established; wall striping removed in reviewed images. Water still stylized/simple and distant streets modest; trial only, human phone and aesthetic acceptance pending. CI Chinese fonts missing. No expanded playable area, no new gameplay."
+}
