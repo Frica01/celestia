@@ -1,0 +1,28 @@
+name: CELESTIA · LIVING DETAILS XVI · 雪团听风
+on:
+  push:
+    branches: [experiment/snow-rabbit-listen-i]
+permissions:
+  contents: read
+jobs:
+  rabbit-listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 23103aa3058f7073b47b1ae9f46d23c0cadb9f24 HEAD -- . ':!snow/rabbit.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-rabbit-listen-i.cjs' ':!.github/workflows/snow-rabbit-listen-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/rabbit.js && node --check tools/test-snow-rabbit-listen-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-rabbit-listen-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-rabbit-listen-i-evidence
+          path: evidence-snow-rabbit-listen-i/
