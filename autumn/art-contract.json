@@ -1,0 +1,48 @@
+{
+  "id": "CELESTIA-WORLD-V-GENESIS-I",
+  "title": "秋山如画",
+  "chapter": "枫径寻秋",
+  "verse": "停车坐爱枫林晚，霜叶红于二月花。",
+  "base": "dd5354affdc638698d0a1d89efb49d4cd5122231",
+  "shared": "unchanged frozen four-world publisher, locked original GLB/rig/Babylon/mobile resources; local copies of boot and controller adapted, no shared writes",
+  "design": "曲折秋径、枫林围合到山亭开敞、金红橙树冠、三层远山、落叶邻近响应；连续三角地面，树干代理",
+  "start": [
+    0,
+    6
+  ],
+  "route": [
+    [
+      0,
+      2
+    ],
+    [
+      -0.8,
+      -2
+    ],
+    [
+      0.4,
+      -6
+    ]
+  ],
+  "budget": {
+    "envTriangles": 65000,
+    "meshes": 200
+  },
+  "gates": [
+    "actual mobile emulation WebGL2",
+    "locked assets",
+    "geometry and indices",
+    "actual input route and surface formula",
+    "6600+ bounds probes",
+    "three sky modes",
+    "pinch and reset",
+    "quiet",
+    "reduced",
+    "portrait",
+    "disposal",
+    "actual screenshot review"
+  ],
+  "limits": "first playable art sample; no audio, no gates to other realms, no live deployment, true phone pending",
+  "source": "original procedural geometry, reused original locked player and engine",
+  "decision": "pending actual screenshots and CI"
+}
