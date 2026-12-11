@@ -13,13 +13,13 @@ function orb(name,x,y,z,sx,sy,sz,m,cast=false,seg=6){const q=B.MeshBuilder.Creat
 function custom(name,p,idx,material,cast=false,up=false){const n=[];B.VertexData.ComputeNormals(p,idx,n);if(up){let total=0;for(let i=1;i<n.length;i+=3)total+=n[i];if(total<0){for(let i=0;i<idx.length;i+=3)[idx[i+1],idx[i+2]]=[idx[i+2],idx[i+1]];B.VertexData.ComputeNormals(p,idx,n)}}const q=new B.Mesh(name,scene),v=new B.VertexData();v.positions=p;v.indices=idx;v.normals=n;v.applyToMesh(q);return group(q,material,cast)}
 function grid(name,rows,material,cast=false,up=true){const p=rows.flat(2),idx=[],w=rows[0].length;for(let j=0;j<rows.length-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i,b=a+1,c=a+w,d=c+1;idx.push(a,c,b,b,c,d)}return custom(name,p,idx,material,cast,up)}
 
-scene.fogMode=B.Scene.FOGMODE_EXP;scene.fogDensity=.027;scene.fogColor=C('#cfdbd5');
-const mats={water:mat('canal','#739e9a',.25,.06),bank:mat('wet-bank','#687e78',.13),paving:mat('wet-stone','#aab3a9',.18),paving2:mat('stone-joints','#929f97',.12),wall:mat('lime-plaster','#f2eee0',.02),base:mat('stone-plinth','#8a9690'),roof:mat('ink-tile','#4d6266',.07),edge:mat('tile-eave','#364e52'),wood:mat('old-cedar','#7c6b56'),dark:mat('dark-timber','#5c5046'),gold:mat('lantern-paper','#ffd18a',.02,.45),leaf:mat('willow','#7c9e75'),leaf2:mat('willow-light','#a1b48a'),trunk:mat('willow-bark','#837760'),hill:mat('distant-hill','#9aafa6',0,.15),hill2:mat('mist-hill','#b9c9c0',0,.22),glint:mat('water-silk','#c6dfd0',0,.32),boat:mat('boat-timber','#775e46'),awning:mat('boat-awning','#424e4b')};
+scene.fogMode=B.Scene.FOGMODE_EXP;scene.fogDensity=.012;scene.fogColor=C('#cfdbd5');
+const mats={water:mat('canal','#64938d',.25,.06),bank:mat('wet-bank','#687e78',.13),paving:mat('wet-stone','#aab3a9',.18),paving2:mat('stone-joints','#929f97',.12),wall:mat('lime-plaster','#f2eee0',.02),base:mat('stone-plinth','#8a9690'),roof:mat('ink-tile','#344a51',.07),edge:mat('tile-eave','#364e52'),wood:mat('old-cedar','#7c6b56'),dark:mat('dark-timber','#5c5046'),gold:mat('lantern-paper','#ffd18a',.02,.45),leaf:mat('willow','#7c9e75'),leaf2:mat('willow-light','#a1b48a'),trunk:mat('willow-bark','#837760'),hill:mat('distant-hill','#9aafa6',0,.15),hill2:mat('mist-hill','#b9c9c0',0,.22),glint:mat('water-silk','#c6dfd0',0,.32),boat:mat('boat-timber','#775e46'),awning:mat('boat-awning','#424e4b')};
 const canal=1.45,bridgeHalf=1.28,bridgeEnd=2.8,bridgePeak=.86,bridgeZ=z=>bridgePeak*Math.max(0,1-Math.abs(z)/bridgeEnd);
 function bridgeAt(x,z){return Math.abs(x)<bridgeHalf-.25&&Math.abs(z)<bridgeEnd}
 function height(x,z){return bridgeAt(x,z)?bridgeZ(z):0}
 function walkable(x,z){if(!Number.isFinite(x+z)||Math.abs(x)>8.65||z>5.05||z< -4.65)return false;if(Math.abs(z)<1.72&&!bridgeAt(x,z))return false;return true}
-function tube(name,points,radii,m,cast=false){return group(B.MeshBuilder.CreateTube(name,{path:points.map(p=>V(...p)),radiusFunction:i=>radii[i],tessellation:8,cap:B.Mesh.CAP_ALL},scene),m,cast)}
+function tube(name,points,radii,m,cast=false){return group(B.MeshBuilder.CreateTube(name,{path:points.map(p=>V(...p)),radiusFunction:i=>radii[i],tessellation:name==='tile-rib'?4:8,cap:B.Mesh.CAP_ALL},scene),m,cast)}
 // Broad canal and two pedestrian embankments. Far scenery lies outside the playable footprint.
 for(const side of [-1,1]){
 box('bank-foundation',0,-.39,side*5.05,30,.68,7.2,mats.bank);
