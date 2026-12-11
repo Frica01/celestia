@@ -1,0 +1,28 @@
+name: CELESTIA · LIVING DETAILS XIII · 秋千轻语
+on:
+  push:
+    branches: [experiment/peach-swing-creak-i]
+permissions:
+  contents: read
+jobs:
+  swing-creak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code cf159d311a816bdab2bf5d27cc065df5e10b3557 HEAD -- . ':!peach/world.js' ':!peach/swing.js' ':!peach/sound.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-swing-creak-i.cjs' ':!.github/workflows/peach-swing-creak-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/world.js && node --check peach/swing.js && node --check peach/sound.js && node --check tools/test-peach-swing-creak-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-swing-creak-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-swing-creak-i-evidence
+          path: evidence-peach-swing-creak-i/
