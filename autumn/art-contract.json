@@ -121,6 +121,17 @@
       "samples": 8,
       "reason": "first route target [0,2] was sampled at [0,1.9980014], final stop [0,1.7425376] exceeds unchanged .25m tolerance by .0074624m; no observed collision/GL/HTTP failure",
       "fix": "test input controller slows earlier, release/settle and correct if needed, preserves final <.25 and sample clearance gates; gameplay byte-identical"
+    },
+    "humanFeedbackII": {
+      "base": "bd2e35b43d0b0588ce8422d96f459d1a464a6ba5",
+      "onlinePublisher": "89238c5443ca8f370d8844583995318cb3bcae8a",
+      "feedback": "马儿穿模且像蚂蚁、孤烟改篝火、雁在高空飞、乌鸦叫声",
+      "horse": "continuous sculpted loft and rounded legs, actual authored vertex radius +.12m plus original player radius; sampled real skinned radius and actual edge push",
+      "fire": "single campfire, stones/logs and translucent rising smoke",
+      "geese": "permanently airborne 7 V formation, no takeoff state",
+      "crow": "existing two perched crows plus separate original locally synthesized rasping two-call buffer; no real recording",
+      "limits": "not rideable; no additional playable area; actual aesthetics and listening pending",
+      "gates": "retain 65000,200 meshes and actual 48m route, add horse contact samples, initial and route altitude, crow PCM/play invocation, reduced motion"
     }
   }
 }
