@@ -19,7 +19,7 @@
   "union_files": {
     "index.html": "5c17f11a36f79d071e2603b5262279ba0b60dac2e4c302f590e29f07a1e57599",
     "peach/index.html": "cd3575c57c3b40e1a697e5144f23e86a14470a51c078bd5b5f883b7d1afead75",
-    "snow/index.html": "977eec91b6f95f3c303bddb65a891f657af025c32a728f2d854b805edeba36f3",
+    "snow/index.html": "a32d4bd6bf64512a1c538528684fec7310d51595996941807fb62b1a5b9043a7",
     "world-gates.js": "3661caf1bc48dd4e759606d920a854d7ab0899f996432268b783047160419349",
     "sw.js": "34190eb2933e9f6103ee3726e8344f3eef7c13aec2d0f05cbea801b5d095f7f5"
   },
@@ -605,5 +605,24 @@
       "peach/index.html": "cd3575c57c3b40e1a697e5144f23e86a14470a51c078bd5b5f883b7d1afead75"
     },
     "scope": "Independent 10 opening frames, 84 native color comparisons. Integration two 248-point actual route probes, 2.4x oblique camera, day/night opening and return, reduced motion, 54 native/shared color components and angles exact, two real portal destinations, original audio, journal, creek/fin/fox/snow powder/lantern/birds/ice preserved, seven screenshot hashes viewed, two scene/engine disposals once with zero audio loops/voices and JS/HTTP. Door glow visible but partially obscured by player; small detail, physical phone pending. Prior test failures preserved."
+  },
+  "snow_window_welcome_i_trial": {
+    "candidate": "30d801611dbeb7b9a8eac9b4bb4937f3edb635da",
+    "verified_ci": 48698637992,
+    "feature_candidate": "5e115be4b6e1228bde27fe2fd60c61515b91c113",
+    "feature_ci": 48696905665,
+    "evidence_artifacts": [
+      16478839320,
+      16479549533
+    ],
+    "previous_publisher": "0387fab7eea394ad1a22c332e8561cd45d31991e",
+    "rollback_ref": "release/peach-door-glow-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/world.js": "07fdd681e728ae01fbc49dd60828d263fb824e3e372e4133d1a40311e586c816",
+      "snow/boot.js": "742a2aab086b254149cdd55d007c9fe4ec56ee85f7157881628974ae29408166",
+      "snow/index.html": "a32d4bd6bf64512a1c538528684fec7310d51595996941807fb62b1a5b9043a7"
+    },
+    "scope": "Independent successful distance and reduced motion evidence retained. Integration 2.4x close day/night and legacy night, 30 native/shared color comparisons and five distance targets exact, day .824814/night 1.214814/control .85/actual walk-away .852099, 36 powder emissions, 23 safe tracks max contact 2.75e-8, seven screenshot hashes viewed, three-world travel, journal and disposal. Visibly brighter near windows, near-white saturation and slightly different control position, no pixel-identical claim, phone pending."
   }
 }
