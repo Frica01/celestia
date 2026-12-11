@@ -385,5 +385,12 @@
       "repair": "Search safe radial interval satisfying fixed optical scale and lens limits, keep bearing and pitch. If impossible, limited parallel framing translation, test anchor to target hard ray and eye endpoint + hard ray. No additional geometry. Reduce already faded nearby canopy opacity to .065. Keep <6% actual projection gate and add feasibility and actual pitch constraints. User not asked to accept changed framing; fallback requires actual visual review.",
       "status": "pending"
     }
+  },
+  "compactJoystick": {
+    "base": "05798cf164569b102cb823d049869165409904e2",
+    "scope": "autumn only; separate from pending pavilion passage",
+    "zone": "logical stage x < min(32% width,220 CSS px), y >= max(58px,height-min(48% height,200px)); only pointerdown, retain capture and original joystick displacement/response; fixed mode unchanged",
+    "gates": "real CDP touch landscape/portrait/manual rotated landscape, outside upper-left and right-of-zone camera, continued drag across boundary, fixed control, two-finger gesture, cancel, geometry and resource locks",
+    "status": "pending CI and human device"
   }
 }
