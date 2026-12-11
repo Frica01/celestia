@@ -385,5 +385,13 @@
       "repair": "Search safe radial interval satisfying fixed optical scale and lens limits, keep bearing and pitch. If impossible, limited parallel framing translation, test anchor to target hard ray and eye endpoint + hard ray. No additional geometry. Reduce already faded nearby canopy opacity to .065. Keep <6% actual projection gate and add feasibility and actual pitch constraints. User not asked to accept changed framing; fallback requires actual visual review.",
       "status": "pending"
     }
+  },
+  "pavilionEntryHotfix": {
+    "base": "05798cf164569b102cb823d049869165409904e2",
+    "feedback": "真人反馈：现在直接进不去凉亭。旧中心线固定鼠标摇杆证明不覆盖真实手机斜向进入。",
+    "change": "柱子中心间距1.60→2.16m；实际石台宽2.10→2.36m，入口铺面宽1.82→2.24m；地面高度域与石台一致；原半径、柱碰撞代理、座椅、走路边界、相机算法和全部远景保持。",
+    "geometry": "same primitive counts, no budget increase; existing roof ellipse unchanged",
+    "gates": "retain complete pavilion camera/seat/gesture test; add ±0.30m off-center actual fixed/floating CDP touch entry and exit with real groundGap and physical surface; same 65000/200 budget; no full replay",
+    "status": "pending real browser and human phone"
   }
 }
