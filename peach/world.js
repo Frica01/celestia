@@ -149,7 +149,7 @@ for(const [x,z,s] of [[-6.1,-1.7,.72],[-5.85,2.6,.62],[5.95,2.65,.62],[.85,-5.15
 // Cottage: solid foundation, readable timber frame, curved pitched roof assembled from real surface rows.
 const hx=3,hz=-2.45;
 box('cottage-base',hx,.065,hz,2.34,.13,1.92,mats.stone,true);
-const portalEnabled=new URLSearchParams(window.location.search).get('portal')!=='0';
+const portalEnabled=new URLSearchParams(window.location.search).get('portal')!=='0',doorGlowEnabled=new URLSearchParams(window.location.search).get('doorGlow')!=='0';const doorGlowMat=portalEnabled&&doorGlowEnabled?mats.gold.clone('PEACH_DOOR_WARMTH'):mats.gold;
 const cottageWall=box('cottage-walls',hx,.77,hz,2.05,1.38,1.62,mats.wall,true);
 // Replace only the front face with four surrounding quads. Keep the other five box faces.
 if(portalEnabled){const p=Array.from(cottageWall.getVerticesData(B.VertexBuffer.PositionKind)),n=Array.from(cottageWall.getVerticesData(B.VertexBuffer.NormalKind)),uv=Array.from(cottageWall.getVerticesData(B.VertexBuffer.UVKind)),idx=Array.from(cottageWall.getIndices()),kept=[];let sign=0;
@@ -157,7 +157,7 @@ if(portalEnabled){const p=Array.from(cottageWall.getVerticesData(B.VertexBuffer.
  if(!sign||kept.length!==30)throw Error('cottage wall front');
  const quad=(x0,y0,x1,y1)=>{const i=p.length/3;p.push(x0,y0,.81,x1,y0,.81,x1,y1,.81,x0,y1,.81);n.push(0,0,1,0,0,1,0,0,1,0,0,1);uv.push(0,0,1,0,1,1,0,1);kept.push(...(sign>0?[i,i+1,i+2,i,i+2,i+3]:[i,i+2,i+1,i,i+3,i+2]))};
  quad(-1.025,-.69,-.545,.69);quad(-.115,-.69,1.025,.69);quad(-.545,-.69,-.115,-.59);quad(-.545,.13,-.115,.69);const vd=new B.VertexData();vd.positions=p;vd.normals=n;vd.uvs=uv;vd.indices=kept;vd.applyToMesh(cottageWall);
- const light=B.MeshBuilder.CreatePlane('cottage-portal-light',{width:.43,height:.72},scene);light.position.set(hx-.33,.54,hz+.795);light.rotation.y=Math.PI;group(light,mats.gold,false);
+ const light=B.MeshBuilder.CreatePlane('cottage-portal-light',{width:.43,height:.72},scene);light.position.set(hx-.33,.54,hz+.795);light.rotation.y=Math.PI;group(light,doorGlowMat,false);
 }
 for(const x of [-1,1])for(const z of [-1,1])box('cottage-post',hx+x*.99,.79,hz+z*.77,.13,1.45,.13,mats.trim,true);
 // Original dark backing becomes a four-strip frame, with the same outer dimensions.
@@ -227,7 +227,8 @@ $('peachDoorCancel').onclick=e=>{if(e.isTrusted&&!portalDeparting())closePortal(
 addEventListener('keydown',e=>{if(e.key==='Escape'&&portalOpen&&!portalDeparting()){e.preventDefault();closePortal()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!portalDeparting())closePortal()});
 addEventListener('celestia-layout-change',()=>{if(portalOpen&&!portalDeparting())closePortal()});
-function portalUpdate(dt){if(portalOpen&&!portalNear()&&!portalDeparting())closePortal();const goal=portalOpen?1:0;doorProgress=reduced?goal:clamp(doorProgress+Math.sign(goal-doorProgress)*Math.min(Math.abs(goal-doorProgress),dt/.72),0,1);const q=doorProgress*doorProgress*(3-2*doorProgress),a=q*70*Math.PI/180;cottageDoor.rotation.y=-a;cottageDoor.position.set(hingeX+.215*Math.cos(a),.54,hingeZ+.215*Math.sin(a));$('peachDoorOpen').hidden=portalOpen||!portalReady()||doorProgress>0;for(const id of ['peachDoor-home','peachDoor-snow'])$(id).disabled=!portalOpen||doorProgress<.999||portalDeparting()}
+function portalUpdate(dt){if(portalOpen&&!portalNear()&&!portalDeparting())closePortal();const goal=portalOpen?1:0;doorProgress=reduced?goal:clamp(doorProgress+Math.sign(goal-doorProgress)*Math.min(Math.abs(goal-doorProgress),dt/.72),0,1);const q=doorProgress*doorProgress*(3-2*doorProgress),a=q*70*Math.PI/180;if(doorGlowEnabled&&portalEnabled)doorGlowMat.emissiveColor=C('#f9d08b').scale((sky==='night'?.75:.18)+q*1.0);cottageDoor.rotation.y=-a;cottageDoor.position.set(hingeX+.215*Math.cos(a),.54,hingeZ+.215*Math.sin(a));$('peachDoorOpen').hidden=portalOpen||!portalReady()||doorProgress>0;for(const id of ['peachDoor-home','peachDoor-snow'])$(id).disabled=!portalOpen||doorProgress<.999||portalDeparting()}
+window.peachDoorGlowState=()=>({enabled:portalEnabled&&doorGlowEnabled,progress:doorProgress,sky,emissive:doorGlowMat.emissiveColor.asArray(),shared:mats.gold.emissiveColor.asArray(),name:doorGlowMat.name});
 window.peachPortalState=()=>({enabled:portalEnabled,near:portalNear(),open:portalOpen,progress:doorProgress,angle:cottageDoor.rotation.y,position:cottageDoor.position.asArray(),hinge:[hingeX,.54,hingeZ],triangles:cottageDoor.getTotalIndices()/3,walkable:walkable(hx,hz),doorCenter:[hx-.33,hz+.845],front:[hx-.33,hz+1.32,hz+1.62],meshCount:scene.meshes.length});
 window.peachPortalProbe=(x,z)=>({x,z,walkable:walkable(x,z),surface:height(x,z)});
 function frame(t){if(disposed)return;const dt=prev?Math.min(.1,(t-prev)/1000):0;if(prev){rafSamples.push(t-prev);if(rafSamples.length>120)rafSamples.shift()}prev=t;clock+=dt;angle+=(targetAngle-angle)*smooth(14,dt);pitch+=(targetPitch-pitch)*smooth(14,dt);zoom+=(targetZoom-zoom)*smooth(14,dt);pan=pan.map((v,i)=>v+(targetPan[i]-v)*smooth(14,dt));
