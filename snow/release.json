@@ -650,5 +650,25 @@
       "snow/index.html": "a32d4bd6bf64512a1c538528684fec7310d51595996941807fb62b1a5b9043a7"
     },
     "scope": "Independent successful distance and reduced motion evidence retained. Integration 2.4x close day/night and legacy night, 30 native/shared color comparisons and five distance targets exact, day .824814/night 1.214814/control .85/actual walk-away .852099, 36 powder emissions, 23 safe tracks max contact 2.75e-8, seven screenshot hashes viewed, three-world travel, journal and disposal. Visibly brighter near windows, near-white saturation and slightly different control position, no pixel-identical claim, phone pending."
+  },
+  "peach_bridge_steps_i_trial": {
+    "candidate": "1f1443c18b211df0932bc88d365cffd16ce86c21",
+    "verified_ci": 48699957719,
+    "feature_candidate": "f7d491636d76213ccad8d17ee024e920cdc9c6a1",
+    "feature_ci": 48698180815,
+    "evidence_artifacts": [
+      16480530999,
+      16481680521
+    ],
+    "previous_publisher": "a2a599f7efacf65a477a83fc81604f2ff2f3bed3",
+    "rollback_ref": "release/snow-window-welcome-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "peach/world.js": "ce1d16f31aa25f3927977e76eac9a5a8f01d7ba162263db4870037cd2c70887c",
+      "peach/sound.js": "114583a1fbf991aebb4d56fe7ce7443bdab88fac5785e8520c81502f1634ea97",
+      "peach/boot.js": "c548c9a38610f5edb31129a55380aad8ea943094631a59c05e16bc0f28b1b83e",
+      "peach/index.html": "f5ece6bf421673cee044240fed2005c2aca931b8858c7d677bad09cc5aa46e19"
+    },
+    "scope": "Original audio blob preserved; west 4/east 6 footsteps, 248 safe route probes, 4560 PCM exactly matches accepted source, native mix two 2048 samples RMS .01111249/.02458716, max peak .06431264, original door start 20640 samples and one cue, warm glow preserved, environment mute and stop, original five loops, disposal scene/engine once and zero loops/voices, four image hashes, no JS/HTTP errors. Human speaker listening pending. Prior east route failure retained."
   }
 }
