@@ -1,0 +1,28 @@
+name: CELESTIA · LIVING DETAILS XIV · 雪步相和
+on:
+  push:
+    branches: [experiment/snow-foot-sync-i]
+permissions:
+  contents: read
+jobs:
+  foot-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 2b42efd875d524dadd50d60c0da98b092c485352 HEAD -- . ':!snow/world.js' ':!snow/sound.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-foot-sync-i.cjs' ':!.github/workflows/snow-foot-sync-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check snow/world.js && node --check snow/sound.js && node --check tools/test-snow-foot-sync-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-foot-sync-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-foot-sync-i-evidence
+          path: evidence-snow-foot-sync-i/
