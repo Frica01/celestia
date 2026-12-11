@@ -19,7 +19,7 @@
   "union_files": {
     "index.html": "5c17f11a36f79d071e2603b5262279ba0b60dac2e4c302f590e29f07a1e57599",
     "peach/index.html": "eee22111c35c6fa7780b523d22748a17b8edf01902d422ad2fc715098006b967",
-    "snow/index.html": "c661049c3333a8dea4f38861cad303e7fa1429c4f2d0ed3ae9a015e4c549c00a",
+    "snow/index.html": "977eec91b6f95f3c303bddb65a891f657af025c32a728f2d854b805edeba36f3",
     "world-gates.js": "3661caf1bc48dd4e759606d920a854d7ab0899f996432268b783047160419349",
     "sw.js": "34190eb2933e9f6103ee3726e8344f3eef7c13aec2d0f05cbea801b5d095f7f5"
   },
@@ -567,5 +567,24 @@
       "peach/index.html": "eee22111c35c6fa7780b523d22748a17b8edf01902d422ad2fc715098006b967"
     },
     "scope": "Independent 50 frames, 540 native comparisons. Integration 46 frames 2.65s plus three states, 4704 actual transformed water ring vertices, minimum analytic bank clearance .182795, scale/alpha max error 1.11e-16, 2.399998x real wheel zoom, center/east approach and disappearance, fish rest/roam and original tail/fin, six screenshots verified and viewed, three-world transfer, old journal, fox/lantern/ice/bird/rabbit retained, two disposals once, zero loops and JS/HTTP. 44922 triangles. Visible ripple in close and normal view, physical phone pending."
+  },
+  "snow_step_powder_i_trial": {
+    "candidate": "85a8c10f168fb8770624e4800ec0c7a74078c280",
+    "verified_ci": 48694664608,
+    "feature_candidate": "b8fc54ed9b7011aa4c74183afc7973cfcb8adf0f",
+    "feature_ci": 48693405740,
+    "evidence_artifacts": [
+      16478461066,
+      16478308830
+    ],
+    "previous_publisher": "19b967ca2f0f0242c44e196540d30ddb11575bd7",
+    "rollback_ref": "release/peach-creek-ripple-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/world.js": "77f3c44e9256401c91d0e3783b6f2bc25070c3b9e19f4fd841debb83a0f5eb5a",
+      "snow/boot.js": "201e82d84eb972f9474205c8f44b9df5e071a9d09fe58cd6faf53cfec020d9e1",
+      "snow/index.html": "977eec91b6f95f3c303bddb65a891f657af025c32a728f2d854b805edeba36f3"
+    },
+    "scope": "Independent 1440 coordinates, 21 emissions, ten tracks, stop/reduced controls. Integration real wheel/pan, day/night idle/walk/stop, slope .220740928 and original five footprint contacts max error 8.50e-8, 768 native coordinates max error 4.0736e-7, min vertical clearance .09, ten screenshot hashes verified and viewed relevant close-ups, three-world handoff, old journal, creek/fin/fox/lantern/ice/bird/rabbit preserved, two disposals once, zero JS/HTTP. Night powder visibly distinct, day subtle and square particle style retained; physical phone pending. Earlier wheel test failure retained."
   }
 }
