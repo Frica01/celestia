@@ -14,7 +14,7 @@
       5.05
     ]
   },
-  "view": "正常正交镜头及近景，入口—河埠—拱桥—北岸",
+  "view": "正常5.7米正交半高、.50弧度俯仰、平滑随行；保留自由旋转、双指、平移、复位及近景，入口—河埠—桥—北岸；远景接续不扩大可玩范围",
   "budget": {
     "environmentTriangles": 65000,
     "sceneMeshes": 200,
@@ -34,5 +34,10 @@
     "No four-world gate or offline certification",
     "Software WebGL and simulated mobile only",
     "Artist and human phone acceptance pending"
-  ]
+  ],
+  "artReview": {
+    "previous": "bdcd62ddb2e4245db1827bf94c4e4edd814d321b",
+    "reason": "第三轮截图确认矩形沙盘、远景球形堆叠和主体过小；仅修取景、连续远景及地表拼接，沿用桥、建筑、船、雨及移动边界",
+    "budgetUnchanged": true
+  }
 }
