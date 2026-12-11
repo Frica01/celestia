@@ -1,45 +1,45 @@
 {
   "world": "autumn",
-  "stage": "WORLD V LONG ROAD I FINAL · 古道天涯",
-  "candidate": "bd2e35b43d0b0588ce8422d96f459d1a464a6ba5",
-  "verified_ci": 48744691367,
-  "preview_artifact": 16500766407,
-  "preview_zip_sha256": "ac371e548849a546df5e8ccbe98d4e58de235b0e3613b7c17ac79905458aac52",
+  "stage": "LONG ROAD II FINAL · 古道西风",
+  "candidate": "99b2785d537576f82162a22518223016b4ed81ff",
+  "verified_ci": 48759638522,
+  "preview_artifact": 16510831324,
+  "preview_zip_sha256": "481473a25796177cb87b3b6cb4e44a14cf3a80d700002a422286dc83a0dd8ff2",
   "evidence": {
-    "artifact": 16500901033,
-    "zip_sha256": "e5c679d137ba7916fb1f138f0729c2692feb8de5473f94e30aa749ba537c25bc",
-    "screenshots": 17
+    "artifact": 16511041291,
+    "zip_sha256": "ad2eada2ced4045604f29a4b51069c64c8f29e632a30367c35c4159f7901aec9",
+    "screenshots": 6
   },
-  "previous_publisher": "f7e8d1292c5c2685f98ff61e8f4dfe7e6864bf75",
-  "rollback_ref": "freeze/six-worlds-genesis-final",
+  "reused_full": {
+    "candidate": "b46871c83b48298f693e8c5d492653102c26dc80",
+    "ci": 48757243764,
+    "artifact": 16508002979,
+    "sha256": "5f011cc681b0c16bb8f2163e38b715476cc498cc82854927b231bb797799a052",
+    "samples": 124,
+    "horseEdgeSamples": 22,
+    "minimumGuaranteedRadialGap": 0.27095746372391805,
+    "travel": 47.968857409743755
+  },
+  "previous_publisher": "6d16c1760417aa24b2d18dec872bb042a2ded7bd",
+  "rollback_ref": "freeze/moonsea-living-sea-final",
   "status": "online_test_pending_human_acceptance",
   "files": {
-    "autumn/index.html": "23564dad290ef4a7fdd64959f33455454670743f6b98d73f325cc3e5e4200dd8",
-    "autumn/boot.js": "8057b5fac180a7dc5da8c757e9deefe78907b06c412e3b8ee2e41ac96bf96ab2",
-    "autumn/world.js": "b861451b990287cb6553e9ccd070ee3825b34e324ced421c1a4f6edef47e9afc",
-    "autumn/art-contract.json": "d93c50332894bf0132edb3b05b3a7c302c329a22d328cb2c1a00b0af88d52732"
+    "autumn/index.html": "ee5026e79ffc275f646c9859362b7c9838e757fb9300ef88b0581a1e353e756c",
+    "autumn/boot.js": "b543b23c3893dccd3b1e8d1ac89de28899f035b798b1fcd83772707acbb87fa3",
+    "autumn/world.js": "e196c36bb5da848fee2cc7c5669dc5a09886362571c8865687018da5caf1acaa",
+    "autumn/art-contract.json": "76a18b3f0da406821fc93b236fa4768ea7f093797d38bf946204277ea525cb19"
   },
   "independent": {
-    "environment_triangles": 60642,
-    "scene_meshes": 115,
+    "environment_triangles": 64898,
+    "scene_meshes": 128,
     "probes": 17901,
-    "walkable_probes": 3193,
-    "movement_samples": 172,
-    "contact_error": 1.3877787807814457e-17,
-    "minimum_proxy_margin": 1.3583925875514944,
-    "final_position": [
-      5.740451610319605e-8,
-      -41.92232761430548
-    ],
-    "longitudinal_travel": 47.92232761430548,
-    "geese": 7,
-    "formation_flight": 3.4997000000000043,
-    "call_count": 1,
-    "pcm_rms": 0.04352715121120907,
-    "pcm_peak": 0.16438552637908274,
-    "pinch": 1.8717052683129298,
-    "resource_locks": 16,
+    "walkable_probes": 3176,
+    "probe_records_identical": true,
+    "movement_samples": 82,
+    "changed_pixels": 62806,
+    "max_channel_delta": 71,
+    "restored_pixels_different": 0,
     "shared_files": 20
   },
-  "art_decision": "Trial only: continuous autumn trail, old tree, crows, lean horse, V formation, distant smoke and sunset verified in actual views. River, horse and distant scenery stylized; end of path remains finite, CI Chinese font missing; audio is original synthesized bird-like call, not real field recording or measured speaker output. Physical phone pending."
+  "art_decision": "Visible smoke in actual normal player shots and A/B/A diagnostic. Upper smoke dark and slightly stylized, not fluid simulation. Finite road; human device/audio/visual acceptance pending."
 }
