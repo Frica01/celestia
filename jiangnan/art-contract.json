@@ -1,0 +1,38 @@
+{
+  "id": "CELESTIA-WORLD-IV-GENESIS",
+  "purpose": "实际Babylon.js独立水乡漫游第一样板",
+  "baseline": "c2bdeb977aa8767db1b1dcd18598d7bcab9235e6",
+  "scope": "原创环境与成熟角色/移动外壳复用",
+  "source": "原项目锁定的GLB/rig/engine；本轮原创程序化三维场景，不引入外部素材",
+  "playerBounds": {
+    "x": [
+      -8.65,
+      8.65
+    ],
+    "z": [
+      -4.65,
+      5.05
+    ]
+  },
+  "view": "正常正交镜头及近景，入口—河埠—拱桥—北岸",
+  "budget": {
+    "environmentTriangles": 65000,
+    "sceneMeshes": 200,
+    "rain": 112,
+    "glints": 14,
+    "rings": 5
+  },
+  "gates": {
+    "geometry": "finite, indices, actual mesh counts",
+    "movement": "real joystick walk, canal collision proxy, bridge height",
+    "art": "actual screenshots day/dusk/night and detail",
+    "lifecycle": "real disposal, reduced motion, portrait, original journal bytes"
+  },
+  "limitations": [
+    "No new source audio yet",
+    "No riding boat or entering houses",
+    "No four-world gate or offline certification",
+    "Software WebGL and simulated mobile only",
+    "Artist and human phone acceptance pending"
+  ]
+}

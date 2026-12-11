@@ -1,0 +1,38 @@
+name: CELESTIA · WORLD IV · 烟雨江南 GENESIS
+on:
+  push:
+    branches: [experiment/world-iv-jiangnan-genesis]
+permissions:
+  contents: read
+jobs:
+  genesis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code c2bdeb977aa8767db1b1dcd18598d7bcab9235e6 HEAD -- . ':!jiangnan/**' ':!CONTEXT.md' ':!tools/test-jiangnan-genesis.cjs' ':!.github/workflows/jiangnan-genesis.yml'
+          node --check jiangnan/boot.js && node --check jiangnan/world.js && node --check tools/test-jiangnan-genesis.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-jiangnan-genesis.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jiangnan-genesis-evidence
+          path: evidence-jiangnan-genesis/
+      - run: |
+          mkdir -p jiangnan-preview
+          cp -r jiangnan assets vendor jiangnan-preview/
+          cp assets-lock.json rig.js game.js mobile.css icon.svg jiangnan-preview/
+          cp jiangnan/index.html jiangnan-preview/README-entry.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jiangnan-genesis-preview
+          path: jiangnan-preview/
