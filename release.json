@@ -19,7 +19,7 @@
   "union_files": {
     "index.html": "5c17f11a36f79d071e2603b5262279ba0b60dac2e4c302f590e29f07a1e57599",
     "peach/index.html": "eda013256d120352294f84500c06fa657539c7005e84686a0940d823e3fc5987",
-    "snow/index.html": "a556ece22e7a95ca228f22bd37ab549f069e72b2c4a4ff05f92188e63eb73355",
+    "snow/index.html": "2f75d1a1a540eef6b2d2872d789c607458378717089b64166ac90d069bfc6bbf",
     "world-gates.js": "3661caf1bc48dd4e759606d920a854d7ab0899f996432268b783047160419349",
     "sw.js": "34190eb2933e9f6103ee3726e8344f3eef7c13aec2d0f05cbea801b5d095f7f5"
   },
@@ -684,5 +684,26 @@
       "peach/index.html": "eda013256d120352294f84500c06fa657539c7005e84686a0940d823e3fc5987"
     },
     "scope": "Original 7680 PCM exact; integration 60 native ride frames 5.2329s, theta error 2.78e-17, zero sampled seat collisions, 240 joint contacts, three native source starts phase max 7.864deg, reduced motion zero phase/creak, original return pose and anchor; west 2 east 5 bridge cues, 248 safe route probes, door cue/start once, 6144 native mix samples RMS .017166/.026198/.025873 peak .069061, 7 screenshots verified/viewed, old journal, two disposals with zero loops/voices, no JS/HTTP. Headless font missing and physical phone listening pending."
+  },
+  "snow_foot_sync_i_trial": {
+    "candidate": "6fea4f72d571ed52548da8983f83f898aeccc51e",
+    "verified_ci": 48706253194,
+    "feature_candidate": "6202c1e14c32042eb080840022fd44e23dab1570",
+    "feature_ci": 48703980510,
+    "evidence_artifacts": [
+      16481618936,
+      16483932115,
+      16483723168
+    ],
+    "previous_publisher": "662748bba4483d3e70eceda9f477428084741dd7",
+    "rollback_ref": "release/peach-swing-creak-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/world.js": "2ccfa9e8c5d9110dac6952eec7f7e5caff2e5c9d4686413cd9a77c8ba7103e54",
+      "snow/sound.js": "5811f405199945644858195105b7728e27a469d8fb59dc9cf5d3baffe52f46d4",
+      "snow/boot.js": "577949a9313ba49db6e55c2bf0375d5ab3e3ed4987a85c14b47fe987207f6fd3",
+      "snow/index.html": "2f75d1a1a540eef6b2d2872d789c607458378717089b64166ac90d069bfc6bbf"
+    },
+    "scope": "Original 17280 PCM unchanged. First same-route integration showed 8/11/8 cues and .200s minimum sync spacing; comfort adjustment only sync gain .32 and .25s cooldown. Final 69 frames/141312 mix samples, 8/8/8 actual starts, measured sync min .249615s, gains .32 vs .38, native stance at start, 138 hearth gain/pan formula checks max 1.39e-17, 11 synced safe footprints max contact 1.15e-7, six loops, max two voices, reduced fallback and quiet/stop, old journal, three screenshot hashes, disposal once, zero JS/HTTP. Overall RMS still higher (.02068 vs .01820), paths slightly different, no subjective comfort claim; phone listening pending. Failed sampling evidence retained."
   }
 }
