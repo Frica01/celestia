@@ -196,3 +196,7 @@ CI48827136037实际失败，4图逐一SHA校验并目视仅马影，第一匹马
   "limits": "No real phone or visual acceptance yet. Conservative camera compensation not proof of all collision angles; water is stylized animated surface, not fluid solver. No horse geometry or crow file change. Original 65000/200 budget and 50m route. Tests pending."
 }
 正式冻结abb78d2/真人五项通过。四专项依赖驱动：坐姿精确复用桃源袍形/腿环/三段过渡，固定亭凳适配脚底接触，局部透视补偿而不改公共相机；三马原材质/网格/包围/碰撞不变，按源Muzzle真实低姿布置草尖并错峰；流水复用原水声循环与距离衰减，连续纹理和原河道；雁阵移开夕阳与烟上端柔化。新增流水声独立开关，原鸦鸣音量及资源不变。综合改变相机/坐姿/流水/动画时序需新候选回归，复用旧成功证据不重复旧CI。65000/200及50m门禁保持，其他境/main/Skill不改，无Codex/付费API。未发布。
+
+
+## 悠然自得 FINAL 首轮实景及测试路径修正
+24533615f21a6742c8c1675974e49397994666fd / CI48833264815 failure，已下载证据16549191824 SHA256 03730e5b4a531b965c16c6e5872d40f0f0b8e94819e3b29af09b2ec6f3bf78d4，7张记录截图逐一哈希一致并目视另1失败截图。63076面/176mesh，实际坐姿自然弯腿，袍底凳面间隙.00099999734m，双鞋地面.00400000372m；8组上座采样全部透视scaleProxy约.501252768且相机无阻挡，坐姿/旋转相机距离约5.6005/5.5994m。比例为相机投影尺度代理非人物实际屏幕像素；后续起身、草接触、流水、长路等未验。明确失败为脚本在静心HUD隐藏期间点击#viewReset超时，游戏errors=[]。仅测试路径改为从旋转坐姿直接点击可见起身按钮，离开亭后才复位，附加进出亭相机记录与逆向过渡采样；所有原断言保留，运行源码和缓存字节不变。复跑失败专项，不重复已成功CI，不额外开发、不修改main/Skill/其他境，无Codex/付费API。未发布。
