@@ -1,0 +1,29 @@
+name: CELESTIA · LIVING DETAILS XVIII · 风雪相迎
+on:
+  push:
+    branches: [experiment/snow-wind-welcome-i]
+permissions:
+  contents: read
+jobs:
+  wind-welcome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code bfe003585a01cf84b266c8d85144349737144a6f HEAD -- . ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!CONTEXT.md' ':!tools/test-snow-wind-welcome-i.cjs' ':!.github/workflows/snow-wind-welcome-i.yml'
+          node --check snow/world.js && node --check tools/test-snow-wind-welcome-i.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-snow-wind-welcome-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-wind-welcome-i-evidence
+          path: evidence-snow-wind-welcome-i/
