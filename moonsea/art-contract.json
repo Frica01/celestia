@@ -76,5 +76,44 @@
       "confirmed": "Moon visible, but reflection rectangular regular strips and dusk halo dark; all three actual waypoints response=0. Hold publication.",
       "fix": "original soft alpha flecks instead of rigid bars, additive halo, tapered uneven foam, local player-followed near-shore crest with 4.4m onset/2.2m blend; retain water exclusion and unchanged walkable bounds, test entry/near/exit/reduced."
     }
+  },
+  "livingSea": {
+    "baseline": "d98173f076fcf885df875941167394d94866f460",
+    "sourceCI": 48741163644,
+    "published": "f7e8d1292c5c2685f98ff61e8f4dfe7e6864bf75",
+    "feedback": "long coast, fish and leap+sound, moonlight, boat people, continuous small waves, sit on bench",
+    "coast": {
+      "oldWidth": 14.6,
+      "newWidth": 42,
+      "waterExclusion": "original shore+.82 and radius, added obstacle proxies",
+      "infinite": false
+    },
+    "art": "view-dependent moon road and soft flecks (not true reflection), rolling tapered crest sheets, three near-surface fish, two leaping fish with landing rings, slow rowboat/boatman+passenger, two bench sites with original toy rig local seated pose",
+    "sound": "local synthesized surf loop and splash, real browser AudioContext and analyser, user gesture unlock and mute, background suspend and disposal",
+    "gates": [
+      "original locked 16 resources,65000 triangles,200 meshes,WebGL2",
+      "long coast true joystick route, old near/leave, full original interaction",
+      "actual seated mesh contact and return to safe pre-seat position",
+      "actual fish leap and splash scheduling plus PCM and analyser",
+      "low motion, sky, disposal"
+    ],
+    "limits": "first candidate, no infinite streaming, not true underwater transparency/physical specular reflection, original toy seated articulation needs visual and device verification, no boat riding",
+    "visualRefinement": {
+      "candidate": "8887e4797fe17beef108f6d46da1a81a52fb12cd",
+      "ci": 48745262958,
+      "artifact": 16501047870,
+      "sha256": "a55c55edfb15038e141bfd04e6dc2c3c0ba5592736d974f1ffc59bd03f872868",
+      "triangles": 35213,
+      "meshes": 147,
+      "probes": 14985,
+      "walkable": 4856,
+      "samples": 228,
+      "confirmed": [
+        "visible shore end at x19.9",
+        "excessive camera shortening near bench and low rocks",
+        "moon reflection remains weak in real screenshots"
+      ],
+      "fix": "extend scenic land only to +/-38m, keep +/-21m playable; use actual conservative obstacle top in camera sweep; brighten and widen existing soft reflected light, no changes to sea life, seat pose, physics, audio or original gates"
+    }
   }
 }

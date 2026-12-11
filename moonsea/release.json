@@ -1,42 +1,48 @@
 {
   "world": "moonsea",
-  "stage": "WORLD VI GENESIS FINAL · 月华如水",
-  "candidate": "d98173f076fcf885df875941167394d94866f460",
-  "verified_ci": 48741163644,
-  "preview_artifact": 16499555345,
-  "preview_zip_sha256": "26af21713156ad14d510a35a1b273de7d694c227aaa12bfd74139d59231dd89b",
+  "stage": "LIVING SEA I FINAL · 月下听潮",
+  "candidate": "b991e80360548117056913924b8df377e47b39b7",
+  "verified_ci": 48746425159,
+  "preview_artifact": 16501630509,
+  "preview_zip_sha256": "a6e6d1757ce4680cf393990a8f33d55f21b3fadaa6dcb7e29167d17d41477e41",
   "evidence": {
-    "artifact": 16498911637,
-    "zip_sha256": "99a9b7ee0fbb3ffd0426c5b6793277bf5640794edf918ebd8f2dae8c6a022b7d",
-    "screenshots": 10
+    "artifact": 16501366346,
+    "zip_sha256": "8970ecfe12a2d2acd135a839cc9b63cfaee6e2772218d6c306772f0590decec8",
+    "screenshots": 16
   },
-  "previous_publisher": "994ac471b67c814786f81045b9c8f9211884d2ed",
-  "rollback_ref": "freeze/five-worlds-autumn-genesis",
+  "previous_publisher": "89238c5443ca8f370d8844583995318cb3bcae8a",
+  "rollback_ref": "freeze/autumn-long-road-final",
   "status": "online_test_pending_human_acceptance",
   "files": {
-    "moonsea/index.html": "74ad8628c8a3867761fe791e52b05ac10e54a93482495d0c01c2fe17efc14533",
-    "moonsea/boot.js": "0cc14b8b2911ad47e79fce0b4db8849dc7db40af8aeed28c650ae77c5622b7d2",
-    "moonsea/world.js": "201f9666b1b6564026c2b57bd834dff4534a3c07541fcc7f7e34563ebc424cb1",
-    "moonsea/art-contract.json": "45a44a7c3f4b6799e29a75b2b1fabc59231210bd6f93508e9f390d3d7dcfe5b5"
+    "moonsea/art-contract.json": "171c9b07694a68b26f405b75db2540d422de142f3ecb7950eafc79ee38b66a3f",
+    "moonsea/boot.js": "a6bfff1cb0f297c3b5a1258c0c6993d009151797bd1945e3a7789d9a27151626",
+    "moonsea/index.html": "4cccd52868185629e0a01f44e257ad23623e3fc35b682fa42cfc67c2f6c15025",
+    "moonsea/world.js": "2aea5e993c81be35b81848ae4f2dfd620718d8864ee0e0e806d9edea9d93c7ac"
   },
   "independent": {
-    "environment_triangles": 27632,
-    "scene_meshes": 99,
-    "probes": 6561,
-    "walkable_probes": 1725,
-    "unchanged_walkable_mask": true,
-    "movement_samples": 50,
+    "environment_triangles": 39021,
+    "scene_meshes": 147,
+    "probes": 14985,
+    "walkable_probes": 4856,
+    "unchanged_mask": true,
+    "movement_samples": 190,
     "contact_error": 1.3877787807814457e-17,
-    "minimum_proxy_margin": 1.4122840541887807,
-    "near_responses": [
-      0.3431292403465263,
-      0.5224995178989258,
-      0.8133806068305253
+    "minimum_proxy_margin": 0.2732692350379923,
+    "camera_distances": [
+      5.599999878520177,
+      5.599999878520177,
+      5.599999878520177
     ],
+    "pinch": 1.9312947590878695,
     "leave_response": 0,
-    "pinch": 1.952022678495276,
+    "seat_robe_gap": 2.2951598e-8,
+    "shoe_gap": 0.004000028938356215,
+    "jump_height": 1.153061799506176,
+    "splash_calls": 4,
+    "surf_rms": 0.027881859671831388,
+    "output_rms": 0.005272867177201891,
     "resource_locks": 16,
     "shared_files": 20
   },
-  "art_decision": "Trial only: irregular soft flecks visible, near shore response operational; flat coast, muted halo and sparse moonlight remain visually simple. No physical reflection, audio, or six-realm gates; actual phone and subjective acceptance pending."
+  "art_decision": "Trial; 42m finite coast, low camera no longer shortens at three end-route views, no land end visible at x19.9, view-relative stylized moonlight not physical mirror, seated robe/feet contact and fish/boat visible. CJK font missing on CI, sea remains simple stylized, synthetic sound actual browser output not human listening. Actual device pending."
 }
