@@ -1,0 +1,28 @@
+name: CELESTIA · LIVING DETAILS IX · 柴门暖意
+on:
+  push:
+    branches: [experiment/peach-door-glow-i]
+permissions:
+  contents: read
+jobs:
+  door-glow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 19b967ca2f0f0242c44e196540d30ddb11575bd7 HEAD -- . ':!peach/world.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-door-glow-i.cjs' ':!.github/workflows/peach-door-glow-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/world.js && node --check tools/test-peach-door-glow-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-door-glow-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-door-glow-i-evidence
+          path: evidence-peach-door-glow-i/
