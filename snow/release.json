@@ -28,12 +28,12 @@
     16288286030
   ],
   "files": {
-    "snow/index.html": "2f75d1a1a540eef6b2d2872d789c607458378717089b64166ac90d069bfc6bbf",
-    "snow/boot.js": "577949a9313ba49db6e55c2bf0375d5ab3e3ed4987a85c14b47fe987207f6fd3",
+    "snow/index.html": "ec7424396c939e43aa6ea78f8cab27d6a41a4c9a21f82cb5c21b3b9a730832b4",
+    "snow/boot.js": "f08c7f51455e8421614e4f0311df313bacf98b6652f9502348e14702c37c74b3",
     "snow/world.js": "2ccfa9e8c5d9110dac6952eec7f7e5caff2e5c9d4686413cd9a77c8ba7103e54",
     "snow/ice.js": "b2d023e66b8fd34587faa1763435468dfdb7969c7bdd936c72526e2b5a54c347",
     "snow/sound.js": "5811f405199945644858195105b7728e27a469d8fb59dc9cf5d3baffe52f46d4",
-    "snow/rabbit.js": "801f60ced3729a43f1422bd50b17b9eced4cd92f2da0a8a10020182212051979",
+    "snow/rabbit.js": "bc76bd10798f9ee5357b2bbb4e64aeda9f7ec5cb4260d16cdee4864fb6b5172c",
     "snow/tracks.js": "48b949bc356a3ffe95eec405819ef13003bf12759b900b9e54d49b501d0cba3b",
     "snow/vista.js": "fa01c0b7b0fad722997d54c857ccd5d2ca65e97885b4d481010161c4b9265b89"
   },
@@ -750,5 +750,26 @@
       "peach/index.html": "0b68b4054d673ccb25ef2077b17962ab0ffb3dcfdc178f650abcb1f0d68a929e"
     },
     "scope": "112 sampled frames plus six states. Independently recalculated 2124 fish positions, 8496 tail and 19116 fin components, max error 2.78e-17, min reported bank clearance .1657531, min upper bounding water margin .002000256. South/north offsets +.219982/- .219988, old/reduced zero, leave fades, original ripple enabled, six fish and old journal, one scene/engine disposal, zero JS/HTTP errors, five image hashes. Camera angles/pitch equal, zoom difference .001295, parking offset .07255 and fish phases differ; not pixel identical. Visible subtle shift, no extra upward displacement. Prior three-world and original sound evidence preserved, not rerun this integration. Phone pending."
+  },
+  "snow_rabbit_listen_i_trial": {
+    "candidate": "88218e3b579a8a7ae04de922da0ec5d7dfa47c35",
+    "verified_ci": 48712378000,
+    "feature_candidate": "f0e4a8a1cf21f059b34882bef787fcbf97b48ee8",
+    "feature_ci": 48707465308,
+    "evidence_artifacts": [
+      16484146972,
+      16485743059,
+      16486941690,
+      16486772749
+    ],
+    "previous_publisher": "e26625c830917782128d09eaaeacbe56757b54a6",
+    "rollback_ref": "release/peach-fish-gather-i-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "snow/rabbit.js": "bc76bd10798f9ee5357b2bbb4e64aeda9f7ec5cb4260d16cdee4864fb6b5172c",
+      "snow/boot.js": "f08c7f51455e8421614e4f0311df313bacf98b6652f9502348e14702c37c74b3",
+      "snow/index.html": "ec7424396c939e43aa6ea78f8cab27d6a41a4c9a21f82cb5c21b3b9a730832b4"
+    },
+    "scope": "Integrated original rabbit listening with blink, hops and snow audio; integration and both art runs succeeded. Four downloaded ZIPs including fox evidence independently checked; rabbit integration and side/north images 10/10 SHA256 match, zero reported JS/HTTP errors. North view shows subtle alternating ear tilts; side view obstructed by bamboo; no pixel-identical or physical phone claim. All three tested runtime blobs identical across the art candidates."
   }
 }
