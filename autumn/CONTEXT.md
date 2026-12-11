@@ -141,3 +141,16 @@ bd4a6456e39a7441cf6fdabaa25f2d13e42618ed / CI48773671656成功，证据165160096
 
 ## 三马定向诊断通过，正常动态镜头补证
 5ea3bf11cb36324ea8cf835b8340b08d95f656b3 / CI48825648616 success，证据16544866947 SHA256 3b423d5b7c3377bfcb6f01051f5af7f6d2c517140dd2d60fd134405cfcc9c77f，15张全部原始哈希复算、逐像素对比及目视：bay/rest/graze原材质无影子 A-B 差62047/33819/45864像素，A-restored差0/0/0；强制active差与原材质相同，24个mesh均正常active，不透明材质差62037/33803/45854。实际正常马身轮廓成立，偏自然低模非圆萌，实际动态变化9516坐标分量。62506面173mesh。定向图使用减少动态模式；此前普通动态玩家镜头仅见影子，未证实原因，仍需正常动态原玩家摇杆与旋转镜头下三马本体真实可见，不能用定向静态替代。只增独立普通动态镜头补证，运行文件零改变，不重复已成功整套CI或定向CI，不额外开发、不改main/Skill、无Codex/付费API。未发布。
+
+
+## 普通动态马儿消失根因与最小修复
+{
+  "base": "36e6f4a86439e4ef6aaf86528fcc7064a0a602c7",
+  "ci": 48827136037,
+  "evidence": 16544644067,
+  "sha256": "bf7b099e8f4451897ee9d58cd22a1eed8739406a4fa2d5699f9f1352590393cd",
+  "observed": "normal dynamic player camera, first horse 9810 changed coordinates, no active horse mesh, minimumWorld/maximumWorld near origin while actual horse root (3.85,-20.7); four actual shots verified; no JS errors, 71 valid movement samples",
+  "repair": "per primitive precompute local AABB union of all 25 original animation poses plus 5mm numerical pad; transform into world at creation; update vertex data without recreating extents and update world bounding info; no always-active bypass; actual world vertex containment at two live poses, real player view for three horses, archive raw coordinate arrays",
+  "status": "pending actual render verification; retain earlier successful geometry/collision/seat/audio/river and fixed-camera proof; no other runtime changes"
+}
+CI48827136037实际失败，4图逐一SHA校验并目视仅马影，第一匹马正常玩家镜头active=[]、9810顶点坐标分量变化、world bounds误在局部原点，实际马根节点远离原点；71移动样本无错误，62506面。只修动画顶点写入重置包围盒：预计算全部25帧局部包围并保持世界变换，不关闭剔除、不换模型/动画/材质/碰撞/相机。复跑失败普通动态专项并添加真实顶点包围断言和前后原始坐标，生成精确发布候选包；保留全部成功证据，不重复已成功CI，不改main/Skill及其他境。未发布。

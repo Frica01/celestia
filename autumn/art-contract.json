@@ -223,6 +223,15 @@
       "visualFailure": "21 actual screenshots verified: horse rendered like crossed rods, source normalized radius .35-.38 invalid; seated shot almost all player head despite robe/seat numerical contact. No publishing.",
       "repair": "evaluate exact GLTF skin from original source joints, weights, inverse bind and animation, independently confirmed first-pose source extent [1.41143467,4.82394746,5.67611276], bake 25 frames per clip and update vertex interpolation 12Hz; validate true dimensions and new proxy. Fixed seated west-side camera, actual clearance >2.5m. Persist exact verified crow bytes, no repeat external download. Other effects unchanged.",
       "limitations": "not a native live skeleton at runtime; baked original animation, interpolation quality and performance pending; camera conservative bounds, actual screenshots pending"
+    },
+    "livingRoadIVRenderRepair": {
+      "base": "36e6f4a86439e4ef6aaf86528fcc7064a0a602c7",
+      "ci": 48827136037,
+      "evidence": 16544644067,
+      "sha256": "bf7b099e8f4451897ee9d58cd22a1eed8739406a4fa2d5699f9f1352590393cd",
+      "observed": "normal dynamic player camera, first horse 9810 changed coordinates, no active horse mesh, minimumWorld/maximumWorld near origin while actual horse root (3.85,-20.7); four actual shots verified; no JS errors, 71 valid movement samples",
+      "repair": "per primitive precompute local AABB union of all 25 original animation poses plus 5mm numerical pad; transform into world at creation; update vertex data without recreating extents and update world bounding info; no always-active bypass; actual world vertex containment at two live poses, real player view for three horses, archive raw coordinate arrays",
+      "status": "pending actual render verification; retain earlier successful geometry/collision/seat/audio/river and fixed-camera proof; no other runtime changes"
     }
   }
 }
