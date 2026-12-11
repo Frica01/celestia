@@ -44,5 +44,23 @@
   ],
   "limits": "first playable art sample; no audio, no gates to other realms, no live deployment, true phone pending",
   "source": "original procedural geometry, reused original locked player and engine",
-  "decision": "pending actual screenshots and CI"
+  "decision": "pending actual screenshots and CI",
+  "artReview": {
+    "baseline": "53e55255c05cc742e89902864525fcdaf357d54c",
+    "ci": 48738828444,
+    "artifact": 16497887349,
+    "zip_sha256": "f5f48bf58861ad31176d05db65272b6e32208a54c992f3683d264e759af5a65d",
+    "technical": "pass",
+    "visual": "uniform spherical canopies and linear visual rhythm; dusk harsh yellow and distant layers weak",
+    "repair": "asymmetric lobed crown geometry and true lobed fallen leaves, side hill relief, varied canopy palette, lower viewing angle, more legible layered ridges and pavilion details; original walkable bounds and trunk placements retained",
+    "prior": {
+      "triangles": 45144,
+      "meshes": 56,
+      "samples": 25,
+      "probes": 6561,
+      "walkable": 964,
+      "images": 10
+    },
+    "newDecision": "pending new screenshots and necessary gates"
+  }
 }
