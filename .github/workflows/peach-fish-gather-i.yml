@@ -1,0 +1,28 @@
+name: CELESTIA · LIVING DETAILS XV · 游鱼亲岸
+on:
+  push:
+    branches: [experiment/peach-fish-gather-i]
+permissions:
+  contents: read
+jobs:
+  fish-gather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 662748bba4483d3e70eceda9f477428084741dd7 HEAD -- . ':!peach/fish.js' ':!peach/boot.js' ':!peach/index.html' ':!CONTEXT.md' ':!tools/test-peach-fish-gather-i.cjs' ':!.github/workflows/peach-fish-gather-i.yml'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check peach/fish.js && node --check tools/test-peach-fish-gather-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-peach-fish-gather-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-fish-gather-i-evidence
+          path: evidence-peach-fish-gather-i/
