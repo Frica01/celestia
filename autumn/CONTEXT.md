@@ -108,3 +108,24 @@
 
 ## 古道有情首轮失败精准修复
 86949e732abed4e4052e74dd880dac09ad295bd0 / CI48769673612：真实鸦鸣下载与41517字节、SHA1 00b9e66823f733aae67918f4c4dd3cfe6c1d4a41通过，实测SHA256 16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098；马GLB SHA256 fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414。失败artifact16514716243 SHA256 a761820a71263123f4d2d64d2e3dfc5ec4cbaefb22f687cdb24932d68cc4093f已实际下载；无成功画面，ReferenceError: Cannot access 'location' before initialization。只修局部同名location遮蔽为window.location.href；增加原录音SHA256硬校验并随失败证据保留公开音频字节，方便后续持久入库。其余游戏源码、断言及预算不变，不重复成功CI，不改main/Skill，不部署。
+
+
+## 古道有情视觉复验与精准修复
+{
+  "candidate": "ce2b9315f7c339d7d0f7bec6be2a81e365aa6717",
+  "ci": 48771826140,
+  "artifact": 16516062883,
+  "sha256": "5f69511904872b8cac1dfc22a64b68cf948fe2792bcc46d10a05a27b589a77d6",
+  "preview": 16515393456,
+  "previewSha256": "6e42b99adea3227ecc91627b5122c27864913845ebe1966ec25c8b5b04a07b7e",
+  "triangles": 62506,
+  "meshCount": 176,
+  "samples": 351,
+  "probes": 17901,
+  "walkable": 3243,
+  "travel": 47.92549373382288,
+  "visualFailure": "21 actual screenshots verified: horse rendered like crossed rods, source normalized radius .35-.38 invalid; seated shot almost all player head despite robe/seat numerical contact. No publishing.",
+  "repair": "evaluate exact GLTF skin from original source joints, weights, inverse bind and animation, independently confirmed first-pose source extent [1.41143467,4.82394746,5.67611276], bake 25 frames per clip and update vertex interpolation 12Hz; validate true dimensions and new proxy. Fixed seated west-side camera, actual clearance >2.5m. Persist exact verified crow bytes, no repeat external download. Other effects unchanged.",
+  "limitations": "not a native live skeleton at runtime; baked original animation, interpolation quality and performance pending; camera conservative bounds, actual screenshots pending"
+}
+鸦鸣原录音41517字节，SHA1/SHA256及Git blob 308520b15648dcf4430ffd1f00b4ee7cdeb7aba4 实际独立复算、从公开CI字节恢复并持久化，取消外部下载。原CI 21图均哈希一致，真实画面否决马儿畸形及坐姿镜头，原351移动、45顶靠、流水变化、录音解码调用、资源释放证据保留但新碰撞需重新验。独立CPU计算原GLB首姿三维尺寸与正常马身一致，直接导入异常原因范围为父级缩放/蒙皮变换；只换马源动画蒙皮适配及坐姿镜头，维持原50m、65000/200预算、篝火、雁阵、流水、真实鸦鸣与操作。未发布，未修改main/Skill，不用Codex/付费API。
