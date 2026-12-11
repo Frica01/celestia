@@ -154,3 +154,45 @@ bd4a6456e39a7441cf6fdabaa25f2d13e42618ed / CI48773671656成功，证据165160096
   "status": "pending actual render verification; retain earlier successful geometry/collision/seat/audio/river and fixed-camera proof; no other runtime changes"
 }
 CI48827136037实际失败，4图逐一SHA校验并目视仅马影，第一匹马正常玩家镜头active=[]、9810顶点坐标分量变化、world bounds误在局部原点，实际马根节点远离原点；71移动样本无错误，62506面。只修动画顶点写入重置包围盒：预计算全部25帧局部包围并保持世界变换，不关闭剔除、不换模型/动画/材质/碰撞/相机。复跑失败普通动态专项并添加真实顶点包围断言和前后原始坐标，生成精确发布候选包；保留全部成功证据，不重复已成功CI，不改main/Skill及其他境。未发布。
+
+
+## LONG ROAD V · 悠然自得
+{
+  "baseline": "201e3093c9fbb8c99d7f754f47217a85426d9464",
+  "publisher": "abb78d2d67468c3ad1c03aca39d12fa9029e0c0b",
+  "freeze": "freeze/autumn-living-road-iv-final",
+  "humanAccepted": [
+    "three horse silhouettes",
+    "horse collision",
+    "tree and camera collision",
+    "actual crow recording",
+    "mobile controls"
+  ],
+  "feedback": [
+    "seated pose differs from peach swing",
+    "horse eats without visible grass",
+    "player suddenly enlarges entering or leaving pavilion",
+    "water lacks flow",
+    "campfire/geese/sunset composition needs refinement"
+  ],
+  "tracks": {
+    "seat": {
+      "reuse": "peach/swing.js blob 04af7115fd49dd551e9a5c6d2980498f13eb25ac, exact unique robe morph and 3-ring capped legs, named bones and reversible ease transfer adapted to stationary seat; peach/world.js blob f518dc2dd48a73ce98c071e1e2a2cf0b066f15a0 uses orthographic projection, not copied directly into perspective autumn; use local safe orbit/FOV compensation",
+      "gates": "actual transfer phases, seated robe and shoes floor contact, normal orbit, restore walking buffers and position, no camera obstruction"
+    },
+    "grass": {
+      "reuse": "original 25 source Eating frames Muzzle material low vertices; exact locked horse GLB and collision envelope preserved; sparse three batched grass colors and differing phase offsets",
+      "gates": "actual low muzzle source tips and active mesh near grass contact in two live views"
+    },
+    "water": {
+      "reuse": "game.js blob 836ad25d4ee8cad32931d4c1c08177f7a257bfa2 createIslandAudio water synth 8s/22050 and .22s crossfade, source-distance stereo attenuation; new continuous tiled current texture and moving tapered streaks on original channel",
+      "gates": "real water texture offset, actual PCM output, reduced motion, separate mute, no map growth"
+    },
+    "composition": {
+      "decision": "shift seven geese left/up away from round sunset; soften upper smoke opacity only; fire and original bird audio/flight count unchanged",
+      "gates": "normal route and high V alignment, actual screenshot art review"
+    }
+  },
+  "limits": "No real phone or visual acceptance yet. Conservative camera compensation not proof of all collision angles; water is stylized animated surface, not fluid solver. No horse geometry or crow file change. Original 65000/200 budget and 50m route. Tests pending."
+}
+正式冻结abb78d2/真人五项通过。四专项依赖驱动：坐姿精确复用桃源袍形/腿环/三段过渡，固定亭凳适配脚底接触，局部透视补偿而不改公共相机；三马原材质/网格/包围/碰撞不变，按源Muzzle真实低姿布置草尖并错峰；流水复用原水声循环与距离衰减，连续纹理和原河道；雁阵移开夕阳与烟上端柔化。新增流水声独立开关，原鸦鸣音量及资源不变。综合改变相机/坐姿/流水/动画时序需新候选回归，复用旧成功证据不重复旧CI。65000/200及50m门禁保持，其他境/main/Skill不改，无Codex/付费API。未发布。

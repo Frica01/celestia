@@ -232,6 +232,44 @@
       "observed": "normal dynamic player camera, first horse 9810 changed coordinates, no active horse mesh, minimumWorld/maximumWorld near origin while actual horse root (3.85,-20.7); four actual shots verified; no JS errors, 71 valid movement samples",
       "repair": "per primitive precompute local AABB union of all 25 original animation poses plus 5mm numerical pad; transform into world at creation; update vertex data without recreating extents and update world bounding info; no always-active bypass; actual world vertex containment at two live poses, real player view for three horses, archive raw coordinate arrays",
       "status": "pending actual render verification; retain earlier successful geometry/collision/seat/audio/river and fixed-camera proof; no other runtime changes"
+    },
+    "leisureV": {
+      "baseline": "201e3093c9fbb8c99d7f754f47217a85426d9464",
+      "publisher": "abb78d2d67468c3ad1c03aca39d12fa9029e0c0b",
+      "freeze": "freeze/autumn-living-road-iv-final",
+      "humanAccepted": [
+        "three horse silhouettes",
+        "horse collision",
+        "tree and camera collision",
+        "actual crow recording",
+        "mobile controls"
+      ],
+      "feedback": [
+        "seated pose differs from peach swing",
+        "horse eats without visible grass",
+        "player suddenly enlarges entering or leaving pavilion",
+        "water lacks flow",
+        "campfire/geese/sunset composition needs refinement"
+      ],
+      "tracks": {
+        "seat": {
+          "reuse": "peach/swing.js blob 04af7115fd49dd551e9a5c6d2980498f13eb25ac, exact unique robe morph and 3-ring capped legs, named bones and reversible ease transfer adapted to stationary seat; peach/world.js blob f518dc2dd48a73ce98c071e1e2a2cf0b066f15a0 uses orthographic projection, not copied directly into perspective autumn; use local safe orbit/FOV compensation",
+          "gates": "actual transfer phases, seated robe and shoes floor contact, normal orbit, restore walking buffers and position, no camera obstruction"
+        },
+        "grass": {
+          "reuse": "original 25 source Eating frames Muzzle material low vertices; exact locked horse GLB and collision envelope preserved; sparse three batched grass colors and differing phase offsets",
+          "gates": "actual low muzzle source tips and active mesh near grass contact in two live views"
+        },
+        "water": {
+          "reuse": "game.js blob 836ad25d4ee8cad32931d4c1c08177f7a257bfa2 createIslandAudio water synth 8s/22050 and .22s crossfade, source-distance stereo attenuation; new continuous tiled current texture and moving tapered streaks on original channel",
+          "gates": "real water texture offset, actual PCM output, reduced motion, separate mute, no map growth"
+        },
+        "composition": {
+          "decision": "shift seven geese left/up away from round sunset; soften upper smoke opacity only; fire and original bird audio/flight count unchanged",
+          "gates": "normal route and high V alignment, actual screenshot art review"
+        }
+      },
+      "limits": "No real phone or visual acceptance yet. Conservative camera compensation not proof of all collision angles; water is stylized animated surface, not fluid solver. No horse geometry or crow file change. Original 65000/200 budget and 50m route. Tests pending."
     }
   }
 }

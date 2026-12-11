@@ -1,0 +1,46 @@
+name: CELESTIA · WORLD V · 秋山如画 · 悠然自得
+on:
+  push:
+    branches: [experiment/world-v-autumn-leisure-v]
+permissions:
+  contents: read
+jobs:
+  genesis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 201e3093c9fbb8c99d7f754f47217a85426d9464 HEAD -- . ':!autumn/**' ':!tools/test-autumn-leisure-v.cjs' ':!.github/workflows/autumn-leisure-v.yml'
+          node --check autumn/boot.js && node --check autumn/world.js && node --check tools/test-autumn-leisure-v.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Verify persisted local assets without external download
+        run: |
+          test "$(wc -c < autumn/crow.ogg)" = 41517
+          echo '00b9e66823f733aae67918f4c4dd3cfe6c1d4a41  autumn/crow.ogg' | sha1sum -c -
+          echo '16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098  autumn/crow.ogg' | sha256sum -c -
+          echo 'fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414  autumn/horse.glb' | sha256sum -c -
+          mkdir -p evidence-autumn-leisure-v
+          cp autumn/crow.ogg evidence-autumn-leisure-v/crow.ogg
+      - run: node tools/test-autumn-leisure-v.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autumn-leisure-v-evidence
+          path: evidence-autumn-leisure-v/
+          if-no-files-found: error
+      - run: |
+          mkdir -p autumn-preview
+          cp -r autumn assets vendor autumn-preview/
+          cp assets-lock.json rig.js game.js mobile.css icon.svg autumn-preview/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autumn-leisure-v-preview
+          path: autumn-preview/
