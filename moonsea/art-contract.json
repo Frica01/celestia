@@ -61,6 +61,20 @@
       "walkable": 1725,
       "images": 10
     },
-    "newDecision": "pending new screenshots and necessary gates"
+    "newDecision": "pending new screenshots and necessary gates",
+    "refinementII": {
+      "candidate": "11659c2f87b72eec3ce51f95cb8e45a85129a466",
+      "ci": 48740140803,
+      "artifact": 16498352294,
+      "geometry": 27604,
+      "meshes": 85,
+      "probes": 6561,
+      "walkable": 1725,
+      "unchangedMask": true,
+      "frames": 33,
+      "images": 10,
+      "confirmed": "Moon visible, but reflection rectangular regular strips and dusk halo dark; all three actual waypoints response=0. Hold publication.",
+      "fix": "original soft alpha flecks instead of rigid bars, additive halo, tapered uneven foam, local player-followed near-shore crest with 4.4m onset/2.2m blend; retain water exclusion and unchanged walkable bounds, test entry/near/exit/reduced."
+    }
   }
 }

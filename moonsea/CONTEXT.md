@@ -22,3 +22,21 @@
   "newDecision": "pending new screenshots and necessary gates"
 }
 原首轮成功CI不重跑；新候选必要专项。初轮地面误差1.39e-17（公式代理，不等于脚底全面验证）、16资源锁、三天色、双指、静心、低动态、模拟竖屏、释放通过，十图哈希独立核验。真实设备/中文字体及整体艺术未最终验收；原四境、公共文件、其他轨、main、Skill不修改，不部署。
+
+
+## GENESIS II 实证及局部修正
+{
+  "candidate": "11659c2f87b72eec3ce51f95cb8e45a85129a466",
+  "ci": 48740140803,
+  "artifact": 16498352294,
+  "geometry": 27604,
+  "meshes": 85,
+  "probes": 6561,
+  "walkable": 1725,
+  "unchangedMask": true,
+  "frames": 33,
+  "images": 10,
+  "confirmed": "Moon visible, but reflection rectangular regular strips and dusk halo dark; all three actual waypoints response=0. Hold publication.",
+  "fix": "original soft alpha flecks instead of rigid bars, additive halo, tapered uneven foam, local player-followed near-shore crest with 4.4m onset/2.2m blend; retain water exclusion and unchanged walkable bounds, test entry/near/exit/reduced."
+}
+真实artifact SHA256 198773674ca5ae32bfd37f63c784734f637740b97ab9dcb98a88c4e5a202a66e；10图哈希逐一复算，33移动样本地面公式误差1.39e-17，双指1.991852，原16锁与释放通过。仅修确认问题，新增实际走近/离开/减动态反馈断言，不扩可玩区；原成功CI不重跑、新候选必要专项。未发布，不改其他境、公共文件、main、Skill，不使用Codex/付费API。
