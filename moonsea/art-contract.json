@@ -44,5 +44,23 @@
   ],
   "limits": "first playable art sample; no audio, no gates to other realms, no live deployment, true phone pending",
   "source": "original procedural geometry, reused original locked player and engine",
-  "decision": "pending actual screenshots and CI"
+  "decision": "pending actual screenshots and CI",
+  "artReview": {
+    "baseline": "f2c5354becc014c93cf59f99175cd894925909d3",
+    "ci": 48738840763,
+    "artifact": 16498675265,
+    "zip_sha256": "99fd8b2f7dd3acade57f4743c36ff91c0d520f81cbf935771d09aa28ac389396",
+    "technical": "pass",
+    "visual": "flat dark ocean, weak moonlight and repetitive rounded rocks",
+    "repair": "vertex-colored ocean surface, broader moving foam, denser stylized moonlight path, emissive moon with alpha halo and quiet stars, rock silhouettes and night palette; no water entry or route changes",
+    "prior": {
+      "triangles": 18042,
+      "meshes": 60,
+      "samples": 40,
+      "probes": 6561,
+      "walkable": 1725,
+      "images": 10
+    },
+    "newDecision": "pending new screenshots and necessary gates"
+  }
 }
