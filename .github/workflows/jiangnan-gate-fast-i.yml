@@ -1,0 +1,33 @@
+name: CELESTIA · Jiangnan validated site fast path
+on:
+  push:
+    branches: [experiment/jiangnan-gate-fast-i]
+permissions:
+  contents: read
+jobs:
+  gates:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ['jiangnan']
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 1cfe434c16902b2b3a9d0bc61328eb3c4bf7e1f9 HEAD -- . ':!world-gates.js' ':!tools/test-world-union-final.cjs' ':!design/JIANGNAN-GATE-FAST-I.md' ':!.github/workflows/jiangnan-gate-fast-i.yml'
+          node --check world-gates.js && node --check sw.js && node --check tools/test-world-union-final.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-union-final.cjs '${{ matrix.scope }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jiangnan-gate-fast-evidence
+          path: evidence-world-union-final-*/
