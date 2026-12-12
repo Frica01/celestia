@@ -311,3 +311,66 @@ b991e80360548117056913924b8df377e47b39b7/CI48746425159成功，真实截图16张
 
 ## WORLD SOUL I · 天地有情 · A/B测试发布
 基线 343fe66757fd2cef8c5e27233c395f5ba17fe201 已冻结 freeze/autumn-free-roam-final，真人五项确认。A海天无垠 74fd2aecfa44fecca7b97b5ec7852dde4e540d69/CI48930518119/证据16597423316/预览16597537999；B雨落檐前 d02f35dec7f0bb0fb705cd14bb9ddf0f8a79f300/CI48930528053/证据16597143361/预览16597587822。五个实际ZIP哈希与37张截图哈希一致；A同镜头远岛A/B差48663像素，三组1872新增面，40893面150网格，14985探针4856通行，154移动；B 64050面116网格，3969探针802通行，44.1kHz独立复算5.2s PCM RMS .0457940267058、峰值.181311518，输出开.01675558/静音0/恢复.01170844。两实际预览各25文件，仅4文件字节变化，各16资源锁通过。仅发布8已验blob及2release，原60文件、67公网、其余50公开文件逐字节保全（含秋山全8）。C咫尺天涯bc04a9074b8c84d3fa783289ccbb77245d1b4bd3/CI48930676429/证据16597173567 SHA256 e1c1b4384b1f2279dc4a3fd102dcf60fab0b1bc5f2bcb7acce62c60da45075b4，6真实菜单导航/三设置继承/原游记不变，未接入正式HTML，未验证空间门、六境统一紧凑轮盘或离线。C继续隔离。A/B实际设备艺术与听感待真人；不改main/Skill、不用Codex或付费API，不重复成功CI。
+
+
+## WORLD SOUL II · 方寸天地 FINAL · 发布
+{
+  "stage": "WORLD SOUL II · 方寸天地 FINAL",
+  "candidate": "ae0d6c0043289ace15c6cc34ee37dc9a1bf38e50",
+  "previous_publisher": "7da3c716e307bb85496ecfc1ef385b22d0b5c36b",
+  "status": "online_test_pending_human_acceptance",
+  "files": {
+    "game.js": "fdf65e20c140e8cc443750fa92d86d46989b8a278772b8877597e878193bc9d6",
+    "assets-lock.json": "e2a3c206731fc3361c2cff94efff25cf93588fc82e4a94dfde9b3c8c7d7bba32",
+    "sw.js": "64ee446ba423dd64ba78f0f67f8ad0550dba9b7f16e2ce7ebdf9b251b6e51c22",
+    "peach/index.html": "b9125a55acf47e02ee0afeaa62ef83b0b7a4f12140e886683750c491ad02a3b3",
+    "peach/boot.js": "53dc1529bda4964e5115a18fc4b336e69b7923c549df85812806ed34d7be7ee4",
+    "peach/world.js": "f8709cbec9ca11bc3c1f9c6922dc7a3adb28d68ee950d45e02affc2192640f55",
+    "snow/index.html": "2b36fa6b7c78825eae631eb4780efc2db3d81285299d4e071ffec23d46b33f35",
+    "snow/boot.js": "22ad4c9eeae9c3cedb303ed79b505a5c29fcde46ae063c6ff2d2acc4c26dc3cf",
+    "snow/world.js": "57e5b76fe83eed8aeeef9313e3cb46e075eab1671f40707e0bb8850f9971ed94",
+    "jiangnan/index.html": "a9ae6fcaa94db888e1a8d0e6bb6739550c03a0d6b10b0f73d4710e31d00b666e",
+    "jiangnan/boot.js": "07e21b19f993c5a7205a5c3353ae44768da18fe563accbc2b00facc41057a34f",
+    "jiangnan/world.js": "396cf220fdcb82ca18a4aca5dedd74064c2920e8f1372b6d8e08f28c0cbadfdb",
+    "moonsea/index.html": "19c3a48abbe16cfb80396101df710c166bbab76f45b385c30defbc46740951a6",
+    "moonsea/boot.js": "b23f6a9ecb1000ab90ce17f1196c0427032e8856a6e256f77465363d73e816c0",
+    "moonsea/world.js": "d32df9b82b5d4cfddacacc5adad09c95516365d5f15a1325dcf688884a60417b"
+  },
+  "layouts": 18,
+  "original_layout_evidence": [
+    16597843976,
+    16598053396,
+    16598048409,
+    16598805613,
+    16598154412
+  ],
+  "integration_candidate": "f906d1074525c7d0a5d467c3afa6bd238f53d796",
+  "integration_ci": 48933065554,
+  "integration_artifacts": [
+    16598607052,
+    16599520324
+  ],
+  "cache_upgrade_candidate": "a9c5ea3e195f7c65e53a64f9602d568b9a52ffad",
+  "cache_upgrade_ci": 48933443854,
+  "cache_upgrade_artifact": 16598502895,
+  "offline_ci": 48935251738,
+  "offline_artifact": 16600325170,
+  "offline_zip_sha256": "009a02cc7ab8992a58dfc2549d990a577205dd7c333635d971aae44206f6b220",
+  "offline": {
+    "tcp_refused": 3,
+    "uncached_failures": 3,
+    "requests_before": 40,
+    "requests_after_reload": 40,
+    "requests_after_touch": 40,
+    "navigator_online": true,
+    "frames_before": 8,
+    "frames_after": 58,
+    "gl_errors": 0,
+    "orbit_displacement": 0
+  },
+  "frozen_autumn": "343fe66757fd2cef8c5e27233c395f5ba17fe201",
+  "frozen_autumn_files": 8,
+  "resource_locks": 16,
+  "space_gate": "isolated_not_published"
+}
+保留原历史发布检查：对上一发布精确字节执行原全部合同，再覆盖15个实测运行文件与5份增量发布记录。最终60文件、40原字节、秋山8原字节、16资源锁、67公网URL（更新实际版本参数）；空间门未接入，未修改main/Skill，未重复成功CI。根断源启动和触控为实际关闭HTTP服务、三次TCP拒绝及未缓存请求失败、40→40→40计数，浏览器navigator.onLine仍true如实保留。实体手机待验，非六境全离线证明。
