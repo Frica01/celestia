@@ -36,7 +36,7 @@ function showPassage(phase,to){passage.dataset.phase=phase;small.textContent=pha
 function clearReceipt(){try{sessionStorage.removeItem(handoffKey)}catch{storageOK=false}}
 function takeReceipt(){try{const raw=sessionStorage.getItem(handoffKey);if(!raw)return null;sessionStorage.removeItem(handoffKey);if(raw.length>1024)return null;const v=JSON.parse(raw);if(!v||v.v!==2||v.to!==kind||v.from===kind||!Object.hasOwn(destinations,v.from)||!Number.isFinite(v.at)||Date.now()-v.at<0||Date.now()-v.at>120000||!validPrefs(v.prefs))return null;if(v.intent!==undefined&&!['journal','portal'].includes(v.intent))return null;if(v.intent==='portal'&&!((v.from==='snow'&&['home','peach'].includes(kind))||(v.from==='peach'&&['home','snow'].includes(kind))))return null;if(v.intent!=='journal'&&v.intent!=='portal'&&v.from!=='home'&&kind!=='home')return null;return {v:2,from:v.from,to:kind,at:v.at,prefs:Object.fromEntries(Object.keys(allowed).map(k=>[k,v.prefs[k]])),...(v.intent?{intent:v.intent}:{})}}catch{storageOK=false;return null}}
 received=takeReceipt();if(received){showPassage('arriving',kind);if(received.intent==='journal')line.textContent='山水有相逢，故景依然';if(received.intent==='portal')line.textContent='推门而至，别有天地';}
-function restorePrefs(s){if(!received)return;const p=received.prefs;if(received.intent==='journal'&&kind==='home'&&s.atmosphere?.auto===true)$('skyAuto')?.click();for(const [key,id] of [['quality','quality'],['joystick','joystickMode'],['sky','skyMode'],['view','panMode']]){for(let i=0;i<3&&readPrefs(state()||s)[key]!==p[key];i++){$(id)?.click()}}
+function restorePrefs(s){if(!received)return;const p=received.prefs;if(!window.CELESTIA_TRAVEL?.receipt&&window.celestiaClock)window.celestiaClock.freeze(p.sky);else if(!window.celestiaClock&&received.intent==='journal'&&kind==='home'&&s.atmosphere?.auto===true)$('skyAuto')?.click();for(const [key,id] of [['quality','quality'],['joystick','joystickMode'],...(window.celestiaClock?[]:[['sky','skyMode']]),['view','panMode']]){for(let i=0;i<3&&readPrefs(state()||s)[key]!==p[key];i++){$(id)?.click()}}
 applied=readPrefs(state()||s);
 }
 function hidePassage(){clearTimeout(arrivalTimer);passage.dataset.phase='';if(reduce){passage.hidden=true;return}arrivalTimer=setTimeout(()=>{passage.hidden=true},200)}
@@ -55,7 +55,7 @@ if(viaPortal&&!saved){clearReceipt();showNotice('当前无法保存穿越交接�
 if(isJournal&&!saved){clearReceipt();journalMessage.textContent='当前无法保存重游交接，请稍后再试。';return}
 departing=true;lastPrefs=clone(prefs);travelRecord=record;departureSnapshot={from:kind,to,viaMenu,position:[...s.position],walkable:s.walkable,preferences:clone(prefs),trusted:event?.isTrusted===true,at:performance.now(),...(viaPortal?{intent:'portal'}:isJournal?{intent:'journal',targetSky:revisit.sky}:{})};
 for(const b of document.querySelectorAll('#worldGate button,#worldGateMenu button'))b.disabled=true;
-closeJournal();showPassage('departing',to);if(viaPortal)line.textContent='一门三境，山水相逢';if(isJournal)line.textContent='旧景重游，山水有相逢';const navigate=()=>{if(stopped)return;if(navigator.onLine===false){recover();return}try{location.assign(destinations[to].url);recoverTimer=setTimeout(recover,15000)}catch{recover()}};
+closeJournal();showPassage('departing',to);if(viaPortal)line.textContent='一门三境，山水相逢';if(isJournal)line.textContent='旧景重游，山水有相逢';const navigate=()=>{if(stopped)return;if(navigator.onLine===false){recover();return}try{if(window.CELESTIA_TRAVEL&&window.celestiaClock){void window.CELESTIA_TRAVEL.go(to,isJournal?'journal':viaPortal?'portal':'gate',isJournal?revisit.sky:null).then(ok=>{if(!ok)recover()})}else location.assign(destinations[to].url);recoverTimer=setTimeout(recover,15000)}catch{recover()}};
 if(reduce)navigate();else departTimer=setTimeout(navigate,180);
 }
 if(kind==='snow')for(const to of ['home','peach'])$('snowDoor-'+to)?.addEventListener('click',e=>travel(to,false,e,null,true));
@@ -89,6 +89,7 @@ function revisitJournal(id,event){
   travel(row.world,true,event,row);return;
  }
  // Same world: restore just the saved sky, with no position, camera or engine reset.
+ if(window.celestiaClock){window.celestiaClock.freeze(row.sky);closeJournal();$('menuClose')?.click();showNotice('山水有相逢 · 重温此刻');return}
  if(kind==='home'&&s.atmosphere?.auto===true)$('skyAuto')?.click();
  for(let i=0;i<3&&readPrefs(state()||s).sky!==row.sky;i++)$('skyMode')?.click();
  if(readPrefs(state()||s).sky!==row.sky){renderJournal('暂时无法恢复这一刻的天色。');return}

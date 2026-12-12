@@ -440,3 +440,118 @@ b991e80360548117056913924b8df377e47b39b7/CI48746425159成功，真实截图16张
   "reused_beach_artifact": 16600742533
 }
 复用历史全部发布合同，重建844edae字节后仅覆盖海月world及2启动查询版本、release，共4文件；其他56文件及资源锁16不变。旧冻结A/B、秋山与方寸天地保持。C/D不混入，实体手机待验。
+
+## WORLD FREEDOM II · 一步天涯 · 正式最小适配器候选（BLOCKED BY C）
+基线5d7f162海岸发布提交；复用bd4e9ab/CI48937855461/16601510413及竖屏16600259024。新travel-shell实际HTML接入与6 boot早期方向/viewport恢复、可信原链接、原三境world-gates go桥接、一次性严格目标时钟快照与原三设置、游记指定天色、校验共享资产缓存和失败撤罩。保留旧空间门实验，不替换原木门/游记/云门，不增加地图。此提交只是适配器源码准备，C协议未全部验收，故没有CI、没有发布；合流时必须接入精确成功C与A，补根SW shell/版本及必要资源锁、原门/游记回归、真实六境通行、首次进入/无重复确认、固定和自动时间、无凭证/过期/错误目的地/网络失败、原生全屏降级，不宣称目前正式运行通过。
+
+## WORLD FREEDOM II · 一步天涯 FINAL · 实际合流
+A公网5d7f162/CI48939131283，16601890498/16602050626 67/67、56不变、16锁。C 79f5b06/CI48939394528根16602216168(1497渲染帧)海月16602320349(119采样/不透明天体落海平面，目视无原灰影)，四境成功证据16602040531/16600864439/16601895454/16601716732，6个真实源码哈希复算一致。D适配器a016699实际合入C；海月以A宽岸为底只移植时钟块/调用，保全海岸地面与生态。代码审查发现固定模式外部freeze时根已固定索引和海月同标签中间色需同步，补最小固定状态同步，不重跑120s成功CI。原云门/木门/游记保留，原三设置及固定/自动交接、首次方向提示、手动横屏viewport降级、14资产校验复用；归心岛菜单补三新境入口、原子境返回链接走同凭证；新根SW缓存名及travel-shell、game锁实际SHA更新，六boot/world查询更新。真实正式源码两组横/竖导航、游记保存/跨境重游固定天色、root Worker shell缓存验证、过期凭证负例；待验旧缓存升级、断源、网络失败和原空间木门专项，不提前发布。旧空间门新造型隔离，main/Skill及冻结不动。
+
+## 一步天涯 FINAL · 双布局成功，必要收官补验
+9c0d2e11/CI48940245857双组通过，实际16602611119 SHA256 96dc3a11b3336fe7a9fe54e1394c776dc02abda091f65abf92dac89bae2743ad、16602033075 SHA256 4663f2c88f5c765d78351f737ff0c563d5d1747471c24d76ccb13e8b78e7aa3e；独立复算24截图、24跨境（20自动/4固定）、无重复进入确认、每布局14共享资产一次请求、两过期拒绝、16锁及3新shell文件。全部运行源码保持9c0d2e11字节，仅补最后两个专项：旧公网5d7f162完整根shell真实启动→更新→新worker稳定接管和实际哈希→真实关HTTP/3 TCP拒绝及3负例→断源重载和触控；原云门真实到达、桃源/雪境以原通行探针规划安全路线并真实CDP触控、木门开合及portal可信穿越，原时间继承与缓存。无重复双布局/120s CI，10分钟上限，不动main/Skill/发布。通过才收官。
+
+## 一步天涯 FINAL · 缓存断源成功，木门缓存实证复验
+7208c067/CI48940788065缓存组实际产物16602167751 SHA256 c4b8cdea2bbdab5be0cf7f5bbb838624852057e2688567babd6b54d9d255abc1：旧shell精确启动、新worker连续两次稳定、6新shell文件哈希一致、旧shell清除且共享资产保留、HTTP监听关闭、3 TCP ECONNREFUSED和3未缓存负例、63→63→63请求、断源7→62帧及自动120s、真实触控/零误位移；3图复算一致。门组16603025144 SHA256 3b6b4f3c6028f5f7335e456bf56a25521c7e2ecaf1c54e6c3a282a225c6aba0d，3登记图复算一致，原云门实际到达[-1.6040143,1.6722961]并进入桃源，桃源安全路线到[2.5469694,-.9796138]、木门70°开启、实际进入雪境且继承clock/prefs、无错误；仅读取rec.cache.reused时null TypeError，尚未验雪境木门。实际14共享资产各仅请求一次。travel-shell的2.5s Promise.race超时或异常允许cacheAudit=null，无法从既有证据区分原因，不能推定运行缓存故障。只修门组测试判据：每次真实跨境前后请求计数14不变，直接逐字节复算目的cache 14资源大小/SHA256，存在预热记录时仍要求14/0miss，null原样记录；全程14请求各唯一且哈希一致，保留原真实门、物理、时间、偏好断言。仅复验失败门组（完整路线必要前置），复用缓存成功组和24次正式跨境及全部六境昼夜成功证据。运行源码不改，未发布，冻结/main/Skill不变。
+
+## 一步天涯 FINAL · 原云门/桃源木门缓存实证成功，雪境末段独立补验
+391c31b/CI48967704899实际16613787348 SHA256 f3d22c7c7be8d4f54de323d6d6652482aade4354f290c1d945cc7de6074cb903，4登记图SHA一致。两条真实路径home→peach→snow成功（桃源实际木门70°），两目标14缓存逐项大小及SHA复算28/28、请求14→14→14、14请求唯一且锁一致，第二预热记录null原样保留，无重复下载。失败仅雪境目标寻路，原目标[2.75,-.035]距火炉[2.1,.1]约.664<.78，且邻座碰撞，脚本不应强制中心点。仅雪境独立冷启动→设置→安全门前范围候选采样(内缩.15、16方向.12净空)→.1栅格真实walkable规划→实际触控→木门70°→归心岛真实穿越、14共享目标缓存SHA与零额外请求；保留原门及碰撞门禁，不重复两条已成功跨境或缓存专项。仅测试脚本及记录，不改运行源码、不改main/Skill、不发布至最终成功。
+
+## 一步天涯 FINAL · 雪境木门实际归家成立，冷反向缓存竞态精准修复
+候选a0d9abf/CI48968509242 实际产物16614586053 SHA256 a23a52753f609c5ce7888acd31e628bf4fd3dca24e2630381b5dc3c6c2966624，两登记图哈希一致。原中心不可行、9安全候选、5真实waypoint全部walkable、雪门近点[2.80142097,-.51448947]、角度-1.2217304763960306弧度、实际归心岛ready/receipt portal/clock同epoch/偏好继承/无重复提示及无JS错误。失败为真实网络24而非14，10个分片02~11重复请求；目标根cache初始冷，原2.5s prewarm竞态导致导航时复制未完成，receipt.cache=null。仅修travel-shell反向to=home的预热：4并发批次逐项原大小/SHA校验及持久化，等待完成后才离开，12s上限超时取消返回(保留15s总兜底与原门recover)，其他目的地原2.5s策略保留，正常存储不可用时原降级不取消。仅必要失败路线雪境冷启动→归家，明确目标根cache初始0、14复制/0miss、14实际请求各一次、14目的缓存逐字节SHA+size、实际新版root worker缓存travel-shell哈希；复用其他成功路线、24跨境、六境时钟及16602167751旧缓存升级断源证据。运行变更仅travel-shell，不改场景、木门、原锁、main、Skill；暂不发布。
+
+## 一步天涯 FINAL · 正式固定发布
+{
+  "stage": "WORLD FREEDOM II FINAL · 一步天涯",
+  "candidate": "859cd775df8c3baba4a4d61aee0f35a384d7b454",
+  "previous_publisher": "5d7f162a4d5e830d11d9070e090a4065da2e744d",
+  "status": "online_test_pending_human_acceptance",
+  "files": {
+    "index.html": "d09f9ba85f4c3cc747e1958ecf38cbe43c57165bd87f2b94d2bc4451368c631f",
+    "travel-shell.js": "b3dea171d5c97c5eee23b5a9bee7c64b39be04ae09839041756e64214347d823",
+    "mobile.js": "7e92c36848b06888a6216c31b3150423c0fbe5fc26af70a8f2e78e8a13a5cca0",
+    "world-gates.js": "1d60c3c6038432731a953946242efaa5f603055be6f030f170694df1ff0342bf",
+    "assets-lock.json": "ef36ad12b57e9463bcbe9e0d6be8a87ec6e5f0226d93826052d282cb77385240",
+    "game.js": "29b8a7abe51da9078ff98bf70d21044943b6d6923194b8c3ef539d192aac4fa4",
+    "sw.js": "3bfa8fa4e27587bd7fa7e2c40da07f16c19bb8ccc045d8f806d67df8529bbc5e",
+    "peach/index.html": "4b0ab16122283f1df263f6c43f5b78bb862b017eba44cfb2a431ed891c6bb590",
+    "peach/boot.js": "777608858f6264601c1e1824d1a7b8051bf4b45f09031f83a2c97e1b23307b9b",
+    "peach/world.js": "ac4cc112e34864d675df846fa2e6a9d6ae31024ad60fdd9ef5af0be14222a616",
+    "snow/index.html": "eef01b1c74a10f69ee7aa5a804428cb8fff91c4da27fa8df38717634318c2348",
+    "snow/boot.js": "4ca20fc0d047826bd80e939618588192292c22ab4a8b61618eea3c68163023f5",
+    "snow/world.js": "23a46a23ac6e8e5fa946758092b825104315707b3dcb3ac2a0a4b1355626f835",
+    "jiangnan/index.html": "341d895f6ae7320a22ffe3943beada5e7c1a53971f63fc8b77df6b502d626c3f",
+    "jiangnan/boot.js": "2737ae3dba0a541af48bf162f773bd7eee55a7a6c52e9ba06b95a6762cb7337c",
+    "jiangnan/world.js": "3f81b9872f11755f17f56d73336de6e0cfa13d797b51831413d9137a4856306f",
+    "autumn/index.html": "5a04fc393dba60d7e7516010538e257b6050d3b1bc0700f55f2513ac1d02051b",
+    "autumn/boot.js": "ce2fc556c9353ffcca4c0bcaa388c8dc65b456e1fae5c9145428d6f19df58345",
+    "autumn/world.js": "fff7ebd941aa57fa6d9b72e5ca59fab590628c7ffa3427486d5b975f73162ff1",
+    "moonsea/index.html": "21bfba18b46719defbc610b4d337b4e8f2e6c75ab844bd4bcae1aeae9188d296",
+    "moonsea/boot.js": "e43d114ff248f83d831ae8d98278ba051d93fb400a634179d73b375d33f41b35",
+    "moonsea/world.js": "aa3c744b0fdbba6a46d5936e1b1e0357ff86de85c687d179b70cd78d041cdb88"
+  },
+  "clock": {
+    "cycle_seconds": 120,
+    "realms": 6,
+    "candidate": "79f5b06b410714c942388c71a4f7e13f3d78432c",
+    "ci": [
+      48938913384,
+      48939394528
+    ],
+    "artifacts": [
+      16602040531,
+      16600864439,
+      16601895454,
+      16601716732,
+      16602216168,
+      16602320349
+    ]
+  },
+  "integration": {
+    "candidate": "9c0d2e11f320c747d5543e56a54ecfd9ac5e548a",
+    "ci": 48940245857,
+    "artifacts": [
+      16602611119,
+      16602033075
+    ],
+    "routes": 24,
+    "old_travel_sha256": "5767d56875493ace932e78b8637a3fd8150816427e806ac0376cd016a34743dd"
+  },
+  "offline": {
+    "ci": 48940788065,
+    "artifact": 16602167751,
+    "zip_sha256": "c4b8cdea2bbdab5be0cf7f5bbb838624852057e2688567babd6b54d9d255abc1",
+    "requests": [
+      63,
+      63,
+      63
+    ],
+    "tcp_refusals": 3
+  },
+  "original_gates": {
+    "ci": 48967704899,
+    "artifact": 16613787348,
+    "zip_sha256": "f3d22c7c7be8d4f54de323d6d6652482aade4354f290c1d945cc7de6074cb903",
+    "routes": 2,
+    "target_cache_hashes": 28
+  },
+  "reverse_cold": {
+    "ci": 48983516516,
+    "artifact": 16619734952,
+    "zip_sha256": "eca7e89e308ae531a77c5d925164af75ab543def721d7f2809fa28894401f83c",
+    "cold_root_entries": 0,
+    "copied": 14,
+    "miss": 0,
+    "requests": [
+      14,
+      14
+    ],
+    "target_cache_hashes": 14,
+    "worker_sha256": "b3dea171d5c97c5eee23b5a9bee7c64b39be04ae09839041756e64214347d823",
+    "door_degrees": 70
+  },
+  "cache": "celestia-shell-freedom-clock-passage-ii",
+  "resource_locks": 16,
+  "space_gate_art": "isolated",
+  "scope_note": "Root offline evidence reused for unchanged shell and scene code; new travel-shell exact worker bytes independently verified by reverse cold route. Physical phone acceptance pending."
+}
+历史合同逐层重建5d7f162精确字节，再覆盖22个实际验收运行文件（21原文件及1新增travel-shell）与6发布记录；61公开文件，33原字节保全，16锁，69公网URL（含实际travel-shell和mobile版本参数）。其他资源和地图不改，新空间门造型隔离。复用既有成功CI，不额外运行开发门禁。根旧缓存与断源为旧travel-shell成功证据，最终唯一运行差异的反向复制与Worker实际字节独立成功。真人验收待完成。

@@ -1,7 +1,7 @@
 {
   "commit": "f128e7aefc57c44a25f173d4cafa4232c0c917db",
-  "cache": "celestia-shell-world-soul-touch-v1",
-  "game_sha256": "fdf65e20c140e8cc443750fa92d86d46989b8a278772b8877597e878193bc9d6",
+  "cache": "celestia-shell-freedom-clock-passage-ii",
+  "game_sha256": "29b8a7abe51da9078ff98bf70d21044943b6d6923194b8c3ef539d192aac4fa4",
   "files": 25,
   "world_union": {
     "candidate": "005cbcdf61cec9cb1219adfb058bc8d322f8192f",
@@ -839,5 +839,99 @@
     "frozen_autumn_files": 8,
     "resource_locks": 16,
     "space_gate": "isolated_not_published"
+  },
+  "passage_final": {
+    "stage": "WORLD FREEDOM II FINAL · 一步天涯",
+    "candidate": "859cd775df8c3baba4a4d61aee0f35a384d7b454",
+    "previous_publisher": "5d7f162a4d5e830d11d9070e090a4065da2e744d",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "index.html": "d09f9ba85f4c3cc747e1958ecf38cbe43c57165bd87f2b94d2bc4451368c631f",
+      "travel-shell.js": "b3dea171d5c97c5eee23b5a9bee7c64b39be04ae09839041756e64214347d823",
+      "mobile.js": "7e92c36848b06888a6216c31b3150423c0fbe5fc26af70a8f2e78e8a13a5cca0",
+      "world-gates.js": "1d60c3c6038432731a953946242efaa5f603055be6f030f170694df1ff0342bf",
+      "assets-lock.json": "ef36ad12b57e9463bcbe9e0d6be8a87ec6e5f0226d93826052d282cb77385240",
+      "game.js": "29b8a7abe51da9078ff98bf70d21044943b6d6923194b8c3ef539d192aac4fa4",
+      "sw.js": "3bfa8fa4e27587bd7fa7e2c40da07f16c19bb8ccc045d8f806d67df8529bbc5e",
+      "peach/index.html": "4b0ab16122283f1df263f6c43f5b78bb862b017eba44cfb2a431ed891c6bb590",
+      "peach/boot.js": "777608858f6264601c1e1824d1a7b8051bf4b45f09031f83a2c97e1b23307b9b",
+      "peach/world.js": "ac4cc112e34864d675df846fa2e6a9d6ae31024ad60fdd9ef5af0be14222a616",
+      "snow/index.html": "eef01b1c74a10f69ee7aa5a804428cb8fff91c4da27fa8df38717634318c2348",
+      "snow/boot.js": "4ca20fc0d047826bd80e939618588192292c22ab4a8b61618eea3c68163023f5",
+      "snow/world.js": "23a46a23ac6e8e5fa946758092b825104315707b3dcb3ac2a0a4b1355626f835",
+      "jiangnan/index.html": "341d895f6ae7320a22ffe3943beada5e7c1a53971f63fc8b77df6b502d626c3f",
+      "jiangnan/boot.js": "2737ae3dba0a541af48bf162f773bd7eee55a7a6c52e9ba06b95a6762cb7337c",
+      "jiangnan/world.js": "3f81b9872f11755f17f56d73336de6e0cfa13d797b51831413d9137a4856306f",
+      "autumn/index.html": "5a04fc393dba60d7e7516010538e257b6050d3b1bc0700f55f2513ac1d02051b",
+      "autumn/boot.js": "ce2fc556c9353ffcca4c0bcaa388c8dc65b456e1fae5c9145428d6f19df58345",
+      "autumn/world.js": "fff7ebd941aa57fa6d9b72e5ca59fab590628c7ffa3427486d5b975f73162ff1",
+      "moonsea/index.html": "21bfba18b46719defbc610b4d337b4e8f2e6c75ab844bd4bcae1aeae9188d296",
+      "moonsea/boot.js": "e43d114ff248f83d831ae8d98278ba051d93fb400a634179d73b375d33f41b35",
+      "moonsea/world.js": "aa3c744b0fdbba6a46d5936e1b1e0357ff86de85c687d179b70cd78d041cdb88"
+    },
+    "clock": {
+      "cycle_seconds": 120,
+      "realms": 6,
+      "candidate": "79f5b06b410714c942388c71a4f7e13f3d78432c",
+      "ci": [
+        48938913384,
+        48939394528
+      ],
+      "artifacts": [
+        16602040531,
+        16600864439,
+        16601895454,
+        16601716732,
+        16602216168,
+        16602320349
+      ]
+    },
+    "integration": {
+      "candidate": "9c0d2e11f320c747d5543e56a54ecfd9ac5e548a",
+      "ci": 48940245857,
+      "artifacts": [
+        16602611119,
+        16602033075
+      ],
+      "routes": 24,
+      "old_travel_sha256": "5767d56875493ace932e78b8637a3fd8150816427e806ac0376cd016a34743dd"
+    },
+    "offline": {
+      "ci": 48940788065,
+      "artifact": 16602167751,
+      "zip_sha256": "c4b8cdea2bbdab5be0cf7f5bbb838624852057e2688567babd6b54d9d255abc1",
+      "requests": [
+        63,
+        63,
+        63
+      ],
+      "tcp_refusals": 3
+    },
+    "original_gates": {
+      "ci": 48967704899,
+      "artifact": 16613787348,
+      "zip_sha256": "f3d22c7c7be8d4f54de323d6d6652482aade4354f290c1d945cc7de6074cb903",
+      "routes": 2,
+      "target_cache_hashes": 28
+    },
+    "reverse_cold": {
+      "ci": 48983516516,
+      "artifact": 16619734952,
+      "zip_sha256": "eca7e89e308ae531a77c5d925164af75ab543def721d7f2809fa28894401f83c",
+      "cold_root_entries": 0,
+      "copied": 14,
+      "miss": 0,
+      "requests": [
+        14,
+        14
+      ],
+      "target_cache_hashes": 14,
+      "worker_sha256": "b3dea171d5c97c5eee23b5a9bee7c64b39be04ae09839041756e64214347d823",
+      "door_degrees": 70
+    },
+    "cache": "celestia-shell-freedom-clock-passage-ii",
+    "resource_locks": 16,
+    "space_gate_art": "isolated",
+    "scope_note": "Root offline evidence reused for unchanged shell and scene code; new travel-shell exact worker bytes independently verified by reverse cold route. Physical phone acceptance pending."
   }
 }
