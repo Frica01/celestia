@@ -25,7 +25,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
-      - run: node tools/test-world-soul-touch-ii.cjs '${{ matrix.realms }}'
+      - run: node tools/test-world-soul-touch-ii.cjs '${{ matrix.realms }}' manual-only
       - uses: actions/upload-artifact@v4
         if: always()
         with:
