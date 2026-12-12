@@ -72,9 +72,9 @@
   "rollback_ref": "freeze/autumn-leisure-v-final",
   "status": "online_test_pending_human_acceptance",
   "files": {
-    "autumn/index.html": "2e3c2c3c7989f43da5e7e3546c06dd229356de5509e9caa76f0b7d11517cd46d",
-    "autumn/boot.js": "496cbf2486e73b41951c5931403e36239ef68959ee51b89d199178e8d12ddb66",
-    "autumn/world.js": "d69b851ce7618fe34c9d9d10b09980afac9674bb264612a745cdaafe64433132",
+    "autumn/index.html": "396ec2e961045f4c0b6161baed294f87ff981bf5c981a4adefb12f7dc95aa0cb",
+    "autumn/boot.js": "ca15eac518d9cebd94baa639b59718a097f6ea93101c628b185c3d7e5efacad9",
+    "autumn/world.js": "fa2850ca314ec0038d0d2ccf732ea8d6aeb25e210c6988b21c8acb3ac052db1e",
     "autumn/art-contract.json": "89c8de219bc89222dd3f1c703e6d4b76cfb06100443a16d17af705772a96f0d6",
     "autumn/horse.glb": "fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414",
     "autumn/crow.ogg": "16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098",
@@ -153,5 +153,32 @@
     "artifact": 16556949485,
     "zip_sha256": "0e07b7968603a0788829221fda8e604565b44c02cf518638925f8c250a3c0f04",
     "metadata_ref": "4374cf7ca3793c467b5359498be6a79739fe676d:autumn/release.json"
+  },
+  "world_freedom_i": {
+    "stage": "WORLD FREEDOM I · 天地无疆",
+    "candidate": "6180a7b67b78e49a30cf054e0a35bedb1221af8a",
+    "ci": 48937622429,
+    "artifact": 16600538057,
+    "zip_sha256": "8666f955a3e809ed73d73747dbfaa81ad382fd0c038797678f147aca3c5acbf6",
+    "reused_ci": 48936706942,
+    "reused_artifacts": [
+      16600821086,
+      16600717385,
+      16600522850
+    ],
+    "old_points": 809,
+    "new_points": 1217,
+    "ground_rays": 408,
+    "movement_samples": 152,
+    "pavilion_frames": 861,
+    "triangles": 63076,
+    "meshes": 195,
+    "previous_publisher": "c01c1db1f3383961b23296b43d1920a0fa56d305",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "autumn/world.js": "fa2850ca314ec0038d0d2ccf732ea8d6aeb25e210c6988b21c8acb3ac052db1e",
+      "autumn/boot.js": "ca15eac518d9cebd94baa639b59718a097f6ea93101c628b185c3d7e5efacad9",
+      "autumn/index.html": "396ec2e961045f4c0b6161baed294f87ff981bf5c981a4adefb12f7dc95aa0cb"
+    }
   }
 }

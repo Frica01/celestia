@@ -374,3 +374,42 @@ b991e80360548117056913924b8df377e47b39b7/CI48746425159成功，真实截图16张
   "space_gate": "isolated_not_published"
 }
 保留原历史发布检查：对上一发布精确字节执行原全部合同，再覆盖15个实测运行文件与5份增量发布记录。最终60文件、40原字节、秋山8原字节、16资源锁、67公网URL（更新实际版本参数）；空间门未接入，未修改main/Skill，未重复成功CI。根断源启动和触控为实际关闭HTTP服务、三次TCP拒绝及未缓存请求失败、40→40→40计数，浏览器navigator.onLine仍true如实保留。实体手机待验，非六境全离线证明。
+
+
+## WORLD FREEDOM I · A/B固定测试发布
+{
+  "autumn": {
+    "stage": "WORLD FREEDOM I · 天地无疆",
+    "candidate": "6180a7b67b78e49a30cf054e0a35bedb1221af8a",
+    "ci": 48937622429,
+    "artifact": 16600538057,
+    "zip_sha256": "8666f955a3e809ed73d73747dbfaa81ad382fd0c038797678f147aca3c5acbf6",
+    "reused_ci": 48936706942,
+    "reused_artifacts": [
+      16600821086,
+      16600717385,
+      16600522850
+    ],
+    "old_points": 809,
+    "new_points": 1217,
+    "ground_rays": 408,
+    "movement_samples": 152,
+    "pavilion_frames": 861,
+    "triangles": 63076,
+    "meshes": 195
+  },
+  "moonsea": {
+    "stage": "WORLD FREEDOM I · 潮起有情",
+    "candidate": "df9850511717f783c355c7c004f6eb401113680a",
+    "ci": 48937708100,
+    "artifact": 16600742533,
+    "zip_sha256": "1200672ac1b88079af94f9c2cf1b8ec8d7c91d28114742fc8cc00b6f830984e7",
+    "reused_ci": 48937299532,
+    "reused_artifact": 16601186718,
+    "crabs": 2,
+    "crab_safe_probes": 34,
+    "triangles": 43715,
+    "meshes": 164
+  }
+}
+复用先前成功证据，实际下载11张新截图并复算。秋山原冻结ref与方寸天地冻结ref不动；新发布仅覆盖两个world.js已验字节、4个启动查询版本、2增量release，保留52其他公开文件和16资源锁。此前完整发布合同先按上次精确字节重建，然后最小覆盖。C昼夜、D穿越仍独立；未修改main/Skill，不重复成功CI。真人验收待完成。

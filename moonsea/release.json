@@ -14,10 +14,10 @@
   "rollback_ref": "freeze/autumn-free-roam-final",
   "status": "online_test_pending_human_acceptance",
   "files": {
-    "moonsea/boot.js": "b23f6a9ecb1000ab90ce17f1196c0427032e8856a6e256f77465363d73e816c0",
+    "moonsea/boot.js": "e59c277082041c5082d47cd6488e29bd8956a482fc29d96c0e54d34dd883058f",
     "moonsea/art-contract.json": "8c830d9e02efedced2991d1aabe10c31ac22ec782ac86eb9c2bffb728ff78407",
-    "moonsea/index.html": "19c3a48abbe16cfb80396101df710c166bbab76f45b385c30defbc46740951a6",
-    "moonsea/world.js": "d32df9b82b5d4cfddacacc5adad09c95516365d5f15a1325dcf688884a60417b"
+    "moonsea/index.html": "7433798514acf9dfeecc77a8f5d292da357fff05077c1633ecc88cd16ce64e5f",
+    "moonsea/world.js": "f77cde56ab57008669c6a32879de7347281508aaed57cad72334febe14a9228d"
   },
   "independent": {
     "environment_triangles": 40893,
@@ -139,5 +139,25 @@
     "frozen_autumn_files": 8,
     "resource_locks": 16,
     "space_gate": "isolated_not_published"
+  },
+  "world_freedom_i": {
+    "stage": "WORLD FREEDOM I · 潮起有情",
+    "candidate": "df9850511717f783c355c7c004f6eb401113680a",
+    "ci": 48937708100,
+    "artifact": 16600742533,
+    "zip_sha256": "1200672ac1b88079af94f9c2cf1b8ec8d7c91d28114742fc8cc00b6f830984e7",
+    "reused_ci": 48937299532,
+    "reused_artifact": 16601186718,
+    "crabs": 2,
+    "crab_safe_probes": 34,
+    "triangles": 43715,
+    "meshes": 164,
+    "previous_publisher": "c01c1db1f3383961b23296b43d1920a0fa56d305",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "moonsea/world.js": "f77cde56ab57008669c6a32879de7347281508aaed57cad72334febe14a9228d",
+      "moonsea/boot.js": "e59c277082041c5082d47cd6488e29bd8956a482fc29d96c0e54d34dd883058f",
+      "moonsea/index.html": "7433798514acf9dfeecc77a8f5d292da357fff05077c1633ecc88cd16ce64e5f"
+    }
   }
 }
