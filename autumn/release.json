@@ -1,42 +1,34 @@
 {
   "world": "autumn",
-  "stage": "PAVILION REBIRTH FINAL · 随心而坐",
-  "candidate": "05798cf164569b102cb823d049869165409904e2",
-  "verified_ci": 48848199995,
-  "preview_artifact": 16556994190,
-  "preview_zip_sha256": "c4088069cfabc38f8dd9eac51a7180654a9dae0a0691ca345358be3a6ec39d9e",
+  "stage": "FREE ROAM FINAL · 随心而游",
+  "candidate": "5e4ea9248384fa615d163f3605f4467ee8405698",
+  "verified_ci": 48925981310,
+  "preview_artifact": 16595327533,
+  "preview_zip_sha256": "59ea3bcb0a6fd9ae77dfa64daddf994f7c90db7d37bc650accf399cb6bf7ad86",
   "evidence": {
-    "artifact": 16556949485,
-    "zip_sha256": "0e07b7968603a0788829221fda8e604565b44c02cf518638925f8c250a3c0f04",
-    "screenshots": 21,
-    "frames": 1122,
-    "local_frames": 1117,
-    "valid_pairs": 938,
-    "max_projection_delta": 0.0011839606319422602,
-    "minimum_depth": 2.2712320717047336,
-    "max_fov": 1.4318563196591287,
-    "feasible_frames": 1117,
+    "artifact": 16595712138,
+    "zip_sha256": "7f6adb4793e707f1fb7fe48ade716080ee40eaf39e809bd705de01bad9a22d49",
+    "screenshots": 24,
+    "frames": 1694,
+    "local_frames": 1686,
+    "valid_pairs": 1504,
+    "max_projection_delta": 0.0009436713443099487,
+    "movement_samples": 99,
+    "min_clearance_margin": 0.07989214408946188,
+    "off_center_probe_margin": 0.08000000238418514,
     "blocked": 0,
     "hard_ray_failures": 0,
     "eye_box_hits": 0,
-    "max_actual_bearing_error": 4.440892098500626e-16,
-    "max_pitch_error": 1.1102230246251565e-16,
+    "feasible_frames": 1686,
     "turns": 14,
-    "max_turn_response_error": 0.000029085156453612093,
-    "orbit_degrees": 359.35118728525026,
-    "still": 4,
-    "zoom_ratio": 1.6943957936837595,
-    "pan_distance": 0.2146927864458275,
-    "seat_robe_gap": 0.0009999973424147,
-    "shoe_gap": 0.004000003720111722,
     "transfer_samples": [
-      6,
-      6
+      7,
+      8
     ],
     "rest_exact": true,
-    "shift_frames": 28,
-    "max_shift": 0.5,
-    "max_target_step": 0.9809663723994074
+    "shoe_gap": 0.004000003720111722,
+    "pavilion_outside_drift": 0,
+    "pavilion_outside_rotation": -0.28
   },
   "reused_full": {
     "candidate": "689675e32a9e32134089487793e1d2eb60cd7074",
@@ -76,14 +68,14 @@
     "restored_fov": 0.86,
     "restored_scale_blending": false
   },
-  "previous_publisher": "5a23e77245296d4e976a31d3469324b7486734e6",
+  "previous_publisher": "4374cf7ca3793c467b5359498be6a79739fe676d",
   "rollback_ref": "freeze/autumn-leisure-v-final",
   "status": "online_test_pending_human_acceptance",
   "files": {
-    "autumn/index.html": "3d86e2e0e1300ef2b5ad43bd7f3d23f640f68148fcf1c9acbef3e7b3f13e4e0f",
-    "autumn/boot.js": "ebde8788aa31f66e003da5d3757eaca26bd6339498b95fbc9a0570e9640f1ec3",
-    "autumn/world.js": "db6d396aef37ffcd278e433a303ae34aeb004561b80de96205ad0aedee1ff2bc",
-    "autumn/art-contract.json": "83bad64f93eceb389a46475e4f6b4889fe1f387c72e8b11f574eea2bea78cb21",
+    "autumn/index.html": "2e3c2c3c7989f43da5e7e3546c06dd229356de5509e9caa76f0b7d11517cd46d",
+    "autumn/boot.js": "496cbf2486e73b41951c5931403e36239ef68959ee51b89d199178e8d12ddb66",
+    "autumn/world.js": "d69b851ce7618fe34c9d9d10b09980afac9674bb264612a745cdaafe64433132",
+    "autumn/art-contract.json": "89c8de219bc89222dd3f1c703e6d4b76cfb06100443a16d17af705772a96f0d6",
     "autumn/horse.glb": "fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414",
     "autumn/crow.ogg": "16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098",
     "autumn/asset-sources.json": "a31cce006b416bd337819f602d06c19a0bb3d5bc7fa8b3f68a9e434c926cc05c"
@@ -96,5 +88,70 @@
     "other_realms_files": 52,
     "public_paths": 67
   },
-  "art_decision": "All existing browser gates pass; actual 21 screenshots reviewed. Local 28 frames use parallel framing compensation, max .5m offset, observed target step .981m during orbit settling, and radial change 7.943m to 3.593m. Size remains stable but background may visibly shift. Authorized test release only, not human acceptance. Software WebGL/CDP touch, physical phone and subjective seating still open. Faded tree silhouette remains visible at some angles. No additional work or full CI replay."
+  "art_decision": "Combined browser/CDP touch gates passed; independently reviewed 32 screenshots and recomputed raw sample data and ZIP digests. Physical phone experience and subjective seating/camera still require human acceptance. Prior optical framing compensation retained. Only authorized autumn test publication; no main/Skill changes.",
+  "layout_evidence": {
+    "artifact": 16596146378,
+    "zip_sha256": "a0ebd4b19365ac27638b0d789c7f97a53ec1538cb3652627bbc2822e952a2ecf",
+    "screenshots": 8,
+    "layouts": [
+      [
+        844,
+        390,
+        0
+      ],
+      [
+        844,
+        1827,
+        0
+      ],
+      [
+        1827,
+        844,
+        90
+      ]
+    ],
+    "zoom_ratios": [
+      2.1153846153846154,
+      1.8903107926168052,
+      2.115382267878606
+    ],
+    "pan_distances": [
+      0.20573220841267076,
+      0.20573205258803035,
+      0.20573234719123887
+    ],
+    "outside_drift": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "outside_capture_power": [
+      1,
+      1,
+      1
+    ],
+    "cancel_released": true
+  },
+  "reused_pavilion_entry": {
+    "candidate": "6bbfe364528541c565291b012b824bac838e2b60",
+    "ci": 48851116581,
+    "evidence": 16558006789,
+    "preview": 16558676399
+  },
+  "reused_compact_joystick": {
+    "candidate": "e30846dba655e89e33badbe2318e2d5570b9f83f",
+    "ci": 48852440060,
+    "evidence": 16559297291,
+    "preview": 16558878855
+  },
+  "reused_prior_pavilion_release": {
+    "candidate": "05798cf164569b102cb823d049869165409904e2",
+    "ci": 48848199995,
+    "artifact": 16556949485,
+    "zip_sha256": "0e07b7968603a0788829221fda8e604565b44c02cf518638925f8c250a3c0f04",
+    "metadata_ref": "4374cf7ca3793c467b5359498be6a79739fe676d:autumn/release.json"
+  }
 }

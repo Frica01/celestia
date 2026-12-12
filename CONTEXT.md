@@ -146,3 +146,164 @@ b991e80360548117056913924b8df377e47b39b7/CI48746425159成功，真实截图16张
   "art_decision": "All existing browser gates pass; actual 21 screenshots reviewed. Local 28 frames use parallel framing compensation, max .5m offset, observed target step .981m during orbit settling, and radial change 7.943m to 3.593m. Size remains stable but background may visibly shift. Authorized test release only, not human acceptance. Software WebGL/CDP touch, physical phone and subjective seating still open. Faded tree silhouette remains visible at some angles. No additional work or full CI replay."
 }
 已独立复算21图SHA、1122帧、1117局部、938对最大投影变化.118396%，14次双向真实浏览器触控、359.35°、4静止、1.694倍缩放/平移.215m、坐姿袍1mm鞋4mm、连续转身坐下起身、0实体/硬射线异常、63076面195网格；28帧平行取景偏移最大.5m，观察到目标相邻帧.981m及距离7.943->3.593m跳变，人物尺度/方位不变但背景可能跳动，明确留给真人测试而非宣称完全自然。旧成功综合CI及真人五项保全；实际预览包仅4秋山文件改变，24其余字节一致。依授权测试发布，67公网与52其他五境独立核验待完成。冻结freeze/autumn-leisure-v-final，不改main/Skill，不使用Codex/付费API。
+
+
+## FREE ROAM FINAL · 随心而游测试发布
+{
+  "world": "autumn",
+  "stage": "FREE ROAM FINAL · 随心而游",
+  "candidate": "5e4ea9248384fa615d163f3605f4467ee8405698",
+  "verified_ci": 48925981310,
+  "preview_artifact": 16595327533,
+  "preview_zip_sha256": "59ea3bcb0a6fd9ae77dfa64daddf994f7c90db7d37bc650accf399cb6bf7ad86",
+  "evidence": {
+    "artifact": 16595712138,
+    "zip_sha256": "7f6adb4793e707f1fb7fe48ade716080ee40eaf39e809bd705de01bad9a22d49",
+    "screenshots": 24,
+    "frames": 1694,
+    "local_frames": 1686,
+    "valid_pairs": 1504,
+    "max_projection_delta": 0.0009436713443099487,
+    "movement_samples": 99,
+    "min_clearance_margin": 0.07989214408946188,
+    "off_center_probe_margin": 0.08000000238418514,
+    "blocked": 0,
+    "hard_ray_failures": 0,
+    "eye_box_hits": 0,
+    "feasible_frames": 1686,
+    "turns": 14,
+    "transfer_samples": [
+      7,
+      8
+    ],
+    "rest_exact": true,
+    "shoe_gap": 0.004000003720111722,
+    "pavilion_outside_drift": 0,
+    "pavilion_outside_rotation": -0.28
+  },
+  "reused_full": {
+    "candidate": "689675e32a9e32134089487793e1d2eb60cd7074",
+    "ci": 48834221659,
+    "artifact": 16550896125,
+    "sha256": "5466ecc816dce318ccb8b0bb19f435db04c4445122d80bb0e3fad68ba580026d",
+    "preview_artifact": 16550755750,
+    "preview_sha256": "94faf778e24accd2be054577971e6040d89d6d6891e16f6094c814c2e7adf7bf",
+    "screenshots": 26,
+    "movement_samples": 333,
+    "travel": 47.93210987170218,
+    "triangles": 63076,
+    "meshes": 176,
+    "seat_robe_gap": 0.00099999734,
+    "shoe_floor_gap": 0.00400000372,
+    "grass_mouth_gaps": [
+      0.056261010811270475,
+      0.008132631387619053
+    ],
+    "water_rms": 0.15576282369862993,
+    "water_peak": 0.5836040377616882,
+    "water_signal": 0.014018216835326301
+  },
+  "reused_previous_pavilion": {
+    "artifact": 16551708255,
+    "zip_sha256": "861c429d608e954ea28a7cb7f3070dcd0f5a96559e53a95ca00ea8447f10f777",
+    "screenshots": 7,
+    "frames": 406,
+    "pairs": 372,
+    "max_projection_delta": 0.02429034564939303,
+    "max_scale_proxy_delta": 0.024290317890621527,
+    "minimum_depth": 3.151072735539706,
+    "max_fov": 1.128831646914226,
+    "blocked": 0,
+    "depth_guard_fallback_calls": 0,
+    "restored_distance": 5.6,
+    "restored_fov": 0.86,
+    "restored_scale_blending": false
+  },
+  "previous_publisher": "4374cf7ca3793c467b5359498be6a79739fe676d",
+  "rollback_ref": "freeze/autumn-leisure-v-final",
+  "status": "online_test_pending_human_acceptance",
+  "files": {
+    "autumn/index.html": "2e3c2c3c7989f43da5e7e3546c06dd229356de5509e9caa76f0b7d11517cd46d",
+    "autumn/boot.js": "496cbf2486e73b41951c5931403e36239ef68959ee51b89d199178e8d12ddb66",
+    "autumn/world.js": "d69b851ce7618fe34c9d9d10b09980afac9674bb264612a745cdaafe64433132",
+    "autumn/art-contract.json": "89c8de219bc89222dd3f1c703e6d4b76cfb06100443a16d17af705772a96f0d6",
+    "autumn/horse.glb": "fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414",
+    "autumn/crow.ogg": "16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098",
+    "autumn/asset-sources.json": "a31cce006b416bd337819f602d06c19a0bb3d5bc7fa8b3f68a9e434c926cc05c"
+  },
+  "independent": {
+    "environment_triangles": 63076,
+    "scene_meshes": 195,
+    "preview_unchanged_files": 24,
+    "shared_resource_locks": 16,
+    "other_realms_files": 52,
+    "public_paths": 67
+  },
+  "art_decision": "Combined browser/CDP touch gates passed; independently reviewed 32 screenshots and recomputed raw sample data and ZIP digests. Physical phone experience and subjective seating/camera still require human acceptance. Prior optical framing compensation retained. Only authorized autumn test publication; no main/Skill changes.",
+  "layout_evidence": {
+    "artifact": 16596146378,
+    "zip_sha256": "a0ebd4b19365ac27638b0d789c7f97a53ec1538cb3652627bbc2822e952a2ecf",
+    "screenshots": 8,
+    "layouts": [
+      [
+        844,
+        390,
+        0
+      ],
+      [
+        844,
+        1827,
+        0
+      ],
+      [
+        1827,
+        844,
+        90
+      ]
+    ],
+    "zoom_ratios": [
+      2.1153846153846154,
+      1.8903107926168052,
+      2.115382267878606
+    ],
+    "pan_distances": [
+      0.20573220841267076,
+      0.20573205258803035,
+      0.20573234719123887
+    ],
+    "outside_drift": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "outside_capture_power": [
+      1,
+      1,
+      1
+    ],
+    "cancel_released": true
+  },
+  "reused_pavilion_entry": {
+    "candidate": "6bbfe364528541c565291b012b824bac838e2b60",
+    "ci": 48851116581,
+    "evidence": 16558006789,
+    "preview": 16558676399
+  },
+  "reused_compact_joystick": {
+    "candidate": "e30846dba655e89e33badbe2318e2d5570b9f83f",
+    "ci": 48852440060,
+    "evidence": 16559297291,
+    "preview": 16558878855
+  },
+  "reused_prior_pavilion_release": {
+    "candidate": "05798cf164569b102cb823d049869165409904e2",
+    "ci": 48848199995,
+    "artifact": 16556949485,
+    "zip_sha256": "0e07b7968603a0788829221fda8e604565b44c02cf518638925f8c250a3c0f04",
+    "metadata_ref": "4374cf7ca3793c467b5359498be6a79739fe676d:autumn/release.json"
+  }
+}
+联合两组成功CI48925981310，实际三包SHA复算、32图逐一SHA及目视、99触控移动、1694帧/1686局部/1504对最大投影变化.094367%、两偏心探针净余量.080000m、零实体/硬射线异常、亭内区外旋转-.28rad且位移0，坐下起身恢复；三屏区外6次误移动0、跨区满量程、取消释放、双指平移各.205732m。实际包28文件中24字节不变，16资源锁一致；63076面195网格。仅发布四秋山已验blob和release元数据，52其他五境文件对比当前发布基线，60公开包文件及67公网响应。现阶段待发布CI和独立公网复验、实体手机真人验收。不修改main/Skill、不使用Codex/付费API、不重复旧CI。
