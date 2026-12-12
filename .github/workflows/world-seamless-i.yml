@@ -1,0 +1,34 @@
+name: CELESTIA · 一念天涯 · resident engine lab
+on:
+  push:
+    branches: [experiment/world-seamless-i]
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git diff --exit-code 6b879cef8ea0edb252431f62c1ca5effabc0dbde HEAD -- . ':!lab/seamless/**' ':!tools/build-seamless-i.cjs' ':!tools/test-seamless-i.cjs' ':!design/WORLD-SEAMLESS-I.md' ':!.github/workflows/world-seamless-i.yml'
+          node --check tools/build-seamless-i.cjs
+          node tools/build-seamless-i.cjs
+          node --check lab/seamless/realm-jiangnan.mjs
+          node --check lab/seamless/realm-moonsea.mjs
+          node --check lab/seamless/runtime.js
+          node --check tools/test-seamless-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-seamless-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seamless-i-evidence
+          path: evidence-seamless-i/
