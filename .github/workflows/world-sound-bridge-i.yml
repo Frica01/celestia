@@ -1,0 +1,33 @@
+name: CELESTIA · 云路有声 · sound bridge lab
+on:
+  push:
+    branches: [experiment/world-sound-bridge-i]
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git diff --exit-code 6b879cef8ea0edb252431f62c1ca5effabc0dbde HEAD -- . ':!lab/sound-bridge/**' ':!tools/build-sound-bridge-i.cjs' ':!tools/test-sound-bridge-i.cjs' ':!design/WORLD-SOUND-BRIDGE-I.md' ':!.github/workflows/world-sound-bridge-i.yml'
+          node tools/build-sound-bridge-i.cjs
+          node --check lab/sound-bridge/pcm.mjs
+          node --check lab/sound-bridge/bus.mjs
+          node --check lab/sound-bridge/runtime.mjs
+          node --check tools/test-sound-bridge-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-sound-bridge-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sound-bridge-i-evidence
+          path: evidence-sound-bridge-i/
