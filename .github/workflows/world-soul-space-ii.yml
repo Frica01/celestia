@@ -1,0 +1,29 @@
+name: CELESTIA · 山水相逢 · isolated spatial gates
+on:
+  push:
+    branches: [experiment/world-soul-space-ii]
+permissions:
+  contents: read
+jobs:
+  spatial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 7da3c716e307bb85496ecfc1ef385b22d0b5c36b HEAD -- . ':!lab/world-soul-space-ii.js' ':!tools/test-world-soul-space-ii.cjs' ':!.github/workflows/world-soul-space-ii.yml' ':!CONTEXT.md'
+          node --check lab/world-soul-space-ii.js && node --check tools/test-world-soul-space-ii.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-soul-space-ii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-soul-space-ii-evidence
+          path: evidence-world-soul-space-ii/
