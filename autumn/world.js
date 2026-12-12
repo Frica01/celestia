@@ -48,10 +48,29 @@ for(let j=0;j<5;j++){const a=j*2.39996+i*.31,dx=Math.cos(a)*.78,dz=Math.sin(a)*.
 for(let i=0;i<60;i++){const z=-9+rand()*17,x=pathX(z)+(rand()-.5)*4.2,y=height(x,z);const w=.10+rand()*.13,d=.075+rand()*.09,a=rand()*6.28,p=[x,y+.019,z],idx=[];for(let j=0;j<10;j++){const t=j*Math.PI/5,r=j%2?.45:1,xx=x+w*r*Math.cos(a+t),zz=z+d*r*Math.sin(a+t);p.push(xx,height(xx,zz)+.019,zz);idx.push(0,1+j,1+(j+1)%10)}custom('fallen-lobed-leaf',p,idx,leafM[i%5],false,true)}
 for(let i=0;i<16;i++){const z=-12+rand()*20,x=(i%2?-1:1)*(3.7+rand()*4),y=height(x,z);orb2('weathered-rock',x,y+.18,z,.42,.36,.34,stone,true,4);roamRocks.push({x,z,r:.43})}
 // Pavilion entrance: widen the actual post spacing, not the player clearance radius. The existing road/spur walkable mask is unchanged.
-const px=pavilion.x,pz=pavilion.z,py=pavilion.floor-.20;box('pavilion-plinth',px,py+.10,pz,2.4,.20,2.36,stone,true);for(const dx of [-.96,.96])for(const dz of [-1.08,1.08]){box('pavilion-post',px+dx,py+1.22,pz+dz,.13,2.1,.13,bark,true);blockers.push({x:px+dx,z:pz+dz,r:.10,top:py+2.27})}
+function pavilionRoof(B,scene,name,x,z,profile){
+ const v=[],ix=[],normals=[];for(const [y,w,d] of profile)for(const [a,b] of [[-1,-1],[-1,1],[1,1],[1,-1]])v.push(x+a*w/2,y,z+b*d/2);
+ for(let j=0;j<profile.length-1;j++)for(let i=0;i<4;i++){const a=j*4+i,b=j*4+(i+1)%4,c=a+4,d=b+4;ix.push(a,b,c,b,d,c)}
+ ix.push(0,2,1,0,3,2);const k=(profile.length-1)*4;ix.push(k,k+1,k+2,k,k+2,k+3);
+ // Babylon winding: orient the closed shell using signed volume and actual computed normals.
+ B.VertexData.ComputeNormals(v,ix,normals);if(normals[k*3+1]<0){for(let i=0;i<ix.length;i+=3)[ix[i+1],ix[i+2]]=[ix[i+2],ix[i+1]];B.VertexData.ComputeNormals(v,ix,normals)}
+ const q=new B.Mesh(name,scene),vd=new B.VertexData();vd.positions=v;vd.indices=ix;vd.normals=normals;vd.uvs=[];for(let j=0;j<v.length/3;j++)vd.uvs.push((j%4)/3,Math.floor(j/4)/(profile.length-1));vd.applyToMesh(q);return q;
+}
+
+// HORIZON master: keep original Autumn plinth, column centers, collision radius and vertical extent.
+const px=pavilion.x,pz=pavilion.z,py=pavilion.floor-.20;box('pavilion-plinth',px,py+.10,pz,2.4,.20,2.36,stone,true);
+const masterIvory=mat('pavilion-master-ivory','#f0e8c9'),masterEaves=mat('pavilion-master-eaves','#6e573d');
+masterIvory.diffuseColor=new B.Color3(.94,.91,.79);masterIvory.emissiveColor=masterIvory.diffuseColor.scale(.12);
+roofMat.diffuseColor=new B.Color3(.83,.59,.24);roofMat.emissiveColor=roofMat.diffuseColor.scale(.19);
+function masterColumn(x,z,y,h,d){const q=B.MeshBuilder.CreateCylinder('pavilion-post',{height:h,diameter:d,tessellation:12},scene);q.position.set(x,y,z);return group(q,masterIvory,true)}
+for(const dx of [-.96,.96])for(const dz of [-1.08,1.08]){const x=px+dx,z=pz+dz;masterColumn(x,z,py+.255,.17,.18);masterColumn(x,z,py+1.245,1.81,.13);masterColumn(x,z,py+2.21,.12,.18);blockers.push({x:px+dx,z:pz+dz,r:.10,top:py+2.27})}
 const spur=Array.from({length:13},(_,i)=>{const x=1.3+i*(px-1.2-1.3)/12;return Array.from({length:5},(_,j)=>{const z=pz-1.12+j*.56;return [x,height(x,z)+.008,z]})});grid('pavilion-entry-spur',spur,pathMat,false,true);
 const seat={x:px+.73,z:pz,top:pavilion.floor+.43};box('pavilion-seat',seat.x,seat.top-.055,seat.z,.42,.11,1.46,bark,true);for(const dz of [-.55,.55])box('pavilion-seat-support',seat.x,pavilion.floor+.16,seat.z+dz,.17,.32,.14,stone,true);blockers.push({x:seat.x,z:seat.z,hx:.23,hz:.75,top:seat.top});
-const rrows=Array.from({length:13},(_,j)=>{const a=j*Math.PI/6;return Array.from({length:7},(_,k)=>{const t=k/6;return [px+Math.cos(a)*1.55*t,py+3.05-.80*t+.16*t*t,pz+Math.sin(a)*1.38*t]})});const roof=grid('curved-viewing-pavilion',rrows,roofMat,true,false);roof.material.backFaceCulling=false;for(const r of rrows.filter((v,i)=>i%2===0))tube('pavilion-roof-rib',r,.035,roofMat,true);tube('pavilion-curved-eaves',rrows.map(r=>r.at(-1)),.052,roofMat,true);orb2('pavilion-finial',px,py+3.05,pz,.11,.18,.11,mats.gold,true,4);for(const dx of [-.72,.72]){orb2('pavilion-amber-lantern',px+dx,py+1.87,pz+.75,.12,.19,.12,mats.gold,true,4);tube('lantern-hanging-cord',[[px+dx,py+2.16,pz+.75],[px+dx,py+2.04,pz+.75]],.013,bark)}
+// Exact closed-shell roof algorithm and normalized five-level HORIZON profile; retain original roof envelope.
+const masterProfile=[[2.65,3.78,2.56],[2.76,4.05,2.78],[2.99,2.72,1.91],[3.28,1.57,1.10],[3.50,.24,.20]].map(([y,w,d])=>[py+2.41+(y-2.65)*.64/.85,w*3.10/4.05,d*2.76/2.78]);
+box('pavilion-roof-rib',px,py+2.34,pz,2.14,.14,2.34,masterEaves,true);
+const roof=group(pavilionRoof(B,scene,'curved-viewing-pavilion',px,pz,masterProfile),roofMat,true);roof.material.backFaceCulling=false;
+orb2('pavilion-finial',px,py+3.05,pz,.11,.18,.11,mats.gold,true,4);for(const dx of [-.72,.72]){orb2('pavilion-amber-lantern',px+dx,py+1.87,pz+.75,.12,.19,.12,mats.gold,true,4);tube('lantern-hanging-cord',[[px+dx,py+2.16,pz+.75],[px+dx,py+2.04,pz+.75]],.013,bark)}
 for(let l=0;l<3;l++){const rows=Array.from({length:7},(_,j)=>{const z=-49-l*8-j*2;return Array.from({length:31},(_,i)=>{const x=-40+i*80/30,t=j/6;return [x,-.55+Math.sin(t*Math.PI*.62)*(4.2+l*2.6+2.5*Math.sin(x*.13+l*1.7)+1.25*Math.sin(x*.37+l))*(.20+.80*Math.min(1,Math.abs(x)/17)),z]})});grid('layered-autumn-ridge-'+l,rows,hillM[l],false,true)}
 // Travel beyond the former turnaround: wind-worn grassland, an old tree and horse,
 // then an open river valley. River and desert remain scenic, outside the 4m walking corridor.
