@@ -1,0 +1,35 @@
+name: CELESTIA · 日月共生 · six realm clock
+on:
+  push:
+    branches: [experiment/world-freedom-clock-ii]
+permissions:
+  contents: read
+jobs:
+  cycle:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ['home','peach','snow','jiangnan','autumn','moonsea']
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LAB_NAME: world-freedom-clock-ii
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 844edaefdcb8b197ab88389c6a3403d66baaf881 HEAD -- . ':!game.js' ':!peach/world.js' ':!snow/world.js' ':!jiangnan/world.js' ':!autumn/world.js' ':!moonsea/world.js' ':!tools/test-world-freedom-clock-ii.cjs' ':!.github/workflows/world-freedom-clock-ii.yml' ':!CONTEXT.md'
+          for f in game.js */world.js tools/test-world-freedom-clock-ii.cjs; do node --check "$f" || exit 1; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-freedom-clock-ii.cjs '${{ matrix.scope }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-freedom-clock-ii-${{ strategy.job-index }}-evidence
+          path: evidence-world-freedom-clock-ii-*/
