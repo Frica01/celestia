@@ -1,0 +1,2 @@
+# 云路有声 · isolated sound bridge
+基线 6b879cef8ea0edb252431f62c1ca5effabc0dbde。精确提取正式江南rainBuffer和海月noiseBuffer，原PCM与音量级别、单AudioContext、两循环音源、650ms交叉渐变、独立静音、隐藏暂停及pagehide释放。先独立真浏览器音频实测、真实输出analyser、静音与恢复、同一context身份，再考虑与单引擎场景合流；OfflineAudioContext硬切参考是人工定义2.8秒静音的对照，不冒充线上实测录音；导出实际f32用于独立复算。未接入正式世界、未保全所有各境音量协议、尚无实际穿门音效及真人听感，不修改main、发布或Skill，不用付费API/Codex。
