@@ -22,6 +22,12 @@ for(const k of ['jiangnan','moonsea']){
  one("const loaded=result.meshes.filter","if(checkpoint.due())await checkpoint.yield();const loaded=result.meshes.filter");
  one("frames++;raf=requestAnimationFrame(frame)","frames++;platform.frame?.(t,performance.now(),lastMS);raf=requestAnimationFrame(frame)");
 
+
+ one("const raw=platform.raw,dv=new DataView(raw.buffer),d=JSON.parse(new TextDecoder().decode(raw.subarray(20,20+dv.getUint32(12,true))));","const raw=platform.raw,metaStart=performance.now(),dv=new DataView(raw.buffer),d=platform.modelMetadata||JSON.parse(new TextDecoder().decode(raw.subarray(20,20+dv.getUint32(12,true))));platform.profile('metadata',metaStart);");
+ one("const result=await B.SceneLoader.ImportMeshAsync","const importStart=performance.now();const result=await B.SceneLoader.ImportMeshAsync");
+ one("for(const n of d.nodes){","platform.profile('glbImport',importStart);for(const n of d.nodes){");
+ one("frames++;platform.frame?.(t,performance.now(),lastMS);raf=requestAnimationFrame(frame)","frames++;platform.frame?.(t,performance.now(),lastMS,frames);raf=requestAnimationFrame(frame)");
+
  // Replace only per-realm global diagnostic exports with instance-owned APIs.
  s=s.replace(/window\.([a-zA-Z]+)\s*=/g,'api.$1=');
  if(rain){
@@ -39,7 +45,7 @@ for(const k of ['jiangnan','moonsea']){
  }
  one("function frame(t){if(disposed)return;","function frame(t){if(disposed||!active)return;");
  const tail=s.split('\n').find(l=>l.startsWith("addEventListener('pagehide'"));assert(tail);
- one(tail,"function pause(){if(!active)return;release();active=false;cancelAnimationFrame(raf);prev=0;}\nfunction resume(clock,prefs){if(disposed||active)throw Error('invalid resume');if(clock&&!worldClock.restore(clock))throw Error('clock');if(dream)setDream(false);$('reset').click();if(prefs?.joystick==='fixed'&&joystick!=='fixed'||prefs?.joystick==='floating'&&joystick!=='floating')$('joystickMode').click();if(prefs?.view==='pan'&&viewMode!=='pan')$('panMode').click();$('panMode').setAttribute('aria-pressed',String(viewMode==='pan'));$('"+(rain?'rainSound':'seaSound')+"').textContent=sound.muted()?'关闭':'开启';active=true;prev=0;platform.ready();raf=requestAnimationFrame(frame);}\nfunction dispose(){if(disposed)return;pause();disposed=true;scene.dispose();}\nreturn {scene,api,scope,pause,resume,dispose,get active(){return active},get frames(){return frames},state:api."+(rain?'jiangnanState':'realmState')+"};");
+ one(tail,"function pause(){if(!active)return;release();active=false;cancelAnimationFrame(raf);prev=0;}\nfunction resume(clock,prefs){if(disposed||active)throw Error('invalid resume');if(clock&&!worldClock.restore(clock))throw Error('clock');if(dream)setDream(false);$('reset').click();if(prefs?.joystick==='fixed'&&joystick!=='fixed'||prefs?.joystick==='floating'&&joystick!=='floating')$('joystickMode').click();if(prefs?.view==='pan'&&viewMode!=='pan')$('panMode').click();$('panMode').setAttribute('aria-pressed',String(viewMode==='pan'));$('"+(rain?'rainSound':'seaSound')+"').textContent=sound.muted()?'关闭':'开启';active=true;prev=0;platform.ready();raf=requestAnimationFrame(frame);}\nfunction dispose(){if(disposed)return;pause();disposed=true;scene.dispose();}\nreturn {scene,api,scope,pause,resume,dispose,inputState:()=>({dream,joystick,viewMode}),get active(){return active},get frames(){return frames},state:api."+(rain?'jiangnanState':'realmState')+"};");
  one("}catch(e){console.error(e);platform.fail(e);scene?.dispose();engine?.dispose()}})();","}catch(e){platform.fail(e);scene?.dispose();throw e}}");
  s=s.replace(/\b(pad|canvas|document)\.addEventListener\(/g,'listen($1,').replace(/(?<![\w.])addEventListener\(/g,'listen(window,');
  assert(!s.includes('new A()')&&!s.includes('window.CELESTIA_PLATFORM')&&!s.includes('engine.dispose()'));fs.writeFileSync(dir+'realm-'+k+'.mjs',s);
