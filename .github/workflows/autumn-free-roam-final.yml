@@ -1,0 +1,48 @@
+name: CELESTIA · 秋山如画 · 随心而游 FINAL
+on:
+  push:
+    branches: [experiment/autumn-free-roam-final]
+permissions:
+  contents: read
+jobs:
+  joint:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [pavilion, layout]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 6bbfe364528541c565291b012b824bac838e2b60 HEAD -- . ':!autumn/world.js' ':!autumn/index.html' ':!autumn/boot.js' ':!autumn/art-contract.json' ':!CONTEXT.md' ':!tools/test-autumn-free-roam-pavilion.cjs' ':!tools/test-autumn-free-roam-layout.cjs' ':!.github/workflows/autumn-free-roam-final.yml'
+          node --check autumn/boot.js && node --check autumn/world.js && node --check tools/test-autumn-free-roam-pavilion.cjs && node --check tools/test-autumn-free-roam-layout.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Verify persisted assets
+        run: |
+          echo '16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098  autumn/crow.ogg' | sha256sum -c -
+          echo 'fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414  autumn/horse.glb' | sha256sum -c -
+      - run: node tools/test-autumn-free-roam-${{ matrix.scope }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autumn-free-roam-${{ matrix.scope }}-evidence
+          path: evidence-autumn-free-roam-${{ matrix.scope }}/
+          if-no-files-found: error
+      - if: matrix.scope == 'pavilion'
+        run: |
+          mkdir -p autumn-preview
+          cp -r autumn assets vendor autumn-preview/
+          cp assets-lock.json rig.js game.js mobile.css icon.svg autumn-preview/
+      - uses: actions/upload-artifact@v4
+        if: matrix.scope == 'pavilion'
+        with:
+          name: autumn-free-roam-preview
+          path: autumn-preview/

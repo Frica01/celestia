@@ -393,5 +393,45 @@
     "geometry": "same primitive counts, no budget increase; existing roof ellipse unchanged",
     "gates": "retain complete pavilion camera/seat/gesture test; add ±0.30m off-center actual fixed/floating CDP touch entry and exit with real groundGap and physical surface; same 65000/200 budget; no full replay",
     "status": "pending real browser and human phone"
+  },
+  "compactJoystick": {
+    "base": "05798cf164569b102cb823d049869165409904e2",
+    "scope": "autumn only; separate from pending pavilion passage",
+    "zone": "logical stage x < min(32% width,220 CSS px), y >= max(58px,height-min(48% height,200px)); only pointerdown, retain capture and original joystick displacement/response; fixed mode unchanged",
+    "gates": "real CDP touch landscape/portrait/manual rotated landscape, outside upper-left and right-of-zone camera, continued drag across boundary, fixed control, two-finger gesture, cancel, geometry and resource locks",
+    "status": "CI passed independently; combined pending",
+    "testCorrection": {
+      "failedCandidate": "c5333e8ce3e88661c422e0f777d54d5e03171b2f",
+      "ci": 48851614275,
+      "artifact": 16559291308,
+      "observedZoom": 2.1153846153846154,
+      "observedPan": [
+        -0.020788429809465006,
+        0.0332511334613792,
+        -0.019770085214399137
+      ],
+      "logicalViewport": [
+        844,
+        1827
+      ],
+      "change": "normalize two-finger center translation to logical stage height; cap horizontal travel to 6% width, preserve original assertions, log before/after even on failure; runtime unchanged",
+      "status": "pending"
+    }
+  },
+  "freeRoamFinal": {
+    "pavilion": {
+      "candidate": "6bbfe364528541c565291b012b824bac838e2b60",
+      "ci": 48851116581,
+      "evidence": 16558006789,
+      "preview": 16558676399
+    },
+    "joystick": {
+      "candidate": "e30846dba655e89e33badbe2318e2d5570b9f83f",
+      "ci": 48852440060,
+      "evidence": 16559297291,
+      "preview": 16558878855
+    },
+    "scope": "Only union of validated runtime changes plus cache query; no other realms or main; combined actual CDP touch entry, seated and exit, input routing in three layouts",
+    "status": "pending combined CI"
   }
 }
