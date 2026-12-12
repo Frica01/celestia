@@ -1,0 +1,33 @@
+name: CELESTIA · six realm physical gates
+on:
+  push:
+    branches: [experiment/world-union-final]
+permissions:
+  contents: read
+jobs:
+  gates:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ['jiangnan','autumn','moonsea']
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 6b879cef8ea0edb252431f62c1ca5effabc0dbde HEAD -- . ':!world-gates.js' ':!sw.js' ':!index.html' ':!peach/index.html' ':!snow/index.html' ':!jiangnan/index.html' ':!autumn/index.html' ':!moonsea/index.html' ':!tools/test-world-union-final.cjs' ':!CONTEXT.md' ':!.github/workflows/world-union-final.yml'
+          node --check world-gates.js && node --check sw.js && node --check tools/test-world-union-final.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-union-final.cjs '${{ matrix.scope }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: union-final-${{ matrix.scope }}-evidence
+          path: evidence-world-union-final-*/

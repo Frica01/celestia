@@ -555,3 +555,6 @@ A公网5d7f162/CI48939131283，16601890498/16602050626 67/67、56不变、16锁�
   "scope_note": "Root offline evidence reused for unchanged shell and scene code; new travel-shell exact worker bytes independently verified by reverse cold route. Physical phone acceptance pending."
 }
 历史合同逐层重建5d7f162精确字节，再覆盖22个实际验收运行文件（21原文件及1新增travel-shell）与6发布记录；61公开文件，33原字节保全，16锁，69公网URL（含实际travel-shell和mobile版本参数）。其他资源和地图不改，新空间门造型隔离。复用既有成功CI，不额外运行开发门禁。根旧缓存与断源为旧travel-shell成功证据，最终唯一运行差异的反向复制与Worker实际字节独立成功。真人验收待完成。
+
+## WORLD UNION FINAL · 六境同心
+保留正式发布6b879cef/CI48984021392的69公网证据；原木门、原三境游记、travel-shell、六境时钟与所有world/game源码、16资源锁不改。归心岛实体门及统一菜单五去处，三新境各一归途门；复用9f84aa9空间云门2892面样板，19路面和16完整脚印安全探针，非阻挡模型，失败则保留菜单。正式HTML版本及根shell缓存名更新，真实三条新增去回路、固定轮盘行走、交互屏蔽、偏好/时间、14目标缓存哈希及零重复请求；新增采样点击→导航→可玩时间，不以CI软件渲染代替手机性能。用户新反馈：声音连续、快速切换与资源预加载单独评估，暂不重构或同时加载六引擎；归心岛成熟亭阁为系列母本，秋山适配独立艺术验证，现阶段不动亭子碰撞。未修改main/Skill，不使用Codex/付费API，不部署至门禁通过。
