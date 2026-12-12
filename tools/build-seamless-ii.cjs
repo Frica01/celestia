@@ -7,10 +7,21 @@ for(const k of ['jiangnan','moonsea']){
  pcm.push(line(rain?'rainBuffer':'noiseBuffer'));
  function one(a,b){assert.equal(s.split(a).length,2,k+': '+a);s=s.replace(a,b)}
  function lineReplace(prefix,body){const a=s.split('\n').filter(l=>l.startsWith(prefix));assert.equal(a.length,1,k+prefix);one(a[0],body)}
- one("(async()=>{'use strict';","export default async function createRealm(sharedEngine,signal,scope,canvas,platform,sound,initialClock){'use strict';\nlet active=false;const api={};const listen=(target,type,fn,options={})=>target.addEventListener(type,e=>{if(active)fn(e)},{...options,signal});");
+ one("(async()=>{'use strict';","export default async function createRealm(sharedEngine,signal,scope,canvas,platform,sound,initialClock,checkpoint){'use strict';\nlet active=false;const api={};const listen=(target,type,fn,options={})=>target.addEventListener(type,e=>{if(active)fn(e)},{...options,signal});");
  one("const B=BABYLON,$=id=>document.getElementById(id),canvas=$('view'),platform=window.CELESTIA_PLATFORM,V=", "const B=BABYLON,$=id=>id==='stage'?scope:id==='view'?canvas:scope.querySelector('#'+id),V=");
  one("engine=new B.Engine(canvas,true,{alpha:true,antialias:true,preserveDrawingBuffer:true,stencil:true,premultipliedAlpha:false},false);","engine=sharedEngine;");
  one("restore(window.CELESTIA_CLOCK_HANDOFF);","restore(initialClock);");
+
+ // Explicit construction-only boundaries. Never yield inside an input callback or render loop.
+ const check="if(checkpoint.due())await checkpoint.yield();";
+ const markers=rain?["// True curved canal","// Hero stone bridge","// Weathered masonry","// Uneven roofline","// Secondary courtyard","// Wispy willow","// Continuous layered hill","// A quiet oil-paper","// Fixed original local","// Small procedural sign","// Exact existing GLB","let pos=[...startPos]"]:["// Broad horizon","// Exact sampleable","// Rich open-water","// Three asymmetric","// A moon that","// Hand-shaped luminous","// Long-coast landmarks","// A faint broad","// Separate actual scene","// Original seamless surf","// FREEDOM I","// A modest fishing","// Two tiny shore","// Exact existing GLB","let pos=[...startPos]"];
+ const loops=rain?["for(let i=0;i<51;i++){","for(const [i,a] of houses.entries()){","for(const [i,row] of [[-22,1,4.6","for(const [x,side,scale] of [[10.5","for(const [key,g] of groups){","for(const spec of shopSigns){"]:["for(let k=0;k<horizonIsles.length;k++){","for(let i=0;i<20;i++){","for(let i=0;i<9;i++){const rows=","for(const b of benches){","for(let i=0;i<18;i++){","for(let i=0;i<12;i++){","for(const [key,g] of groups){"];
+ for(const prefix of markers){const l=s.split('\n').filter(l=>l.startsWith(prefix));assert.equal(l.length,1,k+prefix);one(l[0],check+'\n'+l[0])}
+ for(const prefix of loops){const l=s.split('\n').filter(l=>l.startsWith(prefix));assert.equal(l.length,1,k+prefix);const at=l[0].indexOf('){')+2;assert(at>1);one(l[0],l[0].slice(0,at)+check+l[0].slice(at))}
+ one("const result=await B.SceneLoader.ImportMeshAsync","if(checkpoint.due())await checkpoint.yield();const result=await B.SceneLoader.ImportMeshAsync");
+ one("const loaded=result.meshes.filter","if(checkpoint.due())await checkpoint.yield();const loaded=result.meshes.filter");
+ one("frames++;raf=requestAnimationFrame(frame)","frames++;platform.frame?.(t,performance.now(),lastMS);raf=requestAnimationFrame(frame)");
+
  // Replace only per-realm global diagnostic exports with instance-owned APIs.
  s=s.replace(/window\.([a-zA-Z]+)\s*=/g,'api.$1=');
  if(rain){
