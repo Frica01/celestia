@@ -13,8 +13,8 @@ export function createBridge(ctx,output=ctx.destination){
 }
 export async function offlineComparison(){
  const rate=44100,seconds=5,results={};
- for(const mode of ['gap-reference','continuous']){const ctx=new OfflineAudioContext(1,rate*seconds,rate),bus=createBridge(ctx);bus.select('rain',0,.035);
- if(mode==='continuous')bus.select('sea',1.2,.65);else{bus.mute(true,1.2);bus.select('sea',1.2,.035);bus.mute(false,4.0)}
+ for(const mode of ['gap-reference','continuous']){const ctx=new OfflineAudioContext(1,rate*seconds,rate),referenceGain=ctx.createGain();referenceGain.connect(ctx.destination);const bus=createBridge(ctx,referenceGain);bus.select('rain',0,.035);
+ if(mode==='continuous')bus.select('sea',1.2,.65);else{referenceGain.gain.setValueAtTime(1,0);referenceGain.gain.setValueAtTime(0,1.2);referenceGain.gain.setValueAtTime(1,4.0);bus.select('sea',1.2,.035)}
  const a=(await ctx.startRendering()).getChannelData(0);let silent=0,longest=0,run=0,peak=0,rows=[];
  for(let i=0;i+441<=a.length;i+=441){const slice=a.subarray(i,i+441),rms=Math.sqrt(slice.reduce((s,x)=>s+x*x,0)/slice.length);rows.push({time:i/rate,rms});if(i/rate>=1.2&&i/rate<4.5){if(rms<.0001){silent++;run++;longest=Math.max(longest,run)}else run=0}for(const x of slice)peak=Math.max(peak,Math.abs(x))}
  results[mode]={sampleRate:rate,windows:rows,silentMs:silent*10,longestSilentMs:longest*10,peak,pcm:Array.from(a)};
