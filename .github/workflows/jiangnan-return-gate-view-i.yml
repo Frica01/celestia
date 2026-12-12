@@ -1,0 +1,33 @@
+name: CELESTIA · Jiangnan return gate view
+on:
+  push:
+    branches: [fix/jiangnan-return-gate-view-i]
+permissions:
+  contents: read
+jobs:
+  gates:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ['jiangnan']
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 53698320fe0aadbc2e7597926ba155660fe6e3b2 HEAD -- . ':!world-gates.js' ':!tools/test-world-union-final.cjs' ':!design/JIANGNAN-RETURN-GATE-VIEW-I.md' ':!.github/workflows/jiangnan-return-gate-view-i.yml'
+          node --check world-gates.js && node --check sw.js && node --check tools/test-world-union-final.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-union-final.cjs '${{ matrix.scope }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jiangnan-return-gate-view-evidence
+          path: evidence-world-union-final-*/
