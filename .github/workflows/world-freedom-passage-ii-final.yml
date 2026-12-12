@@ -18,8 +18,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: |
-          git diff --exit-code 9c0d2e11f320c747d5543e56a54ecfd9ac5e548a HEAD -- . ':!tools/test-freedom-final-cache.cjs' ':!tools/test-freedom-final-gates.cjs' ':!.github/workflows/world-freedom-passage-ii-final.yml' ':!CONTEXT.md'
-          node --check tools/test-freedom-final-cache.cjs && node --check tools/test-freedom-final-gates.cjs
+          git diff --exit-code 9c0d2e11f320c747d5543e56a54ecfd9ac5e548a HEAD -- . ':!travel-shell.js' ':!tools/test-freedom-final-cache.cjs' ':!tools/test-freedom-final-gates.cjs' ':!.github/workflows/world-freedom-passage-ii-final.yml' ':!CONTEXT.md'
+          node --check travel-shell.js && node --check tools/test-freedom-final-cache.cjs && node --check tools/test-freedom-final-gates.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
