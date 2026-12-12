@@ -1,0 +1,31 @@
+name: CELESTIA · 天地共生 · wider shore
+on:
+  push:
+    branches: [experiment/world-freedom-coast-ii]
+permissions:
+  contents: read
+jobs:
+  shore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LAB_NAME: world-freedom-coast-ii
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 844edaefdcb8b197ab88389c6a3403d66baaf881 HEAD -- . ':!moonsea/world.js' ':!tools/test-world-freedom-coast-ii.cjs' ':!.github/workflows/world-freedom-coast-ii.yml' ':!CONTEXT.md'
+          node --check moonsea/world.js && node --check tools/test-world-freedom-coast-ii.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-freedom-coast-ii.cjs moonsea
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-freedom-coast-ii-evidence
+          path: evidence-world-freedom-coast-ii-*/
