@@ -1,0 +1,29 @@
+name: CELESTIA · 咫尺天涯 I · six-realm isolated handoff
+on:
+  push:
+    branches: [experiment/world-soul-route-i]
+permissions:
+  contents: read
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 343fe66757fd2cef8c5e27233c395f5ba17fe201 HEAD -- . ':!lab/world-soul-route-i.js' ':!tools/test-world-soul-route-i.cjs' ':!.github/workflows/world-soul-route-i.yml' ':!CONTEXT.md'
+          node --check lab/world-soul-route-i.js && node --check tools/test-world-soul-route-i.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-soul-route-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-soul-route-i-evidence
+          path: evidence-world-soul-route-i/
