@@ -1,0 +1,31 @@
+name: CELESTIA · 六境无间 · home and Jiangnan
+on:
+  push:
+    branches: [experiment/world-union-seamless-i]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git diff --exit-code 3f5c76855b7a77f8af04aa478bd89997c5a50474 HEAD -- . ':!autumn/world.js' ':!seamless/**' ':!tools/build-union-seamless-i.cjs' ':!tools/test-union-seamless-i.cjs' ':!design/WORLD-UNION-SEAMLESS-I.md' ':!.github/workflows/world-union-seamless-i.yml'
+          test "$(git hash-object autumn/world.js)" = ab87bc35086fc25898b89fed8e8bcf36f1c56322
+          node tools/build-union-seamless-i.cjs
+          for f in seamless/*.mjs seamless/sw.js tools/test-union-seamless-i.cjs; do node --check "$f" || exit 1; done
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-union-seamless-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: union-seamless-i-evidence
+          path: evidence-union-seamless-i/
