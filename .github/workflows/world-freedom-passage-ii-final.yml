@@ -1,0 +1,33 @@
+name: CELESTIA · 一步天涯 FINAL · real startup integration
+on:
+  push:
+    branches: [experiment/world-freedom-passage-ii-final]
+permissions:
+  contents: read
+jobs:
+  passage:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ['portrait','landscape']
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 5d7f162a4d5e830d11d9070e090a4065da2e744d HEAD -- . ':!game.js' ':!mobile.js' ':!sw.js' ':!travel-shell.js' ':!world-gates.js' ':!assets-lock.json' ':!index.html' ':!peach/world.js' ':!peach/boot.js' ':!peach/index.html' ':!snow/world.js' ':!snow/boot.js' ':!snow/index.html' ':!jiangnan/world.js' ':!jiangnan/boot.js' ':!jiangnan/index.html' ':!autumn/world.js' ':!autumn/boot.js' ':!autumn/index.html' ':!moonsea/world.js' ':!moonsea/boot.js' ':!moonsea/index.html' ':!tools/test-world-freedom-passage-ii-final.cjs' ':!.github/workflows/world-freedom-passage-ii-final.yml' ':!CONTEXT.md'
+          for f in game.js mobile.js sw.js travel-shell.js world-gates.js */world.js */boot.js tools/test-world-freedom-passage-ii-final.cjs; do node --check "$f" || exit 1; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-freedom-passage-ii-final.cjs '${{ matrix.scope }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: freedom-passage-final-${{ matrix.scope }}-evidence
+          path: evidence-freedom-passage-final-*/
