@@ -1,0 +1,34 @@
+name: CELESTIA · 方寸天地 FINAL · exact runtime integration
+on:
+  push:
+    branches: [experiment/world-soul-touch-final]
+permissions:
+  contents: read
+jobs:
+  integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ['root','peach,snow','jiangnan,moonsea']
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 7da3c716e307bb85496ecfc1ef385b22d0b5c36b HEAD -- . ':!game.js' ':!peach/world.js' ':!snow/world.js' ':!jiangnan/world.js' ':!moonsea/world.js' ':!assets-lock.json' ':!sw.js' ':!peach/boot.js' ':!peach/index.html' ':!snow/boot.js' ':!snow/index.html' ':!jiangnan/boot.js' ':!jiangnan/index.html' ':!moonsea/boot.js' ':!moonsea/index.html' ':!tools/test-world-soul-touch-final.cjs' ':!.github/workflows/world-soul-touch-final.yml' ':!CONTEXT.md'
+          node --check game.js && node --check sw.js && node --check tools/test-world-soul-touch-final.cjs
+          for k in peach snow jiangnan moonsea; do node --check "$k/boot.js" && node --check "$k/world.js" || exit 1; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-soul-touch-final.cjs '${{ matrix.scope }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-soul-touch-final-${{ strategy.job-index }}-evidence
+          path: evidence-world-soul-touch-final-*/
