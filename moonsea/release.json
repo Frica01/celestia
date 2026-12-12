@@ -1,48 +1,84 @@
 {
   "world": "moonsea",
-  "stage": "LIVING SEA I FINAL · 月下听潮",
-  "candidate": "b991e80360548117056913924b8df377e47b39b7",
-  "verified_ci": 48746425159,
-  "preview_artifact": 16501630509,
-  "preview_zip_sha256": "a6e6d1757ce4680cf393990a8f33d55f21b3fadaa6dcb7e29167d17d41477e41",
+  "stage": "WORLD SOUL I · 海天无垠",
+  "candidate": "74fd2aecfa44fecca7b97b5ec7852dde4e540d69",
+  "verified_ci": 48930518119,
+  "preview_artifact": 16597537999,
+  "preview_zip_sha256": "b66e3b5a54abb99169b0b90c424511fd418198c59a0541ec3c69d5cbedd76a02",
   "evidence": {
-    "artifact": 16501366346,
-    "zip_sha256": "8970ecfe12a2d2acd135a839cc9b63cfaee6e2772218d6c306772f0590decec8",
-    "screenshots": 16
+    "artifact": 16597423316,
+    "zip_sha256": "020368b07091525af91ddc2acaf8cb251c3ba6f477b3b6a8cf23085508b69b53",
+    "screenshots": 18
   },
-  "previous_publisher": "89238c5443ca8f370d8844583995318cb3bcae8a",
-  "rollback_ref": "freeze/autumn-long-road-final",
+  "previous_publisher": "343fe66757fd2cef8c5e27233c395f5ba17fe201",
+  "rollback_ref": "freeze/autumn-free-roam-final",
   "status": "online_test_pending_human_acceptance",
   "files": {
-    "moonsea/art-contract.json": "171c9b07694a68b26f405b75db2540d422de142f3ecb7950eafc79ee38b66a3f",
-    "moonsea/boot.js": "a6bfff1cb0f297c3b5a1258c0c6993d009151797bd1945e3a7789d9a27151626",
-    "moonsea/index.html": "4cccd52868185629e0a01f44e257ad23623e3fc35b682fa42cfc67c2f6c15025",
-    "moonsea/world.js": "2aea5e993c81be35b81848ae4f2dfd620718d8864ee0e0e806d9edea9d93c7ac"
+    "moonsea/boot.js": "6a527fc8c540dedad6e99fcd26a1953efd0ea82f4fe672af26438ef2d3364056",
+    "moonsea/art-contract.json": "8c830d9e02efedced2991d1aabe10c31ac22ec782ac86eb9c2bffb728ff78407",
+    "moonsea/index.html": "6b7e1e7c9b58ae8222e8338d09d58a8c34509f4809dc8d9703b900753976db68",
+    "moonsea/world.js": "fd7f8f6506d0bc0540403160ffa4d985cf397338467f6cc9c9a22bce6fa4b01d"
   },
   "independent": {
-    "environment_triangles": 39021,
-    "scene_meshes": 147,
+    "environment_triangles": 40893,
+    "scene_meshes": 150,
     "probes": 14985,
     "walkable_probes": 4856,
-    "unchanged_mask": true,
-    "movement_samples": 190,
-    "contact_error": 1.3877787807814457e-17,
-    "minimum_proxy_margin": 0.2732692350379923,
-    "camera_distances": [
-      5.599999878520177,
-      5.599999878520177,
-      5.599999878520177
-    ],
-    "pinch": 1.9312947590878695,
-    "leave_response": 0,
-    "seat_robe_gap": 2.2951598e-8,
-    "shoe_gap": 0.004000028938356215,
-    "jump_height": 1.153061799506176,
-    "splash_calls": 4,
-    "surf_rms": 0.027881859671831388,
-    "output_rms": 0.005272867177201891,
-    "resource_locks": 16,
-    "shared_files": 20
+    "movement_samples": 154,
+    "island_meshes": 3,
+    "island_triangles": 1872,
+    "ab_changed_pixels": 48663,
+    "ab_total_pixels": 1316640,
+    "preview_unchanged_files": 21,
+    "resource_locks": 16
   },
-  "art_decision": "Trial; 42m finite coast, low camera no longer shortens at three end-route views, no land end visible at x19.9, view-relative stylized moonlight not physical mirror, seated robe/feet contact and fish/boat visible. CJK font missing on CI, sea remains simple stylized, synthetic sound actual browser output not human listening. Actual device pending."
+  "art_decision": "Reduced-motion same camera A/B reviewed: three distant asymmetric island meshes visibly break the flat horizon, central moon channel and boat retained; modest change, no walkable extension. UI CJK glyphs absent in software runner. Human phone and subjective art still pending.",
+  "reused_prior_release": {
+    "world": "moonsea",
+    "stage": "LIVING SEA I FINAL · 月下听潮",
+    "candidate": "b991e80360548117056913924b8df377e47b39b7",
+    "verified_ci": 48746425159,
+    "preview_artifact": 16501630509,
+    "preview_zip_sha256": "a6e6d1757ce4680cf393990a8f33d55f21b3fadaa6dcb7e29167d17d41477e41",
+    "evidence": {
+      "artifact": 16501366346,
+      "zip_sha256": "8970ecfe12a2d2acd135a839cc9b63cfaee6e2772218d6c306772f0590decec8",
+      "screenshots": 16
+    },
+    "previous_publisher": "89238c5443ca8f370d8844583995318cb3bcae8a",
+    "rollback_ref": "freeze/autumn-long-road-final",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "moonsea/art-contract.json": "171c9b07694a68b26f405b75db2540d422de142f3ecb7950eafc79ee38b66a3f",
+      "moonsea/boot.js": "a6bfff1cb0f297c3b5a1258c0c6993d009151797bd1945e3a7789d9a27151626",
+      "moonsea/index.html": "4cccd52868185629e0a01f44e257ad23623e3fc35b682fa42cfc67c2f6c15025",
+      "moonsea/world.js": "2aea5e993c81be35b81848ae4f2dfd620718d8864ee0e0e806d9edea9d93c7ac"
+    },
+    "independent": {
+      "environment_triangles": 39021,
+      "scene_meshes": 147,
+      "probes": 14985,
+      "walkable_probes": 4856,
+      "unchanged_mask": true,
+      "movement_samples": 190,
+      "contact_error": 1.3877787807814457e-17,
+      "minimum_proxy_margin": 0.2732692350379923,
+      "camera_distances": [
+        5.599999878520177,
+        5.599999878520177,
+        5.599999878520177
+      ],
+      "pinch": 1.9312947590878695,
+      "leave_response": 0,
+      "seat_robe_gap": 2.2951598e-8,
+      "shoe_gap": 0.004000028938356215,
+      "jump_height": 1.153061799506176,
+      "splash_calls": 4,
+      "surf_rms": 0.027881859671831388,
+      "output_rms": 0.005272867177201891,
+      "resource_locks": 16,
+      "shared_files": 20
+    },
+    "art_decision": "Trial; 42m finite coast, low camera no longer shortens at three end-route views, no land end visible at x19.9, view-relative stylized moonlight not physical mirror, seated robe/feet contact and fish/boat visible. CJK font missing on CI, sea remains simple stylized, synthetic sound actual browser output not human listening. Actual device pending."
+  }
 }

@@ -239,10 +239,10 @@ jobs:
           for p in old_files:
               name=p.relative_to(out).as_posix()
               assert p.read_bytes()==subprocess.check_output(['git','show','c2bdeb977aa8767db1b1dcd18598d7bcab9235e6:'+name]),name
-          jiangnan_candidate='f8d376e9395894dea5aeebd951e38679e2ce4cc1'
-          jiangnan_expected={"jiangnan/index.html":"31e7520da728f0786120eebdfe526775f5b4095e7b7cecf1f174cec9a98c93b8","jiangnan/boot.js":"e7064b7bc231f956bd90560e606d62a7e47c47cc9625d715ba3ff4a9f6fec31c","jiangnan/world.js":"8f5f56aab50b3399080f75dc75ad6827267ff66287f9e0e1323ec8f19c24394d","jiangnan/art-contract.json":"75170e56e692394565d303ca4d468e87a8ba8c22d413826bdbe70126cdd0e873"}
+          jiangnan_candidate='d02f35dec7f0bb0fb705cd14bb9ddf0f8a79f300'
+          jiangnan_expected={"jiangnan/index.html":"6cf98676fd0070749aefd97a253763db1879e42964abcefd21d5c6cb44c3464b","jiangnan/boot.js":"b854daa8bbac36e6c5076c43731540281a24429c75464595d068852dd823753e","jiangnan/world.js":"f9b4f8c3ea0d4ad51307489aba77608cc17154c0b7c4733c5a2462eeec02eb52","jiangnan/art-contract.json":"c5d542d358bca5694ff0901f1ba23d5b1813ae4b562f58bb965416bde6f91173"}
           jiangnan_release=json.loads((root/'jiangnan/release.json').read_bytes())
-          assert jiangnan_release['candidate']==jiangnan_candidate and jiangnan_release['verified_ci']==48737078923
+          assert jiangnan_release['candidate']==jiangnan_candidate and jiangnan_release['verified_ci']==48930528053 and jiangnan_release['evidence']['artifact']==16597143361 and jiangnan_release['preview_artifact']==16597587822 and jiangnan_release['preview_zip_sha256']=='66bb28f2d6515ed7caaca6a4ecf878e40898e84e7acf1cf0d20f7970635546fd'
           assert jiangnan_release['visual_evidence']['candidate']=='2222567e32405482a046b10e6feee7f01ab7d860' and jiangnan_release['visual_evidence']['ci']==48738345776 and jiangnan_release['visual_evidence']['artifact']==16497267815
           assert jiangnan_release['files']==jiangnan_expected and jiangnan_release['status']=='online_test_pending_human_acceptance'
           for name,h in jiangnan_expected.items():
@@ -261,7 +261,8 @@ jobs:
           assert len([p for p in four_files if not p.name.startswith('.')])==47
           for p in four_files:
               name=p.relative_to(out).as_posix()
-              assert p.read_bytes()==subprocess.check_output(['git','show','df3392ce88f128bf314a7268a658d7433ba66e2f:'+name]),name
+              if not name.startswith('jiangnan/'):
+                  assert p.read_bytes()==subprocess.check_output(['git','show','df3392ce88f128bf314a7268a658d7433ba66e2f:'+name]),name
           autumn_candidate='5e4ea9248384fa615d163f3605f4467ee8405698'
           autumn_expected={"autumn/index.html":"2e3c2c3c7989f43da5e7e3546c06dd229356de5509e9caa76f0b7d11517cd46d","autumn/boot.js":"496cbf2486e73b41951c5931403e36239ef68959ee51b89d199178e8d12ddb66","autumn/world.js":"d69b851ce7618fe34c9d9d10b09980afac9674bb264612a745cdaafe64433132","autumn/art-contract.json":"89c8de219bc89222dd3f1c703e6d4b76cfb06100443a16d17af705772a96f0d6","autumn/horse.glb":"fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414","autumn/crow.ogg":"16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098","autumn/asset-sources.json":"a31cce006b416bd337819f602d06c19a0bb3d5bc7fa8b3f68a9e434c926cc05c"}
           autumn_release=json.loads(data('autumn/release.json'))
@@ -280,12 +281,12 @@ jobs:
           assert len([p for p in five_files if not p.name.startswith('.')])==55
           for p in five_files:
               name=p.relative_to(out).as_posix()
-              if not name.startswith('autumn/'):
+              if not name.startswith(('autumn/','jiangnan/')):
                   assert p.read_bytes()==subprocess.check_output(['git','show','994ac471b67c814786f81045b9c8f9211884d2ed:'+name]),name
-          moonsea_candidate='b991e80360548117056913924b8df377e47b39b7'
-          moonsea_expected={"moonsea/art-contract.json":"171c9b07694a68b26f405b75db2540d422de142f3ecb7950eafc79ee38b66a3f","moonsea/boot.js":"a6bfff1cb0f297c3b5a1258c0c6993d009151797bd1945e3a7789d9a27151626","moonsea/index.html":"4cccd52868185629e0a01f44e257ad23623e3fc35b682fa42cfc67c2f6c15025","moonsea/world.js":"2aea5e993c81be35b81848ae4f2dfd620718d8864ee0e0e806d9edea9d93c7ac"}
+          moonsea_candidate='74fd2aecfa44fecca7b97b5ec7852dde4e540d69'
+          moonsea_expected={"moonsea/art-contract.json":"8c830d9e02efedced2991d1aabe10c31ac22ec782ac86eb9c2bffb728ff78407","moonsea/boot.js":"6a527fc8c540dedad6e99fcd26a1953efd0ea82f4fe672af26438ef2d3364056","moonsea/index.html":"6b7e1e7c9b58ae8222e8338d09d58a8c34509f4809dc8d9703b900753976db68","moonsea/world.js":"fd7f8f6506d0bc0540403160ffa4d985cf397338467f6cc9c9a22bce6fa4b01d"}
           moonsea_release=json.loads(data('moonsea/release.json'))
-          assert moonsea_release['candidate']==moonsea_candidate and moonsea_release['verified_ci']==48746425159 and moonsea_release['evidence']['artifact']==16501366346
+          assert moonsea_release['candidate']==moonsea_candidate and moonsea_release['verified_ci']==48930518119 and moonsea_release['evidence']['artifact']==16597423316 and moonsea_release['preview_artifact']==16597537999 and moonsea_release['preview_zip_sha256']=='b66e3b5a54abb99169b0b90c424511fd418198c59a0541ec3c69d5cbedd76a02'
           assert moonsea_release['files']==moonsea_expected and moonsea_release['status']=='online_test_pending_human_acceptance'
           for name,h in moonsea_expected.items():
               raw=data(name)
@@ -295,11 +296,11 @@ jobs:
               dest.write_bytes(raw)
           (out/'moonsea/release.json').write_bytes(data('moonsea/release.json'))
           assert len([p for p in out.rglob('*') if p.is_file() and not p.name.startswith('.')])==60
-          unchanged=[p for p in out.rglob('*') if p.is_file() and not p.relative_to(out).as_posix().startswith('autumn/')]
-          assert len([p for p in unchanged if not p.name.startswith('.')])==52
+          unchanged=[p for p in out.rglob('*') if p.is_file() and not p.relative_to(out).as_posix().startswith(('jiangnan/','moonsea/'))]
+          assert len([p for p in unchanged if not p.name.startswith('.')])==50
           for p in unchanged:
               name=p.relative_to(out).as_posix()
-              assert p.read_bytes()==subprocess.check_output(['git','show','4374cf7ca3793c467b5359498be6a79739fe676d:'+name]),name
+              assert p.read_bytes()==subprocess.check_output(['git','show','343fe66757fd2cef8c5e27233c395f5ba17fe201:'+name]),name
           print(json.dumps({'publisher':os.environ['GITHUB_SHA'],'stable':release,'preview':preview,'snow':snow,'source_artifact_identical':True}))
           PY
       - uses: actions/upload-pages-artifact@v4
@@ -348,13 +349,13 @@ jobs:
           paths['game.js?v=6b8a32b257fb82574a1d26bdb5445eeafa679d5706a0bae7e57d54dfc3d2743f']='game.js'
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
           assert len(paths)==46
-          paths.update({'jiangnan/':'jiangnan/index.html','jiangnan/index.html':'jiangnan/index.html','jiangnan/boot.js?v=jiangnan-human-life-i':'jiangnan/boot.js','jiangnan/world.js?v=jiangnan-human-life-i':'jiangnan/world.js','jiangnan/art-contract.json':'jiangnan/art-contract.json','jiangnan/release.json':'jiangnan/release.json'})
+          paths.update({'jiangnan/':'jiangnan/index.html','jiangnan/index.html':'jiangnan/index.html','jiangnan/boot.js?v=jiangnan-rain-sound-i':'jiangnan/boot.js','jiangnan/world.js?v=jiangnan-rain-sound-i':'jiangnan/world.js','jiangnan/art-contract.json':'jiangnan/art-contract.json','jiangnan/release.json':'jiangnan/release.json'})
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
           assert len(paths)==52
           paths.update({'autumn/':'autumn/index.html','autumn/index.html':'autumn/index.html','autumn/boot.js?v=autumn-free-roam-final-i':'autumn/boot.js','autumn/world.js?v=autumn-free-roam-final-i':'autumn/world.js','autumn/art-contract.json':'autumn/art-contract.json','autumn/release.json':'autumn/release.json','autumn/horse.glb?v=c93b5980':'autumn/horse.glb','autumn/crow.ogg?v=00b9e668':'autumn/crow.ogg','autumn/asset-sources.json':'autumn/asset-sources.json'})
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
           assert len(paths)==61
-          paths.update({'moonsea/':'moonsea/index.html','moonsea/index.html':'moonsea/index.html','moonsea/boot.js?v=moonsea-living-sea-ii':'moonsea/boot.js','moonsea/world.js?v=moonsea-living-sea-ii':'moonsea/world.js','moonsea/art-contract.json':'moonsea/art-contract.json','moonsea/release.json':'moonsea/release.json'})
+          paths.update({'moonsea/':'moonsea/index.html','moonsea/index.html':'moonsea/index.html','moonsea/boot.js?v=moonsea-horizon-i':'moonsea/boot.js','moonsea/world.js?v=moonsea-horizon-i':'moonsea/world.js','moonsea/art-contract.json':'moonsea/art-contract.json','moonsea/release.json':'moonsea/release.json'})
           expected={url:hashlib.sha256((root/name).read_bytes()).hexdigest() for url,name in paths.items()}
           assert len(paths)==67
           attempts=[]
@@ -387,7 +388,7 @@ jobs:
                               row['matches']=row['matches'] and all(row['markers'].values())
                           if name=='jiangnan/index.html':
                               text=raw.decode('utf-8')
-                              row['markers']={k:k in text for k in ['烟雨江南','boot.js?v=jiangnan-human-life-i','viewReset','dreamMode','dreamExit','portraitContinue']}
+                              row['markers']={k:k in text for k in ['烟雨江南','boot.js?v=jiangnan-rain-sound-i','rainSound','viewReset','dreamMode','dreamExit','portraitContinue']}
                               row['matches']=row['matches'] and all(row['markers'].values())
                           if name=='autumn/index.html':
                               text=raw.decode('utf-8')
@@ -395,7 +396,7 @@ jobs:
                               row['matches']=row['matches'] and all(row['markers'].values())
                           if name=='moonsea/index.html':
                               text=raw.decode('utf-8')
-                              row['markers']={k:k in text for k in ['海上生明月','boot.js?v=moonsea-living-sea-ii','viewReset','dreamMode','dreamExit','portraitContinue']}
+                              row['markers']={k:k in text for k in ['海上生明月','boot.js?v=moonsea-horizon-i','viewReset','dreamMode','dreamExit','portraitContinue']}
                               row['matches']=row['matches'] and all(row['markers'].values())
                           if name in ['peach/release.json','snow/release.json','jiangnan/release.json','autumn/release.json','moonsea/release.json']:
                               row['release']=json.loads(raw)
@@ -404,7 +405,7 @@ jobs:
                   rows.append(row)
               ok=all(row.get('matches',False) for row in rows)
               attempts.append({'attempt':attempt,'rows':rows,'passed':ok})
-              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'0f5ba5e64e53477dc4f3bd4ecebcee2739abd720','fixed_url':base+'peach/','snow_fixed_url':base+'snow/','snow_candidate':'e8fe30c1ed87ed85b116038255312d4cca5fb968','world_union_candidate':'005cbcdf61cec9cb1219adfb058bc8d322f8192f','world_union_offline_candidate':'6c989c8ce16d07129e14deeca6551f663668bb77','world_union_ii_candidate':'ed9c5f49592e1598e390c37cd2586e279e47ba40','world_union_iii_candidate':'036daef499cd147314b0b49c716030843d46366b','quiet_journal_i_candidate':'a55dc5836158d998855bccdeba311baabe79c5a9','quiet_journal_ii_candidate':'0067354a40b07363a8ed343d4dacded1eb7c0665','grand_vision_i_trial_candidate':'8ac4ee403df48ae744682ba0a61e8b5e71a22124','status':'online_test_pending_human_acceptance','snow_ground_trial_candidate':'c9f00be17c4517f768a557eeca4a131bcdb39de5','snow_freedom_trial_candidate':'3dfb95ddbd8d35990928f003c719fdb3e9f16142','snow_soul_ii_trial_candidate':'be4e69c4a4277c3c4e0c737921d7faa487548122','snow_freedom_iii_trial_candidate':'62acc176d4adfaeb94570502b3ffa42de84c0d60','snow_vista_final_trial_candidate':'c0b09bcbb0d1b16ac52e7b9f41a9b94cdb9d08c0','snow_rest_i_trial_candidate':'e899d2477c795729e314d9592b41c15fb3f3c73b','snow_rest_sound_i_trial_candidate':'b79ecc41f5026e7697ed4c0653901c160f399325','snow_memory_i_trial_candidate':'1ff60c9351e5bda1b7436041489fb947bff7596d','world_portal_i_trial_candidate':'e914943dd0b2c33dc1aea830db9de65129e45fea','portal_sound_union_i_trial_candidate':'16321010bb2c9373800dedb0b2a67bfd9086c617','home_heart_words_i_trial_candidate':'1ad9fa190209de90032f11613f405f746f9f9d4a','peach_door_sound_i_trial_candidate':'bf21809b87d60f17d09f48162c9ca8972d5ad681','snow_rest_verses_i_trial_candidate':'ffcbf09c12aa1124a0f9356b8614517bf86c038e','butterfly_swing_union_i_trial_candidate':'05e4d7087453c7cd94156cb29e482f63872f4cf6','snow_tracks_fade_i_trial_candidate':'88aaa41f5379b7287edc59c63cdfccfc11ce47da','petal_bird_release_i_trial_candidate':'faa36406104f0bae546049ca5cc7e394edcba83e','peach_fish_tail_i_trial_candidate':'f85959d57eef57a9754c89eae7273fcd83ed8b7a','snow_rabbit_blink_i_trial_candidate':'fdcb66ee535436eafc1ab660b06581b7fa9adc66','peach_stream_glint_i_trial_candidate':'93222bab516297ea77e30054a9a140bcd45bcf05','snow_ice_tail_calm_i_trial_candidate':'0ad7916b9d49e5de715f8feaf902a1c6a62ff7b1','peach_fox_blink_i_trial_candidate':'1a914a26d269be93d0162345914fc1394e71b3a1','snow_bird_turn_i_trial_candidate':'3a655552464f5153045aa4e98722f20e1405c636','peach_fish_fin_i_trial_candidate':'d01881a6dbbb24cbaa31d9e1e3c0668db771ad4c','snow_rest_light_i_trial_candidate':'370098073af453274a5a26c6b5a4aeeaf18bde61','peach_creek_ripple_i_trial_candidate':'04bbe85054b0d423718f9d94aafa30e07601e607','snow_step_powder_i_trial_candidate':'85a8c10f168fb8770624e4800ec0c7a74078c280','peach_door_glow_i_trial_candidate':'3ea3d6a63a63c3c2511b2422ddc5eccdd716d4cb','snow_window_welcome_i_trial_candidate':'30d801611dbeb7b9a8eac9b4bb4937f3edb635da','peach_bridge_steps_i_trial_candidate':'1f1443c18b211df0932bc88d365cffd16ce86c21','snow_hearth_welcome_i_trial_candidate':'0546badffda4f0dfcfac5056f6cfd6b8d4597da0','peach_swing_creak_i_trial_candidate':'88de777d484ccfc0d58e66185f8367caab2bc8be','snow_foot_sync_i_trial_candidate':'6fea4f72d571ed52548da8983f83f898aeccc51e','peach_fish_gather_i_trial_candidate':'60d2ea593a97011a9968b3b3b1f9275f79f23138','snow_rabbit_listen_i_trial_candidate':'88218e3b579a8a7ae04de922da0ec5d7dfa47c35','peach_fox_welcome_i_trial_candidate':'3035df561631d4143a2c6301da0a7cd4a736b317','peach_creek_welcome_i_trial_candidate':'f298472a57826c8c5fefa6a3a9f0e40833f2cf98','jiangnan_trial_candidate':'f8d376e9395894dea5aeebd951e38679e2ce4cc1','jiangnan_fixed_url':base+'jiangnan/','autumn_trial_candidate':'5e4ea9248384fa615d163f3605f4467ee8405698','autumn_fixed_url':base+'autumn/','moonsea_trial_candidate':'b991e80360548117056913924b8df377e47b39b7','moonsea_fixed_url':base+'moonsea/','passed':ok,'attempts':attempts}
+              report={'publisher':os.environ['GITHUB_SHA'],'candidate':'0f5ba5e64e53477dc4f3bd4ecebcee2739abd720','fixed_url':base+'peach/','snow_fixed_url':base+'snow/','snow_candidate':'e8fe30c1ed87ed85b116038255312d4cca5fb968','world_union_candidate':'005cbcdf61cec9cb1219adfb058bc8d322f8192f','world_union_offline_candidate':'6c989c8ce16d07129e14deeca6551f663668bb77','world_union_ii_candidate':'ed9c5f49592e1598e390c37cd2586e279e47ba40','world_union_iii_candidate':'036daef499cd147314b0b49c716030843d46366b','quiet_journal_i_candidate':'a55dc5836158d998855bccdeba311baabe79c5a9','quiet_journal_ii_candidate':'0067354a40b07363a8ed343d4dacded1eb7c0665','grand_vision_i_trial_candidate':'8ac4ee403df48ae744682ba0a61e8b5e71a22124','status':'online_test_pending_human_acceptance','snow_ground_trial_candidate':'c9f00be17c4517f768a557eeca4a131bcdb39de5','snow_freedom_trial_candidate':'3dfb95ddbd8d35990928f003c719fdb3e9f16142','snow_soul_ii_trial_candidate':'be4e69c4a4277c3c4e0c737921d7faa487548122','snow_freedom_iii_trial_candidate':'62acc176d4adfaeb94570502b3ffa42de84c0d60','snow_vista_final_trial_candidate':'c0b09bcbb0d1b16ac52e7b9f41a9b94cdb9d08c0','snow_rest_i_trial_candidate':'e899d2477c795729e314d9592b41c15fb3f3c73b','snow_rest_sound_i_trial_candidate':'b79ecc41f5026e7697ed4c0653901c160f399325','snow_memory_i_trial_candidate':'1ff60c9351e5bda1b7436041489fb947bff7596d','world_portal_i_trial_candidate':'e914943dd0b2c33dc1aea830db9de65129e45fea','portal_sound_union_i_trial_candidate':'16321010bb2c9373800dedb0b2a67bfd9086c617','home_heart_words_i_trial_candidate':'1ad9fa190209de90032f11613f405f746f9f9d4a','peach_door_sound_i_trial_candidate':'bf21809b87d60f17d09f48162c9ca8972d5ad681','snow_rest_verses_i_trial_candidate':'ffcbf09c12aa1124a0f9356b8614517bf86c038e','butterfly_swing_union_i_trial_candidate':'05e4d7087453c7cd94156cb29e482f63872f4cf6','snow_tracks_fade_i_trial_candidate':'88aaa41f5379b7287edc59c63cdfccfc11ce47da','petal_bird_release_i_trial_candidate':'faa36406104f0bae546049ca5cc7e394edcba83e','peach_fish_tail_i_trial_candidate':'f85959d57eef57a9754c89eae7273fcd83ed8b7a','snow_rabbit_blink_i_trial_candidate':'fdcb66ee535436eafc1ab660b06581b7fa9adc66','peach_stream_glint_i_trial_candidate':'93222bab516297ea77e30054a9a140bcd45bcf05','snow_ice_tail_calm_i_trial_candidate':'0ad7916b9d49e5de715f8feaf902a1c6a62ff7b1','peach_fox_blink_i_trial_candidate':'1a914a26d269be93d0162345914fc1394e71b3a1','snow_bird_turn_i_trial_candidate':'3a655552464f5153045aa4e98722f20e1405c636','peach_fish_fin_i_trial_candidate':'d01881a6dbbb24cbaa31d9e1e3c0668db771ad4c','snow_rest_light_i_trial_candidate':'370098073af453274a5a26c6b5a4aeeaf18bde61','peach_creek_ripple_i_trial_candidate':'04bbe85054b0d423718f9d94aafa30e07601e607','snow_step_powder_i_trial_candidate':'85a8c10f168fb8770624e4800ec0c7a74078c280','peach_door_glow_i_trial_candidate':'3ea3d6a63a63c3c2511b2422ddc5eccdd716d4cb','snow_window_welcome_i_trial_candidate':'30d801611dbeb7b9a8eac9b4bb4937f3edb635da','peach_bridge_steps_i_trial_candidate':'1f1443c18b211df0932bc88d365cffd16ce86c21','snow_hearth_welcome_i_trial_candidate':'0546badffda4f0dfcfac5056f6cfd6b8d4597da0','peach_swing_creak_i_trial_candidate':'88de777d484ccfc0d58e66185f8367caab2bc8be','snow_foot_sync_i_trial_candidate':'6fea4f72d571ed52548da8983f83f898aeccc51e','peach_fish_gather_i_trial_candidate':'60d2ea593a97011a9968b3b3b1f9275f79f23138','snow_rabbit_listen_i_trial_candidate':'88218e3b579a8a7ae04de922da0ec5d7dfa47c35','peach_fox_welcome_i_trial_candidate':'3035df561631d4143a2c6301da0a7cd4a736b317','peach_creek_welcome_i_trial_candidate':'f298472a57826c8c5fefa6a3a9f0e40833f2cf98','jiangnan_trial_candidate':'d02f35dec7f0bb0fb705cd14bb9ddf0f8a79f300','jiangnan_fixed_url':base+'jiangnan/','autumn_trial_candidate':'5e4ea9248384fa615d163f3605f4467ee8405698','autumn_fixed_url':base+'autumn/','moonsea_trial_candidate':'74fd2aecfa44fecca7b97b5ec7852dde4e540d69','moonsea_fixed_url':base+'moonsea/','passed':ok,'attempts':attempts}
               (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
               print(json.dumps({'attempt':attempt,'passed':ok,'count':len(rows),'mismatches':[r for r in rows if not r.get('matches',False)]},ensure_ascii=False),flush=True)
               if ok: break

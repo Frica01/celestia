@@ -115,5 +115,10 @@
       ],
       "fix": "extend scenic land only to +/-38m, keep +/-21m playable; use actual conservative obstacle top in camera sweep; brighten and widen existing soft reflected light, no changes to sea life, seat pose, physics, audio or original gates"
     }
+  },
+  "worldSoulHorizon": {
+    "scope": "3 distant asymmetric island silhouettes; no walkable changes, no new life or assets, no moon obstruction intended; original foam, audio and boat retained",
+    "gates": "same camera reduced-motion A/B, 3 actual scene meshes, all original movement/seat/sea gates",
+    "status": "pending visual review"
   }
 }

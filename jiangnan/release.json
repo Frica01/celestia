@@ -1,13 +1,13 @@
 {
   "world": "jiangnan",
-  "stage": "WORLD IV REBIRTH II FINAL · 雨巷人烟",
-  "candidate": "f8d376e9395894dea5aeebd951e38679e2ce4cc1",
-  "verified_ci": 48737078923,
-  "preview_artifact": 16497217111,
-  "preview_zip_sha256": "be1d00924165763bd447af431b27fff5501f8622603566e798605db3be89e5b0",
+  "stage": "WORLD SOUL I · 雨落檐前",
+  "candidate": "d02f35dec7f0bb0fb705cd14bb9ddf0f8a79f300",
+  "verified_ci": 48930528053,
+  "preview_artifact": 16597587822,
+  "preview_zip_sha256": "66bb28f2d6515ed7caaca6a4ecf878e40898e84e7acf1cf0d20f7970635546fd",
   "evidence": {
-    "artifact": 16497376610,
-    "zip_sha256": "7310e83cc111df4109b7dbddad39a84023625eac47886d86f40548035a85aace",
+    "artifact": 16597143361,
+    "zip_sha256": "58bbebe3c4656def0fb14efea94ff19a5df5a4fbff99f605ea6063224cc6cae2",
     "screenshots": 13
   },
   "visual_evidence": {
@@ -17,26 +17,72 @@
     "zip_sha256": "e18079c61484a88323576c86d1c2673c34319ce1b4b7d8a501a43acb1f5f0226",
     "screenshots": 7
   },
-  "previous_publisher": "dd5354affdc638698d0a1d89efb49d4cd5122231",
-  "rollback_ref": "freeze/jiangnan-courtyard-trial",
+  "previous_publisher": "343fe66757fd2cef8c5e27233c395f5ba17fe201",
+  "rollback_ref": "freeze/autumn-free-roam-final",
   "status": "online_test_pending_human_acceptance",
   "files": {
-    "jiangnan/index.html": "31e7520da728f0786120eebdfe526775f5b4095e7b7cecf1f174cec9a98c93b8",
-    "jiangnan/boot.js": "e7064b7bc231f956bd90560e606d62a7e47c47cc9625d715ba3ff4a9f6fec31c",
-    "jiangnan/world.js": "8f5f56aab50b3399080f75dc75ad6827267ff66287f9e0e1323ec8f19c24394d",
-    "jiangnan/art-contract.json": "75170e56e692394565d303ca4d468e87a8ba8c22d413826bdbe70126cdd0e873"
+    "jiangnan/art-contract.json": "c5d542d358bca5694ff0901f1ba23d5b1813ae4b562f58bb965416bde6f91173",
+    "jiangnan/boot.js": "b854daa8bbac36e6c5076c43731540281a24429c75464595d068852dd823753e",
+    "jiangnan/index.html": "6cf98676fd0070749aefd97a253763db1879e42964abcefd21d5c6cb44c3464b",
+    "jiangnan/world.js": "f9b4f8c3ea0d4ad51307489aba77608cc17154c0b7c4733c5a2462eeec02eb52"
   },
   "independent": {
     "environment_triangles": 64050,
     "scene_meshes": 116,
     "probes": 3969,
     "walkable_probes": 802,
-    "movement_samples": 40,
-    "max_sampled_radial": 0.4466217377208679,
-    "protection_radius": 0.5999999976158142,
-    "wall_proxy_clearance": 0.6020017329265213,
-    "bridge_proxy_clearance": 0.6004001369130149,
-    "resource_locks": 16
+    "frame_samples": 43,
+    "resource_locks": 16,
+    "preview_unchanged_files": 21,
+    "pcm_sample_rate_reproduced": 44100,
+    "pcm_duration": 5.2,
+    "pcm_rms": 0.04579402670580016,
+    "pcm_peak": 0.18131151795387268,
+    "output_enabled": 0.01675557832285031,
+    "output_muted": 0,
+    "output_resumed": 0.011708442978019007
   },
-  "art_decision": "trial: storefront orientation corrected, umbrella sign moved; willow still partly occludes lantern plaque; two stern seats behind awning, one tourist still partly obscured at certain views. CJK font missing on runner. Physical phone and subjective acceptance pending."
+  "art_decision": "Original deterministic drizzle PCM independently regenerated at 44100Hz; matches measured buffer RMS/peak, loop endpoints zero, browser output enabled/muted/resumed. Audio context close path implemented, no independent background suspend test; real phone listening and loop perception pending. No geometry or route changes.",
+  "reused_prior_release": {
+    "world": "jiangnan",
+    "stage": "WORLD IV REBIRTH II FINAL · 雨巷人烟",
+    "candidate": "f8d376e9395894dea5aeebd951e38679e2ce4cc1",
+    "verified_ci": 48737078923,
+    "preview_artifact": 16497217111,
+    "preview_zip_sha256": "be1d00924165763bd447af431b27fff5501f8622603566e798605db3be89e5b0",
+    "evidence": {
+      "artifact": 16497376610,
+      "zip_sha256": "7310e83cc111df4109b7dbddad39a84023625eac47886d86f40548035a85aace",
+      "screenshots": 13
+    },
+    "visual_evidence": {
+      "candidate": "2222567e32405482a046b10e6feee7f01ab7d860",
+      "ci": 48738345776,
+      "artifact": 16497267815,
+      "zip_sha256": "e18079c61484a88323576c86d1c2673c34319ce1b4b7d8a501a43acb1f5f0226",
+      "screenshots": 7
+    },
+    "previous_publisher": "dd5354affdc638698d0a1d89efb49d4cd5122231",
+    "rollback_ref": "freeze/jiangnan-courtyard-trial",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "jiangnan/index.html": "31e7520da728f0786120eebdfe526775f5b4095e7b7cecf1f174cec9a98c93b8",
+      "jiangnan/boot.js": "e7064b7bc231f956bd90560e606d62a7e47c47cc9625d715ba3ff4a9f6fec31c",
+      "jiangnan/world.js": "8f5f56aab50b3399080f75dc75ad6827267ff66287f9e0e1323ec8f19c24394d",
+      "jiangnan/art-contract.json": "75170e56e692394565d303ca4d468e87a8ba8c22d413826bdbe70126cdd0e873"
+    },
+    "independent": {
+      "environment_triangles": 64050,
+      "scene_meshes": 116,
+      "probes": 3969,
+      "walkable_probes": 802,
+      "movement_samples": 40,
+      "max_sampled_radial": 0.4466217377208679,
+      "protection_radius": 0.5999999976158142,
+      "wall_proxy_clearance": 0.6020017329265213,
+      "bridge_proxy_clearance": 0.6004001369130149,
+      "resource_locks": 16
+    },
+    "art_decision": "trial: storefront orientation corrected, umbrella sign moved; willow still partly occludes lantern plaque; two stern seats behind awning, one tourist still partly obscured at certain views. CJK font missing on runner. Physical phone and subjective acceptance pending."
+  }
 }
