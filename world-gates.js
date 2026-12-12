@@ -210,29 +210,38 @@ function finishEcho(){
 
 // Jiangnan-only visual site proof against the real merged architectural triangles.
 function quayViewProof(B,scene,eye,x,z,y){const from=B.Vector3.FromArray(eye),rows=[.45,1.05,1.4].map(h=>{const d=new B.Vector3(x,y+h,z).subtract(from),len=d.length();if(len<.08)return {h,clear:false,hit:'eye-too-close'};const ray=new B.Ray(from,d.scale(1/len),len-.05),hit=scene.pickWithRay(ray,m=>m.name.startsWith('JIANGNAN_ART_')&&/lime-plaster|ink-tile|tile-eave|courtyard|old-cedar|dark-timber|stone-plinth|warm-plaster|lacquer-red|indigo-cloth|bamboo/.test(m.material?.name||''),false);return {h,clear:!hit?.hit,hit:hit?.pickedMesh?.name||null,distance:hit?.hit?hit.distance:null}});return {eye:[...eye],rows,clear:rows.every(q=>q.clear)}}
-// Reuse WORLD SOUL II ring geometry; select only safe approach and footprint.
-function makeReturnGate(B,s,st){const probe=kind==='jiangnan'?window.jiangnanProbe:window.realmProbe;if(typeof probe!=='function')return;
-const start=st.position,compact=kind==='jiangnan',dirs=compact?[[-1,0],[-1,-.2],[-.8,.3],[0,-1]]:[[0,-1],[-1,0],[1,0],[0,1]];
-const sectors=compact?64:16,candidates=[...dirs,...Array.from({length:sectors},(_,i)=>[Math.cos(i*2*Math.PI/sectors),Math.sin(i*2*Math.PI/sectors)])];
-const distances=compact?[1.05,1.4,1.75,2.15,2.5,3,3.5,4]:[1.75,2.15,2.5,1.4];
-// Jiangnan is a narrow protected quay. Prefer the original size; if it cannot fit,
-// scale the real model and its entire footprint together, never the walking mask.
-let modelScale=1;
-search:for(const scale of compact?[1,.8,.65,.55]:[1]){
- const footprintRadius=(compact?.76:.74)*scale;
- for(const distance of distances)for(const [dx,dz] of candidates){
-  const n=Math.hypot(dx,dz),x=start[0]+dx/n*distance,z=start[1]+dz/n*distance,p=probe(x,z);
-  if(!p.walkable||compact&&x>start[0]+.1)continue;
-  const rim=Array.from({length:16},(_,i)=>probe(x+footprintRadius*Math.cos(i*Math.PI/8),z+footprintRadius*Math.sin(i*Math.PI/8)));
-  if(!rim.every(q=>q.walkable&&Math.abs(q.surface-p.surface)<.22))continue;
-  const line=Array.from({length:19},(_,i)=>probe(start[0]+(x-start[0])*i/18,start[1]+(z-start[1])*i/18));
-  if(!line.every(q=>q.walkable))continue;
-  const view=compact&&st.camera?.position?quayViewProof(B,s,[st.camera.position[0]+x-start[0],st.camera.position[1]+p.surface-st.surface,st.camera.position[2]+z-start[1]],x,z,p.surface):null;
-  if(compact&&!view?.clear)continue;
-  site=[x,z];modelScale=scale;siteProof={start:[...start],line,rim,y:p.surface,modelScale,footprintRadius,...(compact?{view}: {})};break search
+// Reuse the previously verified Jiangnan quay coordinate, but revalidate against live geometry.
+let selectionTiming=null,selectionInput=null,quayCache=null;
+function chooseReturnSite(B,s,st,fast=true){
+ const probe=kind==='jiangnan'?window.jiangnanProbe:window.realmProbe;if(typeof probe!=='function')return null;
+ const began=performance.now(),counts={candidates:0,probes:0,rays:0},start=st.position,compact=kind==='jiangnan',dirs=compact?[[-1,0],[-1,-.2],[-.8,.3],[0,-1]]:[[0,-1],[-1,0],[1,0],[0,1]];
+ const sectors=compact?64:16,candidates=[...dirs,...Array.from({length:sectors},(_,i)=>[Math.cos(i*2*Math.PI/sectors),Math.sin(i*2*Math.PI/sectors)])];
+ const distances=compact?[1.05,1.4,1.75,2.15,2.5,3,3.5,4]:[1.75,2.15,2.5,1.4];
+ const checked=(x,z)=>{counts.probes++;return probe(x,z)};
+ function check(x,z,scale){counts.candidates++;const p=checked(x,z),footprintRadius=(compact?.76:.74)*scale;
+  if(!p.walkable||compact&&x>start[0]+.1)return null;
+  const rim=Array.from({length:16},(_,i)=>checked(x+footprintRadius*Math.cos(i*Math.PI/8),z+footprintRadius*Math.sin(i*Math.PI/8)));
+  if(!rim.every(q=>q.walkable&&Math.abs(q.surface-p.surface)<.22))return null;
+  const line=Array.from({length:19},(_,i)=>checked(start[0]+(x-start[0])*i/18,start[1]+(z-start[1])*i/18));
+  if(!line.every(q=>q.walkable))return null;
+  let view=null;if(compact&&st.camera?.position){counts.rays+=3;view=quayViewProof(B,s,[st.camera.position[0]+x-start[0],st.camera.position[1]+p.surface-st.surface,st.camera.position[2]+z-start[1]],x,z,p.surface)}
+  if(compact&&!view?.clear)return null;
+  return {site:[x,z],modelScale:scale,proof:{start:[...start],line,rim,y:p.surface,modelScale:scale,footprintRadius,...(compact?{view}:{})}};
  }
+ const finish=(result,method)=>({result,method,ms:performance.now()-began,...counts});
+ let attempted=false;
+ if(fast&&compact&&Math.hypot(start[0]-7,start[1]-4.675264540980383)<1e-7){attempted=true;const known=check(start[0]-1.05,start[1],.8);if(known)return finish(known,'verified-site')}
+ for(const scale of compact?[1,.8,.65,.55]:[1])for(const distance of distances)for(const [dx,dz] of candidates){
+  const n=Math.hypot(dx,dz),x=start[0]+dx/n*distance,z=start[1]+dz/n*distance;
+  if(attempted&&scale===.8&&Math.abs(x-(start[0]-1.05))<1e-9&&Math.abs(z-start[1])<1e-9)continue;
+  const result=check(x,z,scale);if(result)return finish(result,'search');
+ }
+ return finish(null,'none');
 }
-if(!site)return;
+function cachedQuayView(B,s,st){const p=st.camera.position,key=JSON.stringify([p,st.position,st.surface]);if(quayCache?.key===key)return quayCache.value;const value=quayViewProof(B,s,p,st.position[0],st.position[1],st.surface);quayCache={key,value};return value}
+function makeReturnGate(B,s,st){selectionInput=kind==='jiangnan'?{position:[...st.position],surface:st.surface,camera:{position:[...st.camera.position]}}:null;
+ const selected=chooseReturnSite(B,s,st,true);if(!selected?.result)return;
+ const {result,...timing}=selected;selectionTiming=timing;site=result.site;siteProof=result.proof;const modelScale=result.modelScale;
 const jade=new B.StandardMaterial('UNION_RETURN_JADE',s),gold=new B.StandardMaterial('UNION_RETURN_GOLD',s);jade.diffuseColor=B.Color3.FromHexString('#d6e7d3');jade.emissiveColor=jade.diffuseColor.scale(.24);gold.diffuseColor=B.Color3.FromHexString('#dfbf85');gold.emissiveColor=gold.diffuseColor.scale(.24);mats.push(jade,gold);
 const [x,z]=site,y=siteProof.y,put=(name,m,h,mat)=>{m.name='UNION_RETURN_'+name;m.position.set(x,y+h*modelScale,z);m.scaling.setAll(modelScale);m.material=mat;m.isPickable=false;m.checkCollisions=false;meshList.push(m);return m};
 put('floor',B.MeshBuilder.CreateTorus('floor',{diameter:1.22,thickness:.035,tessellation:24},s),.035,gold);
@@ -244,7 +253,8 @@ function tick(){if(stopped||!scene)return;const now=performance.now();if(now-las
 function start(){if(stopped)return;const s=state(),B=window.BABYLON;if(!s||!s.frames||!B||!B.EngineStore.LastCreatedScene){if($('retry')?.hidden===false){reason='load-failed';hidePassage();return}raf=requestAnimationFrame(start);return}
 scene=B.EngineStore.LastCreatedScene;scene.onDisposeObservable.addOnce(()=>{sceneDisposed=true;echoMeta.active=false;echoObserver=null;echoMeshes=[];echoMats=[]});scene.getEngine().onDisposeObservable.addOnce(()=>{sceneDisposed=true});if(kind==='home')makeHomeGate(B,scene);else if(!original)makeReturnGate(B,scene,s);geometrySnapshot=meshList.map(m=>({name:m.name,position:m.position.asArray(),triangles:m.getTotalIndices()/3,finite:m.getVerticesData(BABYLON.VertexBuffer.PositionKind).every(Number.isFinite),pickable:m.isPickable,collision:m.checkCollisions,valid:m.getIndices().every(i=>i>=0&&i<m.getTotalVertices())}));restorePrefs(s);lastPrefs=readPrefs(state()||s);if(received)hidePassage();ready=true;beginEcho();observer=scene.onAfterRenderObservable.add(tick);tick();}
 // Diagnostics are pure cached data once disposal begins. Never query a destroyed shadow map or mesh.
-window.celestiaGateState=()=>{const live=!stopped&&!sceneDisposed;const s=live?state():null;if(s)lastPrefs=readPrefs(s);return {kind,ready,near,reason,visible:live&&!panel.hidden,passage:{departing,phase:passage.dataset.phase||'',visible:live&&!passage.hidden,received:clone(received),applied:clone(applied),travel:clone(travelRecord),storageOK,reduced:reduce},preferences:clone(lastPrefs),departure:clone(departureSnapshot),echo:clone(echoMeta),journal:{open:journalOpen,status:journalStatus,visible:!!journalBox&&!journalBox.hidden},site:site?[...site]:null,siteProof:clone(siteProof),quayView:kind==='jiangnan'&&site&&s?.camera?.position&&live?quayViewProof(BABYLON,scene,s.camera.position,s.position[0],s.position[1],s.surface):null,radius,stopped,sceneDisposed,diagnosticSource:live?'live':'cached',meshes:geometrySnapshot.length,triangles:geometrySnapshot.reduce((n,m)=>n+m.triangles,0),liveTriangles:live?geometrySnapshot.reduce((n,m)=>n+m.triangles,0):0,materials:mats.length,geometry:clone(geometrySnapshot)}};
+window.celestiaGateSelectionBenchmark=()=>{if(kind!=='jiangnan'||!scene||!selectionInput||stopped||sceneDisposed)return null;return [false,true,false].map(fast=>chooseReturnSite(BABYLON,scene,selectionInput,fast))};
+window.celestiaGateState=()=>{const live=!stopped&&!sceneDisposed;const s=live?state():null;if(s)lastPrefs=readPrefs(s);return {kind,ready,near,reason,visible:live&&!panel.hidden,passage:{departing,phase:passage.dataset.phase||'',visible:live&&!passage.hidden,received:clone(received),applied:clone(applied),travel:clone(travelRecord),storageOK,reduced:reduce},preferences:clone(lastPrefs),departure:clone(departureSnapshot),echo:clone(echoMeta),journal:{open:journalOpen,status:journalStatus,visible:!!journalBox&&!journalBox.hidden},site:site?[...site]:null,siteProof:clone(siteProof),quayView:kind==='jiangnan'&&site&&s?.camera?.position&&live?cachedQuayView(BABYLON,scene,s):null,selectionTiming:clone(selectionTiming),radius,stopped,sceneDisposed,diagnosticSource:live?'live':'cached',meshes:geometrySnapshot.length,triangles:geometrySnapshot.reduce((n,m)=>n+m.triangles,0),liveTriangles:live?geometrySnapshot.reduce((n,m)=>n+m.triangles,0):0,materials:mats.length,geometry:clone(geometrySnapshot)}};
 addEventListener('pagehide',()=>{closeJournal();journalObserver?.disconnect();finishEcho();stopped=true;cancelAnimationFrame(raf);clearTimeout(noticeTimer);clearTimeout(departTimer);clearTimeout(recoverTimer);clearTimeout(arrivalTimer);if(!sceneDisposed&&scene&&observer)scene.onAfterRenderObservable.remove(observer);observer=null;scene=null;panel.hidden=true;},{once:true});
 // Original runtimes dispose on pagehide; a BFCache restore must create a new valid document.
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});raf=requestAnimationFrame(start);
