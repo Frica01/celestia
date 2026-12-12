@@ -1,0 +1,33 @@
+name: CELESTIA · 方寸天地 · six-realm compact touch lab
+on:
+  push:
+    branches: [experiment/world-soul-touch-ii]
+permissions:
+  contents: read
+jobs:
+  touch:
+    strategy:
+      fail-fast: false
+      matrix:
+        realms: ['home,peach','snow,jiangnan','autumn,moonsea']
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 7da3c716e307bb85496ecfc1ef385b22d0b5c36b HEAD -- . ':!tools/test-world-soul-touch-ii.cjs' ':!.github/workflows/world-soul-touch-ii.yml' ':!CONTEXT.md'
+          node --check tools/test-world-soul-touch-ii.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-soul-touch-ii.cjs '${{ matrix.realms }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-soul-touch-${{ strategy.job-index }}-evidence
+          path: evidence-world-soul-touch-*/
