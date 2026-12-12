@@ -555,3 +555,6 @@ A公网5d7f162/CI48939131283，16601890498/16602050626 67/67、56不变、16锁�
   "scope_note": "Root offline evidence reused for unchanged shell and scene code; new travel-shell exact worker bytes independently verified by reverse cold route. Physical phone acceptance pending."
 }
 历史合同逐层重建5d7f162精确字节，再覆盖22个实际验收运行文件（21原文件及1新增travel-shell）与6发布记录；61公开文件，33原字节保全，16锁，69公网URL（含实际travel-shell和mobile版本参数）。其他资源和地图不改，新空间门造型隔离。复用既有成功CI，不额外运行开发门禁。根旧缓存与断源为旧travel-shell成功证据，最终唯一运行差异的反向复制与Worker实际字节独立成功。真人验收待完成。
+
+## PAVILION MASTER I · 同亭异境
+用户认可归心岛亭阁作为通用母本。正式发布6b879cef源码核查：根岛流水小亭与云梦台大亭共享pavilionRoof闭壳几何；其他独立境唯一明确凉亭为秋山，海月为渔棚，雪境木屋非凉亭。不强行同质化。选云梦台大亭五层屋顶与12边圆柱/柱础/柱帽、原金/象牙配色为首样，精确复用函数源码并按秋山原屋面最大包络与柱位适配。原柱碰撞半径、柱高、台面、座位、地形、生态、随机序列、镜头算法、昼夜、其他世界保持；镜头盒由真实新几何自动生成。独立候选，只修改秋山美术及测试，复用历史亭子真实进入两侧、坐姿、旋转、起身、离场及三天色实机，原65k面/200网格门禁；不宣称通过至产物验收。云门轨独立；不改main/Skill、不部署、不使用付费API/Codex。
