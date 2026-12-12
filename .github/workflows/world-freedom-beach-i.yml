@@ -1,0 +1,36 @@
+name: CELESTIA · 潮起有情 · 海滨草木与渔家
+on:
+  push:
+    branches: [experiment/world-freedom-beach-i]
+permissions:
+  contents: read
+jobs:
+  lab:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ["moonsea"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LAB_NAME: world-freedom-beach-i
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code c01c1db1f3383961b23296b43d1920a0fa56d305 HEAD -- . ':!moonsea/world.js' ':!tools/test-world-freedom-beach-i.cjs' ':!.github/workflows/world-freedom-beach-i.yml' ':!CONTEXT.md'
+          node --check tools/test-world-freedom-beach-i.cjs
+          node --check moonsea/world.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-world-freedom-beach-i.cjs '${{ matrix.scope }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-freedom-beach-i-${{ strategy.job-index }}-evidence
+          path: evidence-world-freedom-beach-i-*/
