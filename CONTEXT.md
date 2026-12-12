@@ -413,3 +413,30 @@ b991e80360548117056913924b8df377e47b39b7/CI48746425159成功，真实截图16张
   }
 }
 复用先前成功证据，实际下载11张新截图并复算。秋山原冻结ref与方寸天地冻结ref不动；新发布仅覆盖两个world.js已验字节、4个启动查询版本、2增量release，保留52其他公开文件和16资源锁。此前完整发布合同先按上次精确字节重建，然后最小覆盖。C昼夜、D穿越仍独立；未修改main/Skill，不重复成功CI。真人验收待完成。
+
+## WORLD FREEDOM II · 海阔心自在固定发布
+{
+  "stage": "WORLD FREEDOM II · 海阔心自在",
+  "candidate": "1fc0595bf997d3b5a02962364d6bcc18205f19ed",
+  "ci": 48938745505,
+  "artifact": 16601571629,
+  "zip_sha256": "8c132a4d027589ce0f7d2bb244cedfc7bc2b1a572bb207fbd263c14018fea0a1",
+  "previous_publisher": "844edaefdcb8b197ab88389c6a3403d66baaf881",
+  "status": "online_test_pending_human_acceptance",
+  "files": {
+    "moonsea/world.js": "8ed4963175b431ff1f18631feba2b20c2c8f18a96aa7862bfd894ca9f63d4c45",
+    "moonsea/boot.js": "706fd9c66355aad52f455d1424bbe1d1d0600aaa7a22bfe5e4a594886f4f3576",
+    "moonsea/index.html": "ee754605532f60d3418acca435bb14098949cf6fa1d3dd10e913909296b13d72"
+  },
+  "old_points": 1205,
+  "new_points": 2055,
+  "added_rays": 850,
+  "max_ray_error_m": 0.0030000000000017235,
+  "real_moves": 53,
+  "max_z": 10.765359934149032,
+  "triangles": 45555,
+  "meshes": 164,
+  "rollback_ref": "freeze/world-freedom-i-ab",
+  "reused_beach_artifact": 16600742533
+}
+复用历史全部发布合同，重建844edae字节后仅覆盖海月world及2启动查询版本、release，共4文件；其他56文件及资源锁16不变。旧冻结A/B、秋山与方寸天地保持。C/D不混入，实体手机待验。

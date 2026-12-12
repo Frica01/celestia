@@ -14,10 +14,10 @@
   "rollback_ref": "freeze/autumn-free-roam-final",
   "status": "online_test_pending_human_acceptance",
   "files": {
-    "moonsea/boot.js": "e59c277082041c5082d47cd6488e29bd8956a482fc29d96c0e54d34dd883058f",
+    "moonsea/boot.js": "706fd9c66355aad52f455d1424bbe1d1d0600aaa7a22bfe5e4a594886f4f3576",
     "moonsea/art-contract.json": "8c830d9e02efedced2991d1aabe10c31ac22ec782ac86eb9c2bffb728ff78407",
-    "moonsea/index.html": "7433798514acf9dfeecc77a8f5d292da357fff05077c1633ecc88cd16ce64e5f",
-    "moonsea/world.js": "f77cde56ab57008669c6a32879de7347281508aaed57cad72334febe14a9228d"
+    "moonsea/index.html": "ee754605532f60d3418acca435bb14098949cf6fa1d3dd10e913909296b13d72",
+    "moonsea/world.js": "8ed4963175b431ff1f18631feba2b20c2c8f18a96aa7862bfd894ca9f63d4c45"
   },
   "independent": {
     "environment_triangles": 40893,
@@ -159,5 +159,29 @@
       "moonsea/boot.js": "e59c277082041c5082d47cd6488e29bd8956a482fc29d96c0e54d34dd883058f",
       "moonsea/index.html": "7433798514acf9dfeecc77a8f5d292da357fff05077c1633ecc88cd16ce64e5f"
     }
+  },
+  "world_freedom_ii": {
+    "stage": "WORLD FREEDOM II · 海阔心自在",
+    "candidate": "1fc0595bf997d3b5a02962364d6bcc18205f19ed",
+    "ci": 48938745505,
+    "artifact": 16601571629,
+    "zip_sha256": "8c132a4d027589ce0f7d2bb244cedfc7bc2b1a572bb207fbd263c14018fea0a1",
+    "previous_publisher": "844edaefdcb8b197ab88389c6a3403d66baaf881",
+    "status": "online_test_pending_human_acceptance",
+    "files": {
+      "moonsea/world.js": "8ed4963175b431ff1f18631feba2b20c2c8f18a96aa7862bfd894ca9f63d4c45",
+      "moonsea/boot.js": "706fd9c66355aad52f455d1424bbe1d1d0600aaa7a22bfe5e4a594886f4f3576",
+      "moonsea/index.html": "ee754605532f60d3418acca435bb14098949cf6fa1d3dd10e913909296b13d72"
+    },
+    "old_points": 1205,
+    "new_points": 2055,
+    "added_rays": 850,
+    "max_ray_error_m": 0.0030000000000017235,
+    "real_moves": 53,
+    "max_z": 10.765359934149032,
+    "triangles": 45555,
+    "meshes": 164,
+    "rollback_ref": "freeze/world-freedom-i-ab",
+    "reused_beach_artifact": 16600742533
   }
 }
