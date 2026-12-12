@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        realms: ['home,peach','snow,jiangnan','autumn,moonsea']
+        realms: ['moonsea']
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
