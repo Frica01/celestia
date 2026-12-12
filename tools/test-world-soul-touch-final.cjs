@@ -29,13 +29,23 @@ await wait(async n=>{const reg=await navigator.serviceWorker.getRegistration();r
 await page.reload();await ready();
 report.warmCache=await page.evaluate(async n=>{const names=await caches.keys(),c=await caches.open(n),rows=[];for(const p of ['game.js','assets-lock.json']){const r=await c.match(p);if(r){const a=new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()));rows.push({path:p,sha256:Array.from(a,x=>x.toString(16).padStart(2,'0')).join('')})}}return {names,rows}},newName);
 assert(report.warmCache.names.includes('celestia-assets-9.38.1-v1'));assert(report.warmCache.rows.some(r=>r.path==='game.js'&&r.sha256===expected['game.js']));assert(report.warmCache.rows.some(r=>r.path==='assets-lock.json'&&r.sha256===hash(read('assets-lock.json'))));
-const n=report.requests.length;report.originCut={requestsBefore:n};
+const n=report.requests.length,port=server.address().port;report.originCut={requestsBefore:n,port};
+const refused=()=>new Promise((resolve,reject)=>{const s=require('node:net').connect({host:'127.0.0.1',port});s.setTimeout(3000);s.once('connect',()=>{s.destroy();reject(Error('origin still reachable'))});s.once('timeout',()=>{s.destroy();reject(Error('origin TCP probe timed out'))});s.once('error',e=>{s.destroy();if(e.code==='ECONNREFUSED')resolve(e.code);else reject(e)})});
+const uncached=phase=>page.evaluate(async phase=>{try{await fetch('offline-origin-probe-'+phase+'-not-in-shell',{cache:'no-store'});return false}catch(e){return {failed:true,name:e.name}}},phase);
 await new Promise((resolve,reject)=>{server.close(err=>err?reject(err):resolve());server.closeAllConnections()});assert.equal(server.listening,false);report.originCut.listening=server.listening;
 // A direct, uncached URL outside the worker's shell allowlist must fail with the origin down.
-report.originCut.negativeControl=await page.evaluate(async()=>{try{await fetch('offline-origin-probe-not-in-shell',{cache:'no-store'});return false}catch{return true}});assert(report.originCut.negativeControl);
+report.originCut.tcpBefore=await refused();assert.equal(report.originCut.tcpBefore,'ECONNREFUSED');
+report.originCut.negativeControl=await uncached('before');assert.equal(report.originCut.negativeControl?.failed,true);
 await context.setOffline(true);await page.reload();report.offline=await ready();report.originCut.requestsAfter=report.requests.length;assert.equal(report.requests.length,n);assert.equal(server.listening,false);
-report.offlineWorker=await page.evaluate(()=>({online:navigator.onLine,controller:!!navigator.serviceWorker.controller,state:navigator.serviceWorker.controller?.state}));assert.equal(report.offlineWorker.online,false);assert(report.offlineWorker.controller&&report.offlineWorker.state==='activated');
-await shot('home-offline');await smoke('home-offline');assert.equal(report.requests.length,n);report.originCut.requestsAfterTouch=report.requests.length;
+report.offlineWorker=await page.evaluate(()=>({online:navigator.onLine,controller:!!navigator.serviceWorker.controller,state:navigator.serviceWorker.controller?.state}));// navigator.onLine describes browser-reported network state, not origin reachability.
+// Record it unmodified; require actual disconnected TCP and browser negative probes instead.
+assert(report.offlineWorker.controller&&report.offlineWorker.state==='activated');
+report.originCut.tcpAfterReload=await refused();assert.equal(report.originCut.tcpAfterReload,'ECONNREFUSED');
+report.originCut.negativeAfterReload=await uncached('after-reload');assert.equal(report.originCut.negativeAfterReload?.failed,true);
+await shot('home-offline');await smoke('home-offline');assert.equal(server.listening,false);
+report.originCut.tcpAfterTouch=await refused();assert.equal(report.originCut.tcpAfterTouch,'ECONNREFUSED');
+report.originCut.negativeAfterTouch=await uncached('after-touch');assert.equal(report.originCut.negativeAfterTouch?.failed,true);
+assert.equal(report.requests.length,n);report.originCut.requestsAfterTouch=report.requests.length;report.offlineAfterTouch=await state();assert(report.offlineAfterTouch.walkable&&report.offlineAfterTouch.glError===0&&report.offlineAfterTouch.frames>report.offline.frames);
 }else if(scope==='root'){generation='old';await page.goto(url);await ready();const oldName='celestia-shell-world-portal-ii-v1',newName='celestia-shell-world-soul-touch-v1';
 await wait(n=>navigator.serviceWorker.controller&&caches.keys().then(a=>a.includes(n)),oldName);
 const inspect=()=>page.evaluate(async()=>{const names=await caches.keys();const rows=[];for(const name of names.filter(n=>n.startsWith('celestia-shell-'))){const c=await caches.open(name);for(const p of ['game.js','assets-lock.json']){const r=await c.match(p);if(!r)continue;const b=await r.arrayBuffer(),digest=await crypto.subtle.digest('SHA-256',b);rows.push({name,path:p,sha256:Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')})}}return {names,rows}});
