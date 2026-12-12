@@ -92,5 +92,10 @@
       ],
       "change": "flip face orientation; place umbrella plaque on outer eave fascia and lantern sign off tree; shorten boat awning and add two visible seated tourists on small stern seats; no collision, player, bridge or movement changes"
     }
+  },
+  "worldSoulRain": {
+    "scope": "original locally generated low-level drizzle sound, no additional models or map changes; same trusted input and lifecycle pattern as moonsea",
+    "gates": "PCM RMS/peak/loop endpoints, actual browser output on/mute/resume, original geometry and controls, no physical device listening yet",
+    "status": "pending"
   }
 }

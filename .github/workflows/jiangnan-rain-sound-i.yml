@@ -1,0 +1,37 @@
+name: CELESTIA · 人间烟火 I · 雨落檐前
+on:
+  push:
+    branches: [experiment/jiangnan-rain-sound-i]
+permissions:
+  contents: read
+jobs:
+  smart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 343fe66757fd2cef8c5e27233c395f5ba17fe201 HEAD -- . ':!jiangnan/world.js' ':!jiangnan/boot.js' ':!jiangnan/index.html' ':!jiangnan/art-contract.json' ':!tools/test-jiangnan-rain-sound-i.cjs' ':!.github/workflows/jiangnan-rain-sound-i.yml' ':!CONTEXT.md'
+          node --check jiangnan/world.js && node --check jiangnan/boot.js && node --check tools/test-jiangnan-rain-sound-i.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-jiangnan-rain-sound-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jiangnan-rain-sound-i-evidence
+          path: evidence-jiangnan-rain-sound-i/
+      - run: |
+          mkdir -p realm-preview
+          cp -r jiangnan assets vendor realm-preview/
+          cp assets-lock.json rig.js game.js mobile.css icon.svg realm-preview/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jiangnan-rain-sound-i-preview
+          path: realm-preview/
