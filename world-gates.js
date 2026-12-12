@@ -46,8 +46,9 @@ function recover(){departing=false;departureSnapshot=null;clearReceipt();hidePas
 function state(){if(stopped||sceneDisposed)return null;return kind==='home'?window.celestiaState?.():kind==='peach'?window.peachState?.():kind==='snow'?window.snowState?.():kind==='jiangnan'?window.jiangnanState?.():window.realmState?.()}
 // Root dream is the Star Dream Island object; only the two retreats expose a boolean dream flag.
 function quiet(s){return kind==='home'?(s?.atmosphere?.quiet===true||s?.horizon?.quiet===true):s?.dream===true}
-function available(s){return !!s&&s.frames>0&&!s.menuOpen&&!s.done&&!s.seated&&!quiet(s)&&stage.dataset.swing!=='true'&&!s.life?.dialog&&!document.hidden&&$('loading')?.hidden&&$('rotatePrompt')?.hidden}
-function travel(to,viaMenu,event,revisit=null,viaPortal=false){const s=state(),isJournal=!!revisit,p=viaPortal?(kind==='snow'?window.snowPortalState?.():kind==='peach'?window.peachPortalState?.():null):null;const permitted=viaPortal?event?.isTrusted===true&&((kind==='snow'&&['home','peach'].includes(to))||(kind==='peach'&&['home','snow'].includes(to)))&&p?.open&&p.near&&p.progress>=.999&&available(s):isJournal?event?.isTrusted===true&&journalOpen&&s?.menuOpen&&Object.hasOwn(destinations,to)&&to!==kind&&allowed.sky.includes(revisit.sky)&&revisit.world===to&&!quiet(s)&&!s.done&&!s.life?.dialog:event?.isTrusted===true&&choices.includes(to);if(!permitted||!ready||stopped||departing||!s||(kind!=='home'&&quiet(s))||stage.dataset.swing==='true')return;if(!viaMenu&&!viaPortal&&(!site||!available(s)||Math.hypot(s.position[0]-site[0],s.position[1]-site[1])>radius+.05))return;
+function menuIsOpen(s){const m=$('settingsMenu');return s?.menuOpen===true||!!(m&&!m.hidden)}
+function available(s){return !!s&&s.frames>0&&!menuIsOpen(s)&&!s.done&&!s.seated&&!quiet(s)&&stage.dataset.swing!=='true'&&!s.life?.dialog&&!document.hidden&&$('loading')?.hidden&&$('rotatePrompt')?.hidden}
+function travel(to,viaMenu,event,revisit=null,viaPortal=false){const s=state(),isJournal=!!revisit,p=viaPortal?(kind==='snow'?window.snowPortalState?.():kind==='peach'?window.peachPortalState?.():null):null;const permitted=viaPortal?event?.isTrusted===true&&((kind==='snow'&&['home','peach'].includes(to))||(kind==='peach'&&['home','snow'].includes(to)))&&p?.open&&p.near&&p.progress>=.999&&available(s):isJournal?event?.isTrusted===true&&journalOpen&&menuIsOpen(s)&&Object.hasOwn(destinations,to)&&to!==kind&&allowed.sky.includes(revisit.sky)&&revisit.world===to&&!quiet(s)&&!s.done&&!s.life?.dialog:event?.isTrusted===true&&choices.includes(to);if(!permitted||!ready||stopped||departing||!s||(kind!=='home'&&quiet(s))||stage.dataset.swing==='true')return;if(!viaMenu&&!viaPortal&&(!site||!available(s)||Math.hypot(s.position[0]-site[0],s.position[1]-site[1])>radius+.05))return;
 if(navigator.onLine===false){showNotice('云路暂歇 · 联网后再前往');return}
 const prefs=readPrefs(s),targetPrefs=isJournal?{...prefs,sky:revisit.sky}:prefs;const record={v:2,from:kind,to,at:Date.now(),prefs:targetPrefs,...(viaPortal?{intent:'portal'}:isJournal?{intent:'journal'}:{})};
 let saved=false;try{if(validPrefs(targetPrefs)){sessionStorage.setItem(handoffKey,JSON.stringify(record));saved=true}else clearReceipt()}catch{storageOK=false}
@@ -83,7 +84,7 @@ function journalButton(id,txt){const b=journalElement('button','',txt);b.type='b
 function revisitJournal(id,event){
  if(event?.isTrusted!==true||!journalOpen||departing)return;
  const latest=readJournal(),row=latest.rows.find(x=>x.id===id),s=state();
- if(latest.status!=='ok'||!row||!s||!s.menuOpen||!ready||stopped||sceneDisposed||quiet(s)||s.done||s.life?.dialog||stage.dataset.swing==='true'){renderJournal('此页暂时无法重游。');return}
+ if(latest.status!=='ok'||!row||!s||!menuIsOpen(s)||!ready||stopped||sceneDisposed||quiet(s)||s.done||s.life?.dialog||stage.dataset.swing==='true'){renderJournal('此页暂时无法重游。');return}
  if(row.world!==kind){
   if(navigator.onLine===false){journalMessage.textContent='云路暂歇 · 联网后再重游';return}
   travel(row.world,true,event,row);return;
@@ -95,7 +96,7 @@ function revisitJournal(id,event){
  if(readPrefs(state()||s).sky!==row.sky){renderJournal('暂时无法恢复这一刻的天色。');return}
  closeJournal();$('menuClose')?.click();showNotice('山水有相逢 · 重温此刻');
 }
-function currentJournalPage(){const s=state();if(!s||!ready||!s.menuOpen||departing||stopped||sceneDisposed)return null;const sky=readPrefs(s).sky;return Object.hasOwn(journalSkies,sky)?{world:kind,sky}:null}
+function currentJournalPage(){const s=state();if(!s||!ready||!menuIsOpen(s)||departing||stopped||sceneDisposed)return null;const sky=readPrefs(s).sky;return Object.hasOwn(journalSkies,sky)?{world:kind,sky}:null}
 function renderJournal(message=''){
  const loaded=readJournal();journalRows=loaded.rows;journalStatus=loaded.status;
  const current=currentJournalPage();journalPreview.textContent=current?journalWorlds[current.world].title+' · '+journalSkies[current.sky]:'正在准备这一刻…';
@@ -209,19 +210,32 @@ function finishEcho(){
 
 // Reuse WORLD SOUL II ring geometry; select only safe approach and footprint.
 function makeReturnGate(B,s,st){const probe=kind==='jiangnan'?window.jiangnanProbe:window.realmProbe;if(typeof probe!=='function')return;
-const start=st.position,dirs=kind==='jiangnan'?[[-1,0],[-1,-.2],[-.8,.3],[0,-1]]:[[0,-1],[-1,0],[1,0],[0,1]];
-const candidates=[...dirs,...Array.from({length:16},(_,i)=>[Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)])];
-for(const distance of [1.75,2.15,2.5,1.4]){for(const [dx,dz] of candidates){const n=Math.hypot(dx,dz),x=start[0]+dx/n*distance,z=start[1]+dz/n*distance,p=probe(x,z);const line=Array.from({length:19},(_,i)=>probe(start[0]+(x-start[0])*i/18,start[1]+(z-start[1])*i/18));const rim=Array.from({length:16},(_,i)=>probe(x+.74*Math.cos(i*Math.PI/8),z+.74*Math.sin(i*Math.PI/8)));
-if(p.walkable&&line.every(q=>q.walkable)&&rim.every(q=>q.walkable&&Math.abs(q.surface-p.surface)<.22)){site=[x,z];siteProof={start:[...start],line,rim,y:p.surface};break}}if(site)break}
+const start=st.position,compact=kind==='jiangnan',dirs=compact?[[-1,0],[-1,-.2],[-.8,.3],[0,-1]]:[[0,-1],[-1,0],[1,0],[0,1]];
+const sectors=compact?64:16,candidates=[...dirs,...Array.from({length:sectors},(_,i)=>[Math.cos(i*2*Math.PI/sectors),Math.sin(i*2*Math.PI/sectors)])];
+const distances=compact?[1.75,2.15,2.5,1.4,1.05,3,3.5,4]:[1.75,2.15,2.5,1.4];
+// Jiangnan is a narrow protected quay. Prefer the original size; if it cannot fit,
+// scale the real model and its entire footprint together, never the walking mask.
+let modelScale=1;
+search:for(const scale of compact?[1,.8,.65,.55]:[1]){
+ const footprintRadius=(compact?.76:.74)*scale;
+ for(const distance of distances)for(const [dx,dz] of candidates){
+  const n=Math.hypot(dx,dz),x=start[0]+dx/n*distance,z=start[1]+dz/n*distance,p=probe(x,z);
+  if(!p.walkable)continue;
+  const rim=Array.from({length:16},(_,i)=>probe(x+footprintRadius*Math.cos(i*Math.PI/8),z+footprintRadius*Math.sin(i*Math.PI/8)));
+  if(!rim.every(q=>q.walkable&&Math.abs(q.surface-p.surface)<.22))continue;
+  const line=Array.from({length:19},(_,i)=>probe(start[0]+(x-start[0])*i/18,start[1]+(z-start[1])*i/18));
+  if(line.every(q=>q.walkable)){site=[x,z];modelScale=scale;siteProof={start:[...start],line,rim,y:p.surface,modelScale,footprintRadius};break search}
+ }
+}
 if(!site)return;
 const jade=new B.StandardMaterial('UNION_RETURN_JADE',s),gold=new B.StandardMaterial('UNION_RETURN_GOLD',s);jade.diffuseColor=B.Color3.FromHexString('#d6e7d3');jade.emissiveColor=jade.diffuseColor.scale(.24);gold.diffuseColor=B.Color3.FromHexString('#dfbf85');gold.emissiveColor=gold.diffuseColor.scale(.24);mats.push(jade,gold);
-const [x,z]=site,y=siteProof.y,put=(name,m,h,mat)=>{m.name='UNION_RETURN_'+name;m.position.set(x,y+h,z);m.material=mat;m.isPickable=false;m.checkCollisions=false;meshList.push(m);return m};
+const [x,z]=site,y=siteProof.y,put=(name,m,h,mat)=>{m.name='UNION_RETURN_'+name;m.position.set(x,y+h*modelScale,z);m.scaling.setAll(modelScale);m.material=mat;m.isPickable=false;m.checkCollisions=false;meshList.push(m);return m};
 put('floor',B.MeshBuilder.CreateTorus('floor',{diameter:1.22,thickness:.035,tessellation:24},s),.035,gold);
 put('arch',B.MeshBuilder.CreateTorus('arch',{diameter:1.4,thickness:.075,tessellation:24},s),.91,jade).rotation.x=Math.PI/2;
-for(const sign of [-1,1]){const m=put('foot-'+sign,B.MeshBuilder.CreateSphere('foot',{diameter:.20,segments:5},s),.10,gold);m.position.x+=sign*.66}
+for(const sign of [-1,1]){const m=put('foot-'+sign,B.MeshBuilder.CreateSphere('foot',{diameter:.20,segments:5},s),.10,gold);m.position.x+=sign*.66*modelScale}
 }
 
-function tick(){if(stopped||!scene)return;const now=performance.now();if(now-last<120)return;last=now;const s=state();if(!s)return;lastPrefs=readPrefs(s);near=!!site&&s.walkable&&Math.hypot(s.position[0]-site[0],s.position[1]-site[1])<=radius;const ok=available(s);reason=!ok?(quiet(s)?'quiet':s.menuOpen?'menu':s.done?'done':stage.dataset.swing==='true'?'swing':s.life?.dialog?'dialog':document.hidden?'hidden':'loading-or-rotate'):near?'near':'far';panel.hidden=!ok||!near;}
+function tick(){if(stopped||!scene)return;const now=performance.now();if(now-last<120)return;last=now;const s=state();if(!s)return;lastPrefs=readPrefs(s);near=!!site&&s.walkable&&Math.hypot(s.position[0]-site[0],s.position[1]-site[1])<=radius;const ok=available(s);reason=!ok?(quiet(s)?'quiet':menuIsOpen(s)?'menu':s.done?'done':stage.dataset.swing==='true'?'swing':s.life?.dialog?'dialog':document.hidden?'hidden':'loading-or-rotate'):near?'near':'far';panel.hidden=!ok||!near;}
 function start(){if(stopped)return;const s=state(),B=window.BABYLON;if(!s||!s.frames||!B||!B.EngineStore.LastCreatedScene){if($('retry')?.hidden===false){reason='load-failed';hidePassage();return}raf=requestAnimationFrame(start);return}
 scene=B.EngineStore.LastCreatedScene;scene.onDisposeObservable.addOnce(()=>{sceneDisposed=true;echoMeta.active=false;echoObserver=null;echoMeshes=[];echoMats=[]});scene.getEngine().onDisposeObservable.addOnce(()=>{sceneDisposed=true});if(kind==='home')makeHomeGate(B,scene);else if(!original)makeReturnGate(B,scene,s);geometrySnapshot=meshList.map(m=>({name:m.name,position:m.position.asArray(),triangles:m.getTotalIndices()/3,finite:m.getVerticesData(BABYLON.VertexBuffer.PositionKind).every(Number.isFinite),pickable:m.isPickable,collision:m.checkCollisions,valid:m.getIndices().every(i=>i>=0&&i<m.getTotalVertices())}));restorePrefs(s);lastPrefs=readPrefs(state()||s);if(received)hidePassage();ready=true;beginEcho();observer=scene.onAfterRenderObservable.add(tick);tick();}
 // Diagnostics are pure cached data once disposal begins. Never query a destroyed shadow map or mesh.
