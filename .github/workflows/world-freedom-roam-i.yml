@@ -1,36 +1,29 @@
-name: CELESTIA · 天地无疆 · 六境实测与秋山宽漫游
+name: CELESTIA · 天地无疆 · pavilion and ecology
 on:
   push:
     branches: [experiment/world-freedom-roam-i]
 permissions:
   contents: read
 jobs:
-  lab:
-    strategy:
-      fail-fast: false
-      matrix:
-        scope: ["home,peach","snow,jiangnan","autumn,moonsea"]
+  safety:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      LAB_NAME: world-freedom-roam-i
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
       - run: |
-          git diff --exit-code c01c1db1f3383961b23296b43d1920a0fa56d305 HEAD -- . ':!autumn/world.js' ':!tools/test-world-freedom-roam-i.cjs' ':!.github/workflows/world-freedom-roam-i.yml' ':!CONTEXT.md'
-          node --check tools/test-world-freedom-roam-i.cjs
-          node --check autumn/world.js
+          git diff --exit-code a3737cadac07d533e4dd503f35e8ef89f0481aea HEAD -- . ':!tools/test-freedom-roam-safety.cjs' ':!.github/workflows/world-freedom-roam-i.yml' ':!CONTEXT.md'
+          node --check tools/test-freedom-roam-safety.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
-      - run: node tools/test-world-freedom-roam-i.cjs '${{ matrix.scope }}'
+      - run: node tools/test-freedom-roam-safety.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: world-freedom-roam-i-${{ strategy.job-index }}-evidence
-          path: evidence-world-freedom-roam-i-*/
+          name: freedom-roam-safety-evidence
+          path: evidence-freedom-roam-safety/
