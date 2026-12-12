@@ -1,0 +1,2 @@
+# WORLD RESIDENT I · 一念无间
+基线 748c010114feaeb9e812bea575eeb60b8809904c/CI48994213082/16625297257。复算旧帧数据：首入海月 render 75.9–101.3ms，复入仅2–6ms，click调度与后续帧间隔仍显著。独立实验仅两境同一共享引擎、同一原分段构建，control/warm对照：共享GLB元数据JSON（不共享可变骨骼或宣称已消除loader解析），待机按材质/顶点布局/骨骼/接收阴影组合代表网格 forceCompilationAsync，主动让出主线程，不渲染待机、不额外激活。两组均轻量输入guard与状态轮询、直接第五真实帧完成回调，保留完整walkable/GL检查与全部五帧门禁。测量真实pointer/click、pause/audio/DOM/resume/state、首五帧、着色器observable、模型元数据/导入、预热总耗时及活动帧间隔，保留几何哈希、原触控、自然鱼跃、连续音频、资源释放等上轮门禁。500ms目标不是放松门禁的理由。正式六境、秋亭、江南极速选址/main/Skill/发布不变；软件WebGL，非真机GPU；若收益不足则不合流。
