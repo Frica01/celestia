@@ -1,0 +1,36 @@
+name: CELESTIA · 返璞归真 · physical gate route
+on:
+  push:
+    branches: [experiment/world-convergence-i]
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git diff --exit-code 4877293468233d757a1e6bb1fa7de27490275d8b HEAD -- . ':!lab/seamless-ii/runtime.js' ':!lab/seamless-ii/index.html' ':!lab/seamless-ii/convergence-gate.mjs' ':!lab/seamless-ii/convergence-cache.mjs' ':!tools/build-seamless-ii.cjs' ':!tools/test-convergence-i.cjs' ':!design/WORLD-CONVERGENCE-I.md' ':!.github/workflows/world-convergence-i.yml'
+          node tools/build-seamless-ii.cjs
+          node --check lab/seamless-ii/realm-jiangnan.mjs
+          node --check lab/seamless-ii/realm-moonsea.mjs
+          node --check lab/seamless-ii/runtime.js
+          node --check lab/seamless-ii/bus.mjs
+          node --check lab/seamless-ii/convergence-gate.mjs
+          node --check lab/seamless-ii/convergence-cache.mjs
+          node --check tools/test-convergence-i.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-convergence-i.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: convergence-i-evidence
+          path: evidence-convergence-i/
