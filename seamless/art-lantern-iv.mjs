@@ -115,7 +115,9 @@ export function makeArtLab(realm){
     // ambient emissive floor to avoid unreadable treads at night. No fake painted light pool.
     floorSaved.push({mesh,receive:mesh.receiveShadows});
     mat.disableLighting=false;
-    mat.diffuseColor.set(...(i?[.68,.57,.39]:[.63,.49,.30]));
+    // First actual daylight A/B (16675938155) showed clipped red at 255 on the warm stone.
+    // Use a muted, warm mineral base in daylight; retain the separate dusk/night treatment.
+    mat.diffuseColor.set(...(sky==='day'?(i?[.43,.39,.31]:[.34,.30,.25]):(i?[.68,.57,.39]:[.63,.49,.30])));
     mat.ambientColor.set(.19,.16,.12);
     const e=sky==='night'?.10:sky==='dusk'?.075:.035;
     mat.emissiveColor.set(e,e*.85,e*.60);
