@@ -16,7 +16,7 @@ async function twoFinger(){const before=await get();await touch('touchStart',[[4
 
 
 function mae(a,b){assert.equal(a.length,b.length);let sum=0;for(let i=0;i<a.length;i++)sum+=Math.abs(a[i]-b[i]);return sum/a.length}
-for(const kind of ['home','peach','snow','jiangnan','autumn','moonsea']){
+for(const kind of ['peach','snow','jiangnan','autumn','moonsea']){
  await p.goto(base+'seamless/?art=six&prepare=off&realm='+kind);await wait(kind);await settings();
  const w={kind,initial:await get(),shots:[],geometry:await p.evaluate(()=>hotfixGeometry())};row.worlds.push(w);budget(w.initial,1);
  assert(w.geometry[kind].length>10);

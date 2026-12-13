@@ -1,4 +1,4 @@
-name: CELESTIA · 六境生色 V · actual six-world palette
+name: CELESTIA · 六境生色 V · five-world refined palette
 on:
   push:
     branches: [experiment/art-rebirth-six-v]
