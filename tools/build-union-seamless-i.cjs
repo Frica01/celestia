@@ -116,7 +116,7 @@ function one(a,b){assert.equal(s.split(a).length,2,'autumn '+a);s=s.replace(a,b)
 function line(prefix,to){const q=s.split('\n').filter(x=>x.startsWith(prefix));assert.equal(q.length,1,prefix);one(q[0],to===null?'':to)}
 one("(async()=>{'use strict';","export default async function createRealm(sharedEngine,signal,scope,canvas,platform,sound,initialClock,checkpoint){'use strict';let active=false;const api={};const listen=(target,type,fn,opts={})=>target.addEventListener(type,e=>{if(active)fn(e)},{...opts,signal});");
 one("const B=BABYLON,$=id=>document.getElementById(id),canvas=$('view'),platform=window.CELESTIA_PLATFORM,V=","const B=BABYLON,$=id=>id==='stage'?scope:id==='view'?canvas:scope.querySelector('#'+id),V=");
-one("engine=new B.Engine(canvas,true,{alpha:true,antialias:true,preserveDrawingBuffer:true,stencil:true,premultipliedAlpha:false,disableWebGL2Support:false},false);","engine=sharedEngine;");
+one("engine=new B.Engine(canvas,true,{alpha:true,antialias:true,preserveDrawingBuffer:true,stencil:true,premultipliedAlpha:false},false);","engine=sharedEngine;");
 one("restore(window.CELESTIA_CLOCK_HANDOFF);","restore(initialClock);");
 one("new URL(name,window.location.href)","new URL(name,new URL('../autumn/',import.meta.url))");
 for(const marker of ['// Continuous triangulated terrain','// Original positions and route','// Pavilion entrance','// Travel beyond the former','// Two perched crows','// A single distant traveller','// Vertex-alpha smoke fans','// Cache actual pre-merge','// Exact existing GLB player']){const l=s.split('\n').filter(x=>x.startsWith(marker));assert.equal(l.length,1,marker);one(l[0],"if(checkpoint.due())await checkpoint.yield();\n"+l[0])}
