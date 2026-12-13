@@ -69,3 +69,16 @@ const radius=kind==='home'?1.35:.85,near=s=>s.walkable&&Math.hypot(s.position[0]
 function tick(){const now=performance.now();if(now-last<120)return;last=now;const s=realm.quickState();panel.hidden=!(near(s)&&available(s));for(const b of controls)b.disabled=!canTravel(b.dataset.to);if(realm.active&&available(s)&&Math.hypot(s.position[0]-site[0],s.position[1]-site[1])<3.6)activate('prepare',kind==='home'?'jiangnan':'home')}
 const obs=scene.onAfterRenderObservable.add(tick);scene.onDisposeObservable.addOnce(()=>scene.onAfterRenderObservable.remove(obs));return {inspect(){const s=realm.quickState();return {site,siteProof,selectionTiming,geometry,radius,near:near(s),visible:!panel.hidden,enabled:controls.every(b=>!b.disabled),triangles:geometry.reduce((n,m)=>n+m.triangles,0)}},refresh:tick};
 }
+
+export function mountWoodGate(kind,realm,activate,canTravel){
+ const stage=realm.scope,other=kind==='peach'?'snow':'peach',choices=['home',other],get=()=>realm.api[kind+'PortalState'](),allowed=s=>realm.active&&s.walkable&&!s.dream&&!s.seated&&!s.dialog&&!s.menuOpen&&!document.hidden&&stage.querySelector('#loading').hidden&&stage.querySelector('#rotatePrompt').hidden;
+ let pointer=null;
+ const menu=document.createElement('div');menu.id='worldGateMenu';const label=document.createElement('span');label.textContent='六境云门';menu.append(label);
+ const original=stage.querySelector('#settingsMenu .settingsScroll');
+ for(const to of ['home']){const b=document.createElement('button');b.id='gateMenu-'+to;b.type='button';b.textContent='返回归心岛';b.dataset.to=to;b.addEventListener('pointerdown',e=>{if(e.isTrusted)pointer=e.timeStamp});b.addEventListener('click',e=>{const s=realm.quickState();if(!e.isTrusted||!canTravel(to)||!realm.active||!s.menuOpen||s.dream||s.seated||s.dialog||s.portalOpen||!s.walkable||document.hidden)return;activate('travel',to,{click:performance.timeOrigin+e.timeStamp,pointer:performance.timeOrigin+(pointer??e.timeStamp),handler:performance.timeOrigin+performance.now(),trusted:true,position:s.position,viaMenu:true});pointer=null});menu.append(b)}
+ original?.prepend(menu);
+ for(const to of choices){const b=stage.querySelector('#'+kind+'Door-'+to);b.addEventListener('pointerdown',e=>{if(e.isTrusted)pointer=e.timeStamp});b.addEventListener('click',e=>{const p=get(),s=realm.quickState();if(!e.isTrusted||!canTravel(to)||!allowed(s)||!p.open||!p.near||p.progress<.999||b.disabled)return;activate('travel',to,{click:performance.timeOrigin+e.timeStamp,pointer:performance.timeOrigin+(pointer??e.timeStamp),handler:performance.timeOrigin+performance.now(),trusted:true,position:s.position,viaPortal:true,portal:{...p}});pointer=null})}
+ let last=0;function tick(){const now=performance.now();if(now-last<120)return;last=now;const p=get(),s=realm.quickState();if(allowed(s)&&p.near&&!p.open)activate('prepare','home')}
+ const obs=realm.scene.onAfterRenderObservable.add(tick);realm.scene.onDisposeObservable.addOnce(()=>realm.scene.onAfterRenderObservable.remove(obs));
+ return {inspect(){const p=get(),s=realm.quickState();return {wood:true,site:[p.front[0],(p.front[1]+p.front[2])/2],portal:p,near:p.near,visible:!stage.querySelector('#'+kind+'DoorOpen').hidden,enabled:allowed(s)&&canTravel('home'),geometry:[],triangles:p.triangles}},refresh:tick};
+}
