@@ -1,0 +1,31 @@
+name: CELESTIA · 温润如玉 II · actual material A/B/A
+on:
+  push:
+    branches: [experiment/art-rebirth-warm-ii]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git diff --exit-code 6d5d041124dc504c0afc015887200637ddf3097e HEAD -- . ':!seamless/runtime.mjs' ':!seamless/sw.js' ':!seamless/art-warm-ii.mjs' ':!tools/test-art-warm-ii.cjs' ':!design/ART-REBIRTH-WARM-II.md' ':!.github/workflows/art-rebirth-warm-ii.yml'
+          test "$(git hash-object autumn/world.js)" = ab87bc35086fc25898b89fed8e8bcf36f1c56322
+          node tools/build-union-seamless-i.cjs
+          for f in seamless/*.mjs seamless/sw.js tools/test-art-warm-ii.cjs; do node --check "$f" || exit 1; done
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-art-warm-ii.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-warm-ii-evidence
+          path: evidence-art-warm-ii/
