@@ -144,6 +144,7 @@ assert(!s.includes('audio=new A()')&&!s.includes('engine.dispose()')&&!s.include
 manifest.autumn={sourceSha256:crypto.createHash('sha256').update(raw).digest('hex'),derivedSha256:crypto.createHash('sha256').update(s).digest('hex')};fs.writeFileSync(dir+'source-manifest.json',JSON.stringify(manifest,null,2));
 }
 
+const woodPCMParts=[];
 for(const k of ['peach','snow']){
 const peach=k==='peach',title=peach?'Peach':'Snow',raw=fs.readFileSync(k+'/world.js','utf8'),sources={};let s=raw;
 function one(a,b){assert.equal(s.split(a).length,2,k+' '+a);s=s.replace(a,b)}
@@ -151,19 +152,26 @@ const files=peach?['sound.js','fish.js','swing.js']:['sound.js','ice.js','rabbit
 let helpers='';
 for(const file of files){let h=fs.readFileSync(k+'/'+file,'utf8');sources[file]=crypto.createHash('sha256').update(h).digest('hex');
  if(file==='sound.js'){
+  const exact=h,flags=peach?['swingCreakEnabled','bridgeStepsEnabled','doorEnabled']:['birdEnabled','doorEnabled','restEnabled'],lines=exact.split('\n');
+  const declarations=[' function seeded(seed)',' function make(name,',' function addTone(',' const note='].map(p=>{const l=lines.filter(x=>x.startsWith(p));assert.equal(l.length,1,k+' PCM '+p);return l[0]});
+  const begin=exact.indexOf(' function createSources(){'),end=exact.indexOf(' function loop(',begin);
+  assert(begin>=0&&end>begin);const synth=exact.slice(begin,end);
+  woodPCMParts.push('function build_'+k+'(flags){const TAU=Math.PI*2,rate=24000,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),buffers={},'+flags.map(x=>x+'=flags.'+x).join(',')+';const ctx={createBuffer(ch,n,r){if(r!==rate||![1,2].includes(ch)||!Number.isInteger(n)||n<=0)throw Error("format");const rows=Array.from({length:ch},()=>new Float32Array(n));return {numberOfChannels:ch,length:n,sampleRate:r,getChannelData:i=>rows[i]}}};\n'+declarations.join('\n')+'\n'+synth+'\ncreateSources();return {rate,buffers:Object.fromEntries(Object.entries(buffers).map(([k,v])=>[k,Array.from({length:v.numberOfChannels},(_,i)=>v.getChannelData(i))]))}}\n');
   const replace=(a,b)=>{assert.equal(h.split(a).length,2,k+' sound '+a);h=h.replace(a,b)};
-  replace("function create"+title+"Sound(){","function create"+title+"Sound(){");
+  replace("function create"+title+"Sound(){","function create"+title+"Sound(){let woodWorker={completed:0,terminated:0,fallback:0,pending:false,bytes:0};const flags=()=>({"+flags.join(",")+"});");
   replace('const $=id=>document.getElementById(id),','const $=id=>scope.querySelector("#"+id),');
-  replace("function unlock(e){if(!e?.isTrusted||disposed||unavailable||hidden||building)return;","function unlock(e){if(e?.isTrusted)initialize()}function initialize(){if(!sharedSound.context()||disposed||unavailable||hidden||building)return;");
-  replace("ctx=new AC();ctx.onstatechange=()=>{if(disposed)return;if(suspended&&ctx.state==='running'){void ctx.suspend().catch(()=>{});return}observeRunning()};resume(true);","ctx=sharedSound.context();const buildAt=performance.now();");
+  replace("function unlock(e){if(!e?.isTrusted||disposed||unavailable||hidden||building)return;","function unlock(e){if(e?.isTrusted)void initialize()}async function initialize(){if(!sharedSound.context()||disposed||unavailable||hidden||building)return;");
+  replace("ctx=new AC();ctx.onstatechange=()=>{if(disposed)return;if(suspended&&ctx.state==='running'){void ctx.suspend().catch(()=>{});return}observeRunning()};resume(true);","ctx=sharedSound.context();const waitAt=performance.now();woodWorker.pending=true;const packet=await requestWoodPCM('"+k+"',flags(),realmAbort);woodWorker=packet.trace;platform.profile('"+k+"WorkerRoundTrip',waitAt);if(disposed||realmAbort.aborted||ctx.state==='closed')return;const buildAt=performance.now();");
   replace("master.connect(ctx.destination);","master.connect(sharedSound.realmOutput('"+k+"'));");
+  replace("createSources();loop('music'","if(packet.pcm){for(const [name,rows] of Object.entries(packet.pcm.buffers)){const buf=ctx.createBuffer(rows.length,rows[0].length,rate);rows.forEach((a,i)=>buf.copyToChannel(a,i));buffers[name]=buf}}else createSources();loop('music'");
   replace("if(ctx?.state==='running')void ctx.suspend().catch(()=>{});","");
   replace("if(suspended){void current.suspend().catch(()=>{});return}","if(suspended)return;");
   replace("if(suspended&&ctx.state==='running')void ctx.suspend().catch(()=>{});","platform.profile('"+k+"AudioCreate',buildAt);");
   h=h.replaceAll("if(ctx&&ctx.state!=='closed')void ctx.close().catch(()=>{});","");
   replace("document.addEventListener('pointerdown',down,{capture:true,passive:true});document.addEventListener('pointerup',handler,{capture:true,passive:true});document.addEventListener('click',handler,{capture:true,passive:true});document.addEventListener('keydown',handler,{capture:true,passive:true});","");
   replace("document.addEventListener('visibilitychange',visibility);","listen(document,'visibilitychange',visibility);");
-  replace("return {update,pauseMenu,onLife,reset,dispose,inspect}","return {update,pauseMenu,onLife,reset,dispose,inspect,initialize,visibility}");
+  replace("return {update,pauseMenu,onLife,reset,dispose,inspect}","return {update,pauseMenu,onLife,reset,dispose,inspect,initialize,visibility,pcmProof:()=>compareWoodPCM('"+k+"',flags(),buffers)}");
+  replace("return {"+(peach?"swingCreakEnabled":"footSyncEnabled")+",","return {worker:{...woodWorker},"+(peach?"swingCreakEnabled":"footSyncEnabled")+",");
   assert(!h.includes('new AC()')&&!h.includes('.suspend()')&&!h.includes('ctx.close()'));
  }else if(file==='vista.js'){
   h=h.replace('window.createSnowVista=function(B,scene){','function createSnowVista(B,scene){');
@@ -172,7 +180,7 @@ for(const file of files){let h=fs.readFileSync(k+'/'+file,'utf8');sources[file]=
  helpers+='\n'+h+'\n';
 }
 const prefix=s.slice(0,s.indexOf("(async()=>"));s=s.slice(s.indexOf("(async()=>"));
-one("(async()=>{'use strict';","export default async function createRealm(sharedEngine,signal,scope,canvas,platform,sharedSound,initialClock,checkpoint){'use strict';let active=false;const api={};const listen=(target,type,fn,opts={})=>target.addEventListener(type,e=>{if(active)fn(e)},{...opts,signal});\n"+helpers+prefix.replaceAll("document.getElementById(id)","scope.querySelector('#'+id)"));
+one("(async()=>{'use strict';","import {requestWoodPCM,compareWoodPCM} from './wood-pcm-client.mjs';\nexport default async function createRealm(sharedEngine,signal,scope,canvas,platform,sharedSound,initialClock,checkpoint){'use strict';const realmAbort=signal;let active=false;const api={};const listen=(target,type,fn,opts={})=>target.addEventListener(type,e=>{if(active)fn(e)},{...opts,signal});\n"+helpers+prefix.replaceAll("document.getElementById(id)","scope.querySelector('#'+id)"));
 one("const B=BABYLON,$=id=>document.getElementById(id),canvas=$('view'),platform=window.CELESTIA_PLATFORM,V=","const B=BABYLON,$=id=>id==='stage'?scope:id==='view'?canvas:scope.querySelector('#'+id),V=");
 one("engine=new B.Engine(canvas,true,{alpha:true,antialias:true,preserveDrawingBuffer:true,stencil:true,premultipliedAlpha:false},false);","engine=sharedEngine;");
 one("restore(window.CELESTIA_CLOCK_HANDOFF);","restore(initialClock);");
@@ -184,11 +192,13 @@ one("function frame(t){if(disposed)return;","function frame(t){if(disposed||!act
 one("frames++;raf=requestAnimationFrame(frame)","frames++;platform.frame?.(t,performance.now(),lastMS,frames);raf=requestAnimationFrame(frame)");
 const tail=s.split('\n').find(x=>x.startsWith("addEventListener('pagehide'"));assert(tail);
 const clear=peach?"swing.dispose();swimmers.dispose();life.clear('exit');":"rabbit.dispose();tracks.dispose();";
-one(tail,"function pause(){if(!active)return;closePortal();release();active=false;cancelAnimationFrame(raf);prev=0;}\nfunction resume(clock,prefs){if(disposed||active)throw Error('invalid resume');if(clock&&!worldClock.restore(clock))throw Error('clock');if(dream)setDream(false);$('reset').click();if(prefs?.joystick&&prefs.joystick!==joystick)$('joystickMode').click();if(prefs?.view&&prefs.view!==viewMode)$('panMode').click();$('panMode').setAttribute('aria-pressed',String(viewMode==='pan'));active=true;prev=0;platform.ready();sound.visibility();if(sharedSound.context())sound.initialize();raf=requestAnimationFrame(frame)}\nfunction dispose(){if(disposed)return;pause();disposed=true;sound.dispose();"+clear+"scene.dispose()}\nreturn {scene,scope,api,pause,resume,dispose,unlockAudio:()=>sound.initialize(),prepareAudio:()=>sound.initialize(),probe:(x,z)=>({x,z,walkable:walkable(x,z),surface:height(x,z)}),inputState:()=>({dream,joystick,viewMode}),quickState:(checkGL=false)=>({frames,position:[...pos],velocity:[...vel],stick:[...stick],angle,joystick,walkable:walkable(...pos),dream,menuOpen,seated:"+(peach?"swing.active":"false")+",dialog:"+(peach?"life.inspect().dialog":"false")+",portalOpen,glError:checkGL?gl.getError():null}),get active(){return active},get frames(){return frames},state:api."+k+"State};");
+one(tail,"function pause(){if(!active)return;closePortal();release();active=false;cancelAnimationFrame(raf);prev=0;}\nfunction resume(clock,prefs){if(disposed||active)throw Error('invalid resume');if(clock&&!worldClock.restore(clock))throw Error('clock');if(dream)setDream(false);$('reset').click();if(prefs?.joystick&&prefs.joystick!==joystick)$('joystickMode').click();if(prefs?.view&&prefs.view!==viewMode)$('panMode').click();$('panMode').setAttribute('aria-pressed',String(viewMode==='pan'));active=true;prev=0;platform.ready();sound.visibility();if(sharedSound.context())sound.initialize();raf=requestAnimationFrame(frame)}\nfunction dispose(){if(disposed)return;pause();disposed=true;sound.dispose();"+clear+"scene.dispose()}\nreturn {scene,scope,api,pause,resume,dispose,unlockAudio:()=>sound.initialize(),prepareAudio:()=>sound.initialize(),woodPCMProof:()=>sound.pcmProof(),probe:(x,z)=>({x,z,walkable:walkable(x,z),surface:height(x,z)}),inputState:()=>({dream,joystick,viewMode}),quickState:(checkGL=false)=>({frames,position:[...pos],velocity:[...vel],stick:[...stick],angle,joystick,walkable:walkable(...pos),dream,menuOpen,seated:"+(peach?"swing.active":"false")+",dialog:"+(peach?"life.inspect().dialog":"false")+",portalOpen,glError:checkGL?gl.getError():null}),get active(){return active},get frames(){return frames},state:api."+k+"State};");
 const ending=peach?"}catch(e){console.error(e);platform.fail(e);swing?.dispose();swimmers?.dispose();scene?.dispose();engine?.dispose()}})();":"}catch(e){console.error(e);platform.fail(e);tracks?.dispose();rabbit?.dispose();sound?.dispose();scene?.dispose();engine?.dispose()}})();";
 one(ending,"}catch(e){platform.fail(e);"+(peach?"swing?.dispose();swimmers?.dispose();":"tracks?.dispose();rabbit?.dispose();sound?.dispose();")+"scene?.dispose();throw e}}");
 s=s.replace(/\b(pad|canvas|document)\.addEventListener\(/g,'listen($1,').replace(/(?<![\w.])addEventListener\(/g,'listen(window,');
 assert(!s.includes('engine.dispose()')&&!s.includes('new AC()')&&!s.includes('ctx.close()'));
 fs.writeFileSync(dir+'realm-'+k+'.mjs',s);manifest[k]={sourceSha256:crypto.createHash('sha256').update(raw).digest('hex'),helperSources:sources,derivedSha256:crypto.createHash('sha256').update(s).digest('hex')};
 }
+const woodModule=woodPCMParts.join('\n')+"\nexport function buildWoodPCM(kind,flags){if(kind==='peach')return build_peach(flags);if(kind==='snow')return build_snow(flags);throw Error('unknown wood PCM realm')}\n";
+fs.writeFileSync(dir+'wood-pcm.mjs',woodModule);manifest.woodPCM={derivedSha256:crypto.createHash('sha256').update(woodModule).digest('hex')};
 fs.writeFileSync(dir+'source-manifest.json',JSON.stringify(manifest,null,2));
