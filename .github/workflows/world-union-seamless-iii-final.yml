@@ -1,0 +1,31 @@
+name: CELESTIA · 桃雪相依 FINAL · frame preservation
+on:
+  push:
+    branches: [experiment/world-union-seamless-iii-final]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git diff --exit-code 524096a657e476ade527900de965725cb34d349d HEAD -- . ':!seamless/runtime.mjs' ':!seamless/sw.js' ':!seamless/wood-pcm-client.mjs' ':!seamless/wood-pcm-worker.mjs' ':!tools/build-union-seamless-i.cjs' ':!tools/test-union-seamless-iii-final.cjs' ':!design/WORLD-UNION-SEAMLESS-III-FINAL.md' ':!.github/workflows/world-union-seamless-iii-final.yml'
+          test "$(git hash-object autumn/world.js)" = ab87bc35086fc25898b89fed8e8bcf36f1c56322
+          node tools/build-union-seamless-i.cjs
+          for f in seamless/*.mjs seamless/sw.js tools/test-union-seamless-iii-final.cjs; do node --check "$f" || exit 1; done
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-union-seamless-iii-final.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: union-seamless-iii-final-evidence
+          path: evidence-union-seamless-iii-final/
