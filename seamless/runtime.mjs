@@ -3,7 +3,7 @@ import {createMobile} from './mobile.mjs';
 import {mountGate,mountWoodGate} from './gate.mjs';
 import {mountJournal} from './journal.mjs';
 import {mountEcho} from './echo.mjs';
-import {makeArtLab} from './art-warm-i.mjs';
+import {makeArtLab} from './art-warm-ii.mjs';
 import {prewarm} from './cache.mjs';
 const root=new URL('../',location.href),q=new URLSearchParams(location.search),kinds=['home','jiangnan','autumn','moonsea','peach','snow'],urls=k=>new URL(k==='home'?'./':k+'/',root).href,stage0=document.getElementById('stage'),canvas=document.getElementById('view'),loading=document.getElementById('unionLoading'),docId=crypto.randomUUID(),engineId=crypto.randomUUID(),slots=new Map(),templates=new Map(),modules=new Map(),history=[],preparations=[],releases=[],audioTrace=[],frames=[],profiles=[],longTasks=[],layoutTrace=[];const scheduler=q.get('scheduler')==='raf'?'raf':'task',layoutMode=q.get('layout')==='legacy'?'legacy':'fixed';try{new PerformanceObserver(l=>{for(const x of l.getEntries())longTasks.push({start:x.startTime,duration:x.duration})}).observe({type:'longtask',buffered:true})}catch{}
 let stage=stage0,engine,raw,kind=null,active=null,ready=false,busy=true,building=null,closing=false,lastError=null,frameWait=null,pendingTravel=false;
