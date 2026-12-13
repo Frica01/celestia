@@ -174,7 +174,7 @@ for(const file of files){let h=fs.readFileSync(k+'/'+file,'utf8');sources[file]=
 const prefix=s.slice(0,s.indexOf("(async()=>"));s=s.slice(s.indexOf("(async()=>"));
 one("(async()=>{'use strict';","export default async function createRealm(sharedEngine,signal,scope,canvas,platform,sharedSound,initialClock,checkpoint){'use strict';let active=false;const api={};const listen=(target,type,fn,opts={})=>target.addEventListener(type,e=>{if(active)fn(e)},{...opts,signal});\n"+helpers+prefix.replaceAll("document.getElementById(id)","scope.querySelector('#'+id)"));
 one("const B=BABYLON,$=id=>document.getElementById(id),canvas=$('view'),platform=window.CELESTIA_PLATFORM,V=","const B=BABYLON,$=id=>id==='stage'?scope:id==='view'?canvas:scope.querySelector('#'+id),V=");
-one("engine=new B.Engine(canvas,true,{alpha:true,antialias:true,preserveDrawingBuffer:true,stencil:true,premultipliedAlpha:false,disableWebGL2Support:false},false);","engine=sharedEngine;");
+one("engine=new B.Engine(canvas,true,{alpha:true,antialias:true,preserveDrawingBuffer:true,stencil:true,premultipliedAlpha:false},false);","engine=sharedEngine;");
 one("restore(window.CELESTIA_CLOCK_HANDOFF);","restore(initialClock);");
 s=s.replaceAll("window.celestiaGateState?.()","platform.gateState()").replace(/window\.([a-zA-Z]+)\s*=/g,'api.$1=');
 const marks=peach?['// A shallow actual riverbed','// Sculpted directional branch','// Small grove','// Cottage: solid foundation','// A quiet seat','// Distant opaque clouds','// Exact existing GLB player']:['// Continuous radial island side','// Sculpted segmented bamboo','// Warm focal point','// Outdoor brazier','// SNOW GROUND LAB','// SNOW SOUL II','// SNOW REST I','// Exact existing GLB player'];
