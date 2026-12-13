@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const dir='seamless/',manifest={},pcm=[];
-for(const k of ['jiangnan']){
+for(const k of ['jiangnan','moonsea']){
  const raw=fs.readFileSync(k+'/world.js','utf8'),rain=k==='jiangnan';let s=raw;
  const line=(name)=>{const a=raw.split('\n').filter(l=>l.startsWith('function '+name+'('));assert.equal(a.length,1,k+name);return a[0]};
  pcm.push(line(rain?'rainBuffer':'noiseBuffer'));
@@ -51,7 +51,7 @@ for(const k of ['jiangnan']){
  assert(!s.includes('new A()')&&!s.includes('window.CELESTIA_PLATFORM')&&!s.includes('engine.dispose()'));fs.writeFileSync(dir+'realm-'+k+'.mjs',s);
  manifest[k]={sourceSha256:crypto.createHash('sha256').update(raw).digest('hex'),derivedSha256:crypto.createHash('sha256').update(s).digest('hex')};
 }
-fs.writeFileSync(dir+'pcm.mjs','let rainStats,surfRms,surfPeak,splashRms,splashPeak;\n'+pcm.join('\n')+'\nexport {rainBuffer};\n');
+fs.writeFileSync(dir+'pcm.mjs','let rainStats,surfRms,surfPeak,splashRms,splashPeak;\n'+pcm.join('\n')+'\nexport {rainBuffer,noiseBuffer};\n');
 fs.writeFileSync(dir+'source-manifest.json',JSON.stringify(manifest,null,2));
 {
 const raw=fs.readFileSync('game.js','utf8');let s=raw;
@@ -107,4 +107,39 @@ one("platform.profile('homeAudioCreate',audioAt)}","sound.releaseHomePCM();platf
 one("unlockAudio:()=>islandAudio.unlock(),inputState","unlockAudio:()=>islandAudio.unlock(),audioReady:()=>islandAudio.ready(),pcm:()=>islandAudio.pcm(),inputState");
 fs.writeFileSync(dir+'realm-home.mjs',s);
 manifest.home.derivedSha256=crypto.createHash('sha256').update(s).digest('hex');manifest.homePCM={sourceSha256:crypto.createHash('sha256').update(score+synth+assignments).digest('hex'),derivedSha256:crypto.createHash('sha256').update(generated).digest('hex')};fs.writeFileSync(dir+'source-manifest.json',JSON.stringify(manifest,null,2));
+}
+
+{
+// Autumn: keep exact verified pavilion, terrain, horse/crow assets and original sound algorithms.
+const raw=fs.readFileSync('autumn/world.js','utf8');let s=raw;
+function one(a,b){assert.equal(s.split(a).length,2,'autumn '+a);s=s.replace(a,b)}
+function line(prefix,to){const q=s.split('\n').filter(x=>x.startsWith(prefix));assert.equal(q.length,1,prefix);one(q[0],to===null?'':to)}
+one("(async()=>{'use strict';","export default async function createRealm(sharedEngine,signal,scope,canvas,platform,sound,initialClock,checkpoint){'use strict';let active=false;const api={};const listen=(target,type,fn,opts={})=>target.addEventListener(type,e=>{if(active)fn(e)},{...opts,signal});");
+one("const B=BABYLON,$=id=>document.getElementById(id),canvas=$('view'),platform=window.CELESTIA_PLATFORM,V=","const B=BABYLON,$=id=>id==='stage'?scope:id==='view'?canvas:scope.querySelector('#'+id),V=");
+one("engine=new B.Engine(canvas,true,{alpha:true,antialias:true,preserveDrawingBuffer:true,stencil:true,premultipliedAlpha:false,disableWebGL2Support:false},false);","engine=sharedEngine;");
+one("restore(window.CELESTIA_CLOCK_HANDOFF);","restore(initialClock);");
+one("new URL(name,window.location.href)","new URL(name,new URL('../autumn/',import.meta.url))");
+for(const marker of ['// Continuous triangulated terrain','// Original positions and route','// Pavilion entrance','// Travel beyond the former','// Two perched crows','// A single distant traveller','// Vertex-alpha smoke fans','// Cache actual pre-merge','// Exact existing GLB player']){const l=s.split('\n').filter(x=>x.startsWith(marker));assert.equal(l.length,1,marker);one(l[0],"if(checkpoint.due())await checkpoint.yield();\n"+l[0])}
+one("for(let f=0;f<=24;f++){","for(let f=0;f<=24;f++){if(checkpoint.due())await checkpoint.yield();");
+one("await makeHorse('bay',hx,hz,.18,'Eating');","if(checkpoint.due())await checkpoint.yield();await makeHorse('bay',hx,hz,.18,'Eating');");
+one("await makeHorse('rest',-4.15,-24.7,2.45,'Idle_2');","if(checkpoint.due())await checkpoint.yield();await makeHorse('rest',-4.15,-24.7,2.45,'Idle_2');");
+one("waterMeter.connect(audio.destination);","waterMeter.connect(sound.autumnOutput());");
+one("if((!audioOn&&!waterOn)||disposed)return;","if((!audioOn&&!waterOn)||disposed||!active||!sound.context())return;");
+one("audio=new A();","audio=sound.context();");
+one("audioGain.connect(audio.destination);","audioGain.connect(sound.autumnOutput());");
+one("const asset=await crowAssetPromise;if(asset.error)","const asset=await crowAssetPromise;if(disposed||!audio)return;if(asset.error)");
+one("crowBuffer=await audio.decodeAudioData(asset.bytes.buffer.slice(0));const p=crowBuffer.getChannelData(0);","const decoded=await audio.decodeAudioData(asset.bytes.buffer.slice(0));if(disposed||!audio)return;crowBuffer=decoded;const p=crowBuffer.getChannelData(0);");
+one("let audio=null,audioBuffer=null","const birdVoices=new Set();let audio=null,audioBuffer=null");
+one("if(!audioOn||!audio||audio.state!=='running'||!buffer||document.hidden)","if(!active||sound.muted()||!audioOn||!audio||audio.state!=='running'||!buffer||document.hidden)");
+one("node.onended=()=>{node.disconnect();gain.disconnect()};","const voice={node,gain};birdVoices.add(voice);node.onended=()=>{birdVoices.delete(voice);node.disconnect();gain.disconnect()};");
+line("document.addEventListener('visibilitychange',()=>{if(document.hidden&&audio",null);
+one("function frame(t){if(disposed)return;","function frame(t){if(disposed||!active)return;");
+one("frames++;raf=requestAnimationFrame(frame)","frames++;platform.frame?.(t,performance.now(),lastMS,frames);raf=requestAnimationFrame(frame)");
+s=s.replace(/window\.([a-zA-Z]+)\s*=/g,'api.$1=');
+const tail=s.split('\n').find(x=>x.startsWith("addEventListener('pagehide'"));assert(tail);
+one(tail,"function pause(){if(!active)return;release();active=false;cancelAnimationFrame(raf);prev=0;}\nfunction resume(clock,prefs){if(disposed||active)throw Error('invalid resume');if(clock&&!worldClock.restore(clock))throw Error('clock');if(dream)setDream(false);$('reset').click();if(prefs?.joystick&&prefs.joystick!==joystick)$('joystickMode').click();if(prefs?.view&&prefs.view!==viewMode)$('panMode').click();$('panMode').setAttribute('aria-pressed',String(viewMode==='pan'));active=true;prev=0;platform.ready();if(sound.context())void unlockBirdAudio();raf=requestAnimationFrame(frame)}\nfunction dispose(){if(disposed)return;pause();disposed=true;for(const {node,gain} of birdVoices){try{node.stop()}catch{}node.disconnect();gain.disconnect()}birdVoices.clear();if(audio){try{waterNode?.stop();waterNode?.disconnect();waterGain?.disconnect();waterPan?.disconnect();waterMeter?.disconnect();audioGain?.disconnect()}catch{}audio=null}scene.dispose()}\nreturn {scene,scope,api,pause,resume,dispose,unlockAudio:unlockBirdAudio,inputState:()=>({dream,joystick,viewMode}),quickState:(checkGL=false)=>({frames,position:[...pos],velocity:[...vel],stick:[...stick],angle,joystick,walkable:walkable(...pos),dream,menuOpen,seated:!!seated,glError:checkGL?gl.getError():null}),get active(){return active},get frames(){return frames},state:api.realmState};");
+one("}catch(e){console.error(e);platform.fail(e);scene?.dispose();engine?.dispose()}})();","}catch(e){platform.fail(e);scene?.dispose();throw e}}");
+s=s.replace(/\b(pad|canvas|document)\.addEventListener\(/g,'listen($1,').replace(/(?<![\w.])addEventListener\(/g,'listen(window,');
+assert(!s.includes('audio=new A()')&&!s.includes('engine.dispose()')&&!s.includes('audio.close()'));fs.writeFileSync(dir+'realm-autumn.mjs',s);
+manifest.autumn={sourceSha256:crypto.createHash('sha256').update(raw).digest('hex'),derivedSha256:crypto.createHash('sha256').update(s).digest('hex')};fs.writeFileSync(dir+'source-manifest.json',JSON.stringify(manifest,null,2));
 }
