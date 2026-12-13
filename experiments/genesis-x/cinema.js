@@ -3,7 +3,7 @@
 import {DataTexture,RGBAFormat,FloatType,EquirectangularReflectionMapping,PMREMGenerator,Color,PlaneGeometry,Vector3} from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 export function makeCinema(renderer,scene,sun,quality){
- const names=quality==='cinema'?new Set((new URLSearchParams(location.search).get('fx')||'ibl,ao,soft,scatter,reflection').split(',')):new Set();
+ const names=quality==='cinema'?new Set((new URLSearchParams(location.search).get('fx')||'ibl,ao,soft,scatter').split(',')):new Set();
  const extras=[];let env=null,reflection=null,frame=0;
  if(names.has('ibl')){
   const w=128,h=64,data=new Float32Array(w*h*4),sunDir=new Vector3(-7,12,6).normalize();
@@ -16,7 +16,7 @@ export function makeCinema(renderer,scene,sun,quality){
    data[i+2]=.30+.62*k+.22*horizon+spot*.55;data[i+3]=1;
   }
   const tex=new DataTexture(data,w,h,RGBAFormat,FloatType);tex.mapping=EquirectangularReflectionMapping;tex.needsUpdate=true;
-  const pmrem=new PMREMGenerator(renderer);env=pmrem.fromEquirectangular(tex);scene.environment=env.texture;scene.environmentIntensity=.65;pmrem.dispose();tex.dispose();
+  const pmrem=new PMREMGenerator(renderer);env=pmrem.fromEquirectangular(tex);scene.environment=env.texture;scene.environmentIntensity=.32;pmrem.dispose();tex.dispose();
  }
  if(names.has('soft')){sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=2;sun.shadow.normalBias=.014;sun.shadow.bias=-.00008;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;}
  function attach(name,mesh,mat){
@@ -46,7 +46,7 @@ export function makeCinema(renderer,scene,sun,quality){
    if(useScatter)shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',`#include <fog_fragment>
     vec3 ray=gxWorld-cameraPosition;float len=length(ray),optical=0.;
     for(int i=0;i<6;i++){float t=(float(i)+.5)/6.;float y=(cameraPosition+ray*t).y;optical+=exp(-max(0.,y+1.4)*.65);}
-    float trans=exp(-.034*optical*len/6.);
+    float trans=exp(-.016*optical*len/6.);
     float phase=.45+.55*pow(max(0.,dot(normalize(ray),normalize(vec3(-7.,12.,6.)))),4.);
     vec3 scatter=mix(vec3(.58,.73,.80),vec3(.95,.81,.60),phase*.36);
     gl_FragColor.rgb=mix(scatter,gl_FragColor.rgb,trans);

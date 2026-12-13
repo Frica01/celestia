@@ -1,7 +1,7 @@
-name: CELESTIA · GENESIS X II optical micro lab
+name: CELESTIA · GENESIS X III art micro lab
 on:
   push:
-    branches: [experiment/genesis-x-ii-cinema]
+    branches: [experiment/genesis-x-iii-art]
 permissions:
   contents: read
 jobs:
@@ -19,11 +19,14 @@ jobs:
       - run: |
           git diff --exit-code 5c575836fe6af059aeeac5211484fd47160b54a9 HEAD -- . ':!experiments/genesis-x/**' ':!.github/workflows/genesis-x.yml'
           npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
-      - run: node experiments/genesis-x/build-cinema.mjs
+      - run: |
+          node --input-type=module -e "import {refinedWorld} from './experiments/genesis-x/art-world.js';import assert from 'node:assert/strict';const a=refinedWorld();const n=a.reduce((s,m)=>s+m.indices.length/3,0);assert(n>12368&&n<=65000);assert(a.length<=11);for(const m of a){assert(m.p.every(Number.isFinite)&&m.n.every(Number.isFinite)&&m.uv.every(Number.isFinite));assert.equal(m.p.length,m.n.length);assert.equal(m.uv.length,m.p.length/3*2);assert(m.indices.every(i=>i>=0&&i<m.p.length/3));}console.log({triangles:n,batches:a.length})"
+          node experiments/genesis-x/build-art.mjs
+          node --input-type=module -e "import fs from 'node:fs';import assert from 'node:assert/strict';assert(JSON.parse(fs.readFileSync('genesis-x-art-output/size.json')).three.bytes<=600000)"
       - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
-      - run: node experiments/genesis-x/test-cinema.mjs
+      - run: node experiments/genesis-x/test-art.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: genesis-x-cinema-proof
-          path: genesis-x-cinema-output/
+          name: genesis-x-art-proof
+          path: genesis-x-art-output/
