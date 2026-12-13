@@ -1,5 +1,5 @@
 // Original Yunmeng art study: fixed footprint, authored silhouette and surface detail.
-export function refinedWorld(){
+export function refinedWorld(landscape=false){
  const groups=new Map(),seed0=719;let seed=seed0;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const add=(m,a,b,c,na,nb,nc,uv)=>{const u=b.map((v,i)=>v-a[i]),v=c.map((x,i)=>x-a[i]),cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...cross);if(len<1e-9)return;const n=cross.map(x=>x/len);let q=groups.get(m);if(!q)groups.set(m,q={name:m,p:[],n:[],uv:[],indices:[]});for(const [i,p] of [a,b,c].entries()){q.indices.push(q.p.length/3);q.p.push(...p);q.n.push(...([na,nb,nc][i]||n));q.uv.push(...(uv?.[i]||(Math.abs(n[1])>.72?[p[0]*.55,p[2]*.55]:Math.abs(n[0])>Math.abs(n[2])?[p[2]*.55,p[1]*.55]:[p[0]*.55,p[1]*.55])))}};
@@ -42,7 +42,21 @@ export function refinedWorld(){
  for(const [x,z] of [[-2,2.8],[2.1,2.8],[-3,1.6],[3.25,.8],[-3.2,-2.3],[2.5,-3]])for(let i=0;i<9;i++){let a=rand()*6.283,r=rand()*.48,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r,h=.12+rand()*.18;limb('jade',[X,.026,Z],[X+.025,h,Z],.009,.006,5);for(let j=0;j<5;j++){let b=j*6.283/5;ell('rose',X+.025+Math.cos(b)*.045,h,Z+Math.sin(b)*.045,.047,.023,.036,6,3)}ell('gold',X+.025,h+.02,Z,.023,.016,.023,6,3)}
  for(let j=0;j<9;j++){const z=2.58+j*.30;box('stone',Math.sin(j*.15)*.18,.04,z,1.65,.07,.27)}
  // Layered distant ridges rather than isolated identical rounded mountains.
+ if(!landscape){
  for(let i=0;i<15;i++){const a=i*6.283/15,r=19+rand()*21,x=Math.cos(a)*r,z=Math.sin(a)*r;const h=3.5+rand()*7,rx=2.8+rand()*3.4;const levels=7,N=22;const p=Array.from({length:levels},(_,j)=>Array.from({length:N},(_,k)=>{let t=k*6.283/N,u=j/(levels-1),rr=Math.pow(1-u,.73)*(1+.21*Math.sin(3*t+i)+.12*Math.sin(7*t+i));return [x+Math.cos(t)*rx*rr+u*u*Math.sin(i)*1.4,-2.8+h*u+.35*Math.sin(4*t+i)*Math.sin(u*Math.PI),z+Math.sin(t)*rx*.72*rr]}));for(let j=0;j<levels-1;j++)for(let k=0;k<N;k++)quad('mountain',p[j][k],p[j+1][k],p[j+1][(k+1)%N],p[j][(k+1)%N])}
+ }else{
+ // Same 15 centers, seeded radii and height ranges, no change to playable island.
+ // Multi-peak continuous ridgelines, sampled normals rather than planar cone facets.
+ for(let i=0;i<15;i++){
+  const a=i*6.283/15,r=19+rand()*21,x=Math.cos(a)*r,z=Math.sin(a)*r,h=3.5+rand()*7,rx=2.8+rand()*3.4,rz=rx*.72,angle=a+Math.PI*.5,cs=Math.cos(angle),sn=Math.sin(angle),N=24,M=18;
+  const peak=(u,v,cx,cy,sx,sy)=>Math.exp(-((u-cx)**2/sx+(v-cy)**2/sy));
+  const shift=.15*Math.sin(i*2.1);
+  const height=(u,v)=>{const edge=Math.max(0,1-u*u-v*v),ridges=.86*peak(u,v,-.36,shift,.13,.25)+.98*peak(u,v,.32,-shift,.09,.20)+.35*peak(u,v,.02,.30,.38,.09);return -2.8+h*edge**.48*ridges*(.93+.07*Math.cos(u*19+v*9+i))};
+  const point=(u,v)=>[x+cs*u*rx-sn*v*rz,height(u,v),z+sn*u*rx+cs*v*rz];
+  const normal=(u,v)=>{const e=.002,du=(height(u+e,v)-height(u-e,v))/(2*e*rx),dv=(height(u,v+e)-height(u,v-e))/(2*e*rz);return unit([-cs*du+sn*dv,1,-sn*du-cs*dv])};
+  for(let j=0;j<M;j++)for(let k=0;k<N;k++){const u=k/N*2-1,v=j/M*2-1,U=(k+1)/N*2-1,V=(j+1)/M*2-1,A=point(u,v),B=point(u,V),C=point(U,V),D=point(U,v),na=normal(u,v),nb=normal(u,V),nc=normal(U,V),nd=normal(U,v);add('mountain',A,B,C,na,nb,nc);add('mountain',A,C,D,na,nc,nd)}
+ }
+ }
  box('water',0,-1.7,0,85,.02,85);
  return [...groups.values()];
 }

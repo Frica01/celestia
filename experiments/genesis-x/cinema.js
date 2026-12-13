@@ -2,7 +2,7 @@
 // Each feature can be isolated by ?quality=cinema&fx=ibl,ao,soft,scatter,reflection.
 import {DataTexture,RGBAFormat,FloatType,EquirectangularReflectionMapping,PMREMGenerator,Color,PlaneGeometry,Vector3} from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
-export function makeCinema(renderer,scene,sun,quality){
+export function makeCinema(renderer,scene,sun,quality,landscape=false){
  const names=quality==='cinema'?new Set((new URLSearchParams(location.search).get('fx')||'ibl,ao,soft,scatter').split(',')):new Set();
  const extras=[];let env=null,reflection=null,frame=0;
  if(names.has('ibl')){
@@ -23,13 +23,37 @@ export function makeCinema(renderer,scene,sun,quality){
   if(names.has('reflection')&&name==='water'){
    const geo=new PlaneGeometry(85,85);reflection=new Reflector(geo,{textureWidth:384,textureHeight:384,color:0x8bafb5,clipBias:.003,multisample:0});reflection.rotation.x=-Math.PI/2;reflection.position.y=-1.675;scene.add(reflection);mesh.visible=false;extras.push({geo,reflection});return;
   }
-  if(!names.has('ao')&&!names.has('scatter'))return;
+  const water=landscape&&name==='water',mountain=landscape&&name==='mountain';
+  if(!names.has('ao')&&!names.has('scatter')&&!water&&!mountain)return;
   const useAO=names.has('ao')&&['stone','ivory','jade','wood'].includes(name),useScatter=names.has('scatter');
-  mat.customProgramCacheKey=()=>String(useAO)+String(useScatter);
+  mat.customProgramCacheKey=()=>String(useAO)+String(useScatter)+String(water)+String(mountain);
   mat.onBeforeCompile=shader=>{
    shader.vertexShader='varying vec3 gxWorld;\n'+shader.vertexShader;
    shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\ngxWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
    shader.fragmentShader='varying vec3 gxWorld;\n'+shader.fragmentShader;
+   if(water){
+    // Original world-space wave slopes. No tiled albedo/normal map, no extra pass.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     vec2 wp=gxWorld.xz;
+     float nearShore=exp(-max(0.,length(wp)-5.9)*.65);
+     float broad=sin(dot(wp,vec2(.47,.31))) * sin(dot(wp,vec2(-.19,.58)));
+     diffuseColor.rgb=mix(vec3(.032,.125,.167),vec3(.072,.24,.235),nearShore*.70)+.012*broad;
+    `);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+     vec2 wpN=gxWorld.xz;
+     float w1=cos(dot(wpN,vec2(.83,.59))+.36*sin(wpN.y*.35));
+     float w2=cos(dot(wpN,vec2(-1.28,1.71))+.29*sin(wpN.x*.41));
+     float w3=cos(dot(wpN,vec2(3.77,2.15))+.43*sin(wpN.y*.66));
+     vec2 slope=.043*w1*vec2(.83,.59)+.018*w2*vec2(-1.28,1.71)+.007*w3*vec2(3.77,2.15);
+     vec3 wn=normalize(vec3(-slope.x,1.,-slope.y));
+     normal=normalize((viewMatrix*vec4(wn,0.)).xyz);
+    `);
+   }
+   if(mountain)shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    float slopeColor=clamp((gxWorld.y+1.7)/8.,0.,1.);
+    float grain=.025*sin(gxWorld.x*2.3+sin(gxWorld.z*1.5))*sin(gxWorld.z*1.6);
+    diffuseColor.rgb=mix(vec3(.095,.19,.19),vec3(.25,.34,.35),slopeColor)+grain;
+   `);
    if(useAO)shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
     float contact=0.;
     for(int a=0;a<2;a++){for(int b=0;b<2;b++){
@@ -53,5 +77,5 @@ export function makeCinema(renderer,scene,sun,quality){
    `);
   };
  }
- return {attach,afterFrame(){frame++},stats:()=>({features:[...names],env:!!env,reflection:!!reflection,reflectionSize:reflection?[384,384]:null,frame,shadowStatic:names.has('soft')}),dispose(){scene.environment=null;env?.dispose();for(const q of extras){scene.remove(q.reflection);q.reflection.dispose();q.geo.dispose()}}};
+ return {attach,afterFrame(){frame++},stats:()=>({features:[...names],landscape,worldSpaceWater:landscape&&!names.has('reflection'),env:!!env,reflection:!!reflection,reflectionSize:reflection?[384,384]:null,frame,shadowStatic:names.has('soft')}),dispose(){scene.environment=null;env?.dispose();for(const q of extras){scene.remove(q.reflection);q.reflection.dispose();q.geo.dispose()}}};
 }
