@@ -61,8 +61,12 @@ one("engine=new BABYLON.Engine(canvas,true,{alpha:true,antialias:true,preserveDr
 one("restore(window.CELESTIA_CLOCK_HANDOFF);","restore(initialClock);");
 s=s.replaceAll('window.CELESTIA_PLATFORM','platform').replace(/window\.([a-zA-Z]+)\s*=/g,'api.$1=');
 one("function frame(t){if(prev)","function frame(t){if(!active||disposed)return;if(prev)");
-one("renderedFrames++;}","renderedFrames++;platform.frame?.(performance.now(),performance.now(),lastFrameMS,renderedFrames);}");
-one("function create(){ctx=new AC();","function create(){ctx=sound.context();if(!ctx)throw Error('audio context unavailable');");
+one("renderedFrames++;}","renderedFrames++;}");
+one("update(dt);render();raf=requestAnimationFrame(frame)","const frameAt=performance.now();update(dt);render();platform.frame?.(t,performance.now(),lastFrameMS,renderedFrames);platform.profile('homeFrameCPU',frameAt);raf=requestAnimationFrame(frame)");
+one("function create(){ctx=new AC();","function create(){const audioAt=performance.now();ctx=sound.context();if(!ctx)throw Error('audio context unavailable');");
+one("buffers.wind=synth(","const envAt=performance.now();buffers.wind=synth(");
+one("const score=composeCelestiaScore(rate),start=ctx.currentTime+.025;","platform.profile('homeEnvironmentPCM',envAt);const scoreAt=performance.now(),score=composeCelestiaScore(rate),start=ctx.currentTime+.025;platform.profile('homeScorePCM',scoreAt);");
+one("musicNodes.push({node,gain})}}","musicNodes.push({node,gain})}platform.profile('homeAudioCreate',audioAt)}");
 one("limiter.connect(ctx.destination);","limiter.connect(sound.homeOutput());");
 one("ctx.onstatechange=refresh;","");
 one("for(const name of ['pointerdown','pointerup','touchend','keydown'])window.addEventListener(name,gesture,{capture:true,passive:true});","");
