@@ -103,6 +103,7 @@ s=s.slice(0,start)+"const envAt=performance.now();if(prepared){for(const [name,d
 one("score=composeCelestiaScore(rate),start=ctx.currentTime+.025;","score=prepared?{main:prepared.music[0],air:prepared.music[1],seconds:prepared.seconds}:composeCelestiaScore(rate),start=ctx.currentTime+.025;");
 one("if(!ctx)create();if(ctx.state!=='running')","if(!ctx)await create();if(disposed||!ctx)return;if(ctx.state!=='running')");
 one("return {update,reset,chime,horizonBell,pet,soul,koi,windChime,dreamStar,craneBreeze,dispose,unlock,refresh,inspect()","return {update,reset,chime,horizonBell,pet,soul,koi,windChime,dreamStar,craneBreeze,dispose,unlock,refresh,ready:()=>musicNodes.length===2&&Object.keys(loops).length===4,pcm:()=>({rate,buffers:Object.fromEntries(Object.entries(buffers).map(([k,v])=>[k,v.getChannelData(0)])),music:musicNodes.map(x=>x.node.buffer.getChannelData(0))}),inspect()");
+one("platform.profile('homeAudioCreate',audioAt)}","sound.releaseHomePCM();platform.profile('homeAudioCreate',audioAt)}");
 one("unlockAudio:()=>islandAudio.unlock(),inputState","unlockAudio:()=>islandAudio.unlock(),audioReady:()=>islandAudio.ready(),pcm:()=>islandAudio.pcm(),inputState");
 fs.writeFileSync(dir+'realm-home.mjs',s);
 manifest.home.derivedSha256=crypto.createHash('sha256').update(s).digest('hex');manifest.homePCM={sourceSha256:crypto.createHash('sha256').update(score+synth+assignments).digest('hex'),derivedSha256:crypto.createHash('sha256').update(generated).digest('hex')};fs.writeFileSync(dir+'source-manifest.json',JSON.stringify(manifest,null,2));
