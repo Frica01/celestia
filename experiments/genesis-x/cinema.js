@@ -2,9 +2,10 @@
 // Each feature can be isolated by ?quality=cinema&fx=ibl,ao,soft,scatter,reflection.
 import {DataTexture,RGBAFormat,FloatType,EquirectangularReflectionMapping,PMREMGenerator,Color,PlaneGeometry,Vector3} from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
+import {makeSkyRadiance} from './sky-v.js';
 export function makeCinema(renderer,scene,sun,quality,landscape=false){
  const names=quality==='cinema'?new Set((new URLSearchParams(location.search).get('fx')||'ibl,ao,soft,scatter').split(',')):new Set();
- const extras=[];let env=null,reflection=null,frame=0;
+ const extras=[];let env=null,reflection=null,frame=0,sky=null;const query=new URLSearchParams(location.search),atmos=landscape&&quality==='cinema'&&query.get('atmos')!=='legacy',waves=atmos&&query.get('waves')!=='off'&&!names.has('reflection'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const waterClock={value:0};let frozen=reduced?0:null;const started=performance.now();
  if(names.has('ibl')){
   const w=128,h=64,data=new Float32Array(w*h*4),sunDir=new Vector3(-7,12,6).normalize();
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -16,7 +17,7 @@ export function makeCinema(renderer,scene,sun,quality,landscape=false){
    data[i+2]=.30+.62*k+.22*horizon+spot*.55;data[i+3]=1;
   }
   const tex=new DataTexture(data,w,h,RGBAFormat,FloatType);tex.mapping=EquirectangularReflectionMapping;tex.needsUpdate=true;
-  const pmrem=new PMREMGenerator(renderer);env=pmrem.fromEquirectangular(tex);scene.environment=env.texture;scene.environmentIntensity=.32;pmrem.dispose();tex.dispose();
+  const pmrem=new PMREMGenerator(renderer);if(atmos){sky=makeSkyRadiance();scene.background=sky;scene.backgroundIntensity=.82;scene.fog.color.set('#b4cbd0');}env=pmrem.fromEquirectangular(sky||tex);scene.environment=env.texture;scene.environmentIntensity=.32;pmrem.dispose();tex.dispose();
  }
  if(names.has('soft')){sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=2;sun.shadow.normalBias=.014;sun.shadow.bias=-.00008;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;}
  function attach(name,mesh,mat){
@@ -26,11 +27,11 @@ export function makeCinema(renderer,scene,sun,quality,landscape=false){
   const water=landscape&&name==='water',mountain=landscape&&name==='mountain';
   if(!names.has('ao')&&!names.has('scatter')&&!water&&!mountain)return;
   const useAO=names.has('ao')&&['stone','ivory','jade','wood'].includes(name),useScatter=names.has('scatter');
-  mat.customProgramCacheKey=()=>String(useAO)+String(useScatter)+String(water)+String(mountain);
+  mat.customProgramCacheKey=()=>String(useAO)+String(useScatter)+String(water)+String(mountain)+String(waves);
   mat.onBeforeCompile=shader=>{
    shader.vertexShader='varying vec3 gxWorld;\n'+shader.vertexShader;
    shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\ngxWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
-   shader.fragmentShader='varying vec3 gxWorld;\n'+shader.fragmentShader;
+   shader.fragmentShader='varying vec3 gxWorld;\n'+shader.fragmentShader;if(water&&waves){shader.uniforms.gxWaterTime=waterClock;shader.fragmentShader='uniform float gxWaterTime;\n'+shader.fragmentShader;}
    if(water){
     // Original world-space wave slopes. No tiled albedo/normal map, no extra pass.
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -41,9 +42,9 @@ export function makeCinema(renderer,scene,sun,quality,landscape=false){
     `);
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
      vec2 wpN=gxWorld.xz;
-     float w1=cos(dot(wpN,vec2(.83,.59))+.36*sin(wpN.y*.35));
-     float w2=cos(dot(wpN,vec2(-1.28,1.71))+.29*sin(wpN.x*.41));
-     float w3=cos(dot(wpN,vec2(3.77,2.15))+.43*sin(wpN.y*.66));
+     float w1=cos(dot(wpN,vec2(.83,.59))+.36*sin(wpN.y*.35)${waves?'+gxWaterTime*.55':''});
+     float w2=cos(dot(wpN,vec2(-1.28,1.71))+.29*sin(wpN.x*.41)${waves?'-gxWaterTime*.91':''});
+     float w3=cos(dot(wpN,vec2(3.77,2.15))+.43*sin(wpN.y*.66)${waves?'+gxWaterTime*1.34':''});
      vec2 slope=.043*w1*vec2(.83,.59)+.018*w2*vec2(-1.28,1.71)+.007*w3*vec2(3.77,2.15);
      vec3 wn=normalize(vec3(-slope.x,1.,-slope.y));
      normal=normalize((viewMatrix*vec4(wn,0.)).xyz);
@@ -77,5 +78,5 @@ export function makeCinema(renderer,scene,sun,quality,landscape=false){
    `);
   };
  }
- return {attach,afterFrame(){frame++},stats:()=>({features:[...names],landscape,worldSpaceWater:landscape&&!names.has('reflection'),env:!!env,reflection:!!reflection,reflectionSize:reflection?[384,384]:null,frame,shadowStatic:names.has('soft')}),dispose(){scene.environment=null;env?.dispose();for(const q of extras){scene.remove(q.reflection);q.reflection.dispose();q.geo.dispose()}}};
+ return {attach,beforeFrame(){waterClock.value=frozen===null?(performance.now()-started)/1000:frozen},setWaterTime(t){if(t!==null&&(!Number.isFinite(t)||t<0))throw Error('invalid time');frozen=reduced?0:t;},afterFrame(){frame++},stats:()=>({features:[...names],landscape,atmos,sky:!!sky,waves,reduced,waterTime:waterClock.value,worldSpaceWater:landscape&&!names.has('reflection'),env:!!env,reflection:!!reflection,reflectionSize:reflection?[384,384]:null,frame,shadowStatic:names.has('soft')}),dispose(){scene.environment=null;if(sky){scene.background=null;sky.dispose();sky=null}env?.dispose();for(const q of extras){scene.remove(q.reflection);q.reflection.dispose();q.geo.dispose()}}};
 }
