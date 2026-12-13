@@ -1,0 +1,26 @@
+name: CELESTIA · multi-track-b-travel
+on:
+  push:
+    branches: [experiment/multi-track-b-travel]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tools/build-union-seamless-i.cjs
+          for f in seamless/*.mjs seamless/sw.js tools/test-multi-travel.cjs; do node --check "$f" || exit 1; done
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-multi-travel.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multi-track-evidence
+          path: evidence-multi-track/
