@@ -143,3 +143,52 @@ s=s.replace(/\b(pad|canvas|document)\.addEventListener\(/g,'listen($1,').replace
 assert(!s.includes('audio=new A()')&&!s.includes('engine.dispose()')&&!s.includes('audio.close()'));fs.writeFileSync(dir+'realm-autumn.mjs',s);
 manifest.autumn={sourceSha256:crypto.createHash('sha256').update(raw).digest('hex'),derivedSha256:crypto.createHash('sha256').update(s).digest('hex')};fs.writeFileSync(dir+'source-manifest.json',JSON.stringify(manifest,null,2));
 }
+
+for(const k of ['peach','snow']){
+const peach=k==='peach',title=peach?'Peach':'Snow',raw=fs.readFileSync(k+'/world.js','utf8'),sources={};let s=raw;
+function one(a,b){assert.equal(s.split(a).length,2,k+' '+a);s=s.replace(a,b)}
+const files=peach?['sound.js','fish.js','swing.js']:['sound.js','ice.js','rabbit.js','tracks.js','vista.js'];
+let helpers='';
+for(const file of files){let h=fs.readFileSync(k+'/'+file,'utf8');sources[file]=crypto.createHash('sha256').update(h).digest('hex');
+ if(file==='sound.js'){
+  const replace=(a,b)=>{assert.equal(h.split(a).length,2,k+' sound '+a);h=h.replace(a,b)};
+  replace("function create"+title+"Sound(){","function create"+title+"Sound(){");
+  replace('const $=id=>document.getElementById(id),','const $=id=>scope.querySelector("#"+id),');
+  replace("function unlock(e){if(!e?.isTrusted||disposed||unavailable||hidden||building)return;","function unlock(e){if(e?.isTrusted)initialize()}function initialize(){if(!sharedSound.context()||disposed||unavailable||hidden||building)return;");
+  replace("ctx=new AC();ctx.onstatechange=()=>{if(disposed)return;if(suspended&&ctx.state==='running'){void ctx.suspend().catch(()=>{});return}observeRunning()};resume(true);","ctx=sharedSound.context();const buildAt=performance.now();");
+  replace("master.connect(ctx.destination);","master.connect(sharedSound.realmOutput('"+k+"'));");
+  replace("if(ctx?.state==='running')void ctx.suspend().catch(()=>{});","");
+  replace("if(suspended){void current.suspend().catch(()=>{});return}","if(suspended)return;");
+  replace("if(suspended&&ctx.state==='running')void ctx.suspend().catch(()=>{});","platform.profile('"+k+"AudioCreate',buildAt);");
+  h=h.replaceAll("if(ctx&&ctx.state!=='closed')void ctx.close().catch(()=>{});","");
+  replace("document.addEventListener('pointerdown',down,{capture:true,passive:true});document.addEventListener('pointerup',handler,{capture:true,passive:true});document.addEventListener('click',handler,{capture:true,passive:true});document.addEventListener('keydown',handler,{capture:true,passive:true});","");
+  replace("document.addEventListener('visibilitychange',visibility);","listen(document,'visibilitychange',visibility);");
+  replace("return {update,pauseMenu,onLife,reset,dispose,inspect}","return {update,pauseMenu,onLife,reset,dispose,inspect,initialize,visibility}");
+  assert(!h.includes('new AC()')&&!h.includes('.suspend()')&&!h.includes('ctx.close()'));
+ }else if(file==='vista.js'){
+  h=h.replace('window.createSnowVista=function(B,scene){','function createSnowVista(B,scene){');
+  const a="const view=document.getElementById('view');view.parentNode.insertBefore(backdrop,view);";assert.equal(h.split(a).length,2);h=h.replace(a,"scope.prepend(backdrop);");
+ }
+ helpers+='\n'+h+'\n';
+}
+const prefix=s.slice(0,s.indexOf("(async()=>"));s=s.slice(s.indexOf("(async()=>"));
+one("(async()=>{'use strict';","export default async function createRealm(sharedEngine,signal,scope,canvas,platform,sharedSound,initialClock,checkpoint){'use strict';let active=false;const api={};const listen=(target,type,fn,opts={})=>target.addEventListener(type,e=>{if(active)fn(e)},{...opts,signal});\n"+helpers+prefix.replaceAll("document.getElementById(id)","scope.querySelector('#'+id)"));
+one("const B=BABYLON,$=id=>document.getElementById(id),canvas=$('view'),platform=window.CELESTIA_PLATFORM,V=","const B=BABYLON,$=id=>id==='stage'?scope:id==='view'?canvas:scope.querySelector('#'+id),V=");
+one("engine=new B.Engine(canvas,true,{alpha:true,antialias:true,preserveDrawingBuffer:true,stencil:true,premultipliedAlpha:false,disableWebGL2Support:false},false);","engine=sharedEngine;");
+one("restore(window.CELESTIA_CLOCK_HANDOFF);","restore(initialClock);");
+s=s.replaceAll("window.celestiaGateState?.()","platform.gateState()").replace(/window\.([a-zA-Z]+)\s*=/g,'api.$1=');
+const marks=peach?['// A shallow actual riverbed','// Sculpted directional branch','// Small grove','// Cottage: solid foundation','// A quiet seat','// Distant opaque clouds','// Exact existing GLB player']:['// Continuous radial island side','// Sculpted segmented bamboo','// Warm focal point','// Outdoor brazier','// SNOW GROUND LAB','// SNOW SOUL II','// SNOW REST I','// Exact existing GLB player'];
+for(const marker of marks){const l=s.split('\n').filter(x=>x.startsWith(marker));assert.equal(l.length,1,k+marker);one(l[0],"if(checkpoint.due())await checkpoint.yield();\n"+l[0])}
+const loop=s.split('\n').filter(x=>x.startsWith('for(const [key,g] of groups){'));assert.equal(loop.length,1);one(loop[0],loop[0].replace('of groups){','of groups){if(checkpoint.due())await checkpoint.yield();'));
+one("function frame(t){if(disposed)return;","function frame(t){if(disposed||!active)return;");
+one("frames++;raf=requestAnimationFrame(frame)","frames++;platform.frame?.(t,performance.now(),lastMS,frames);raf=requestAnimationFrame(frame)");
+const tail=s.split('\n').find(x=>x.startsWith("addEventListener('pagehide'"));assert(tail);
+const clear=peach?"swing.dispose();swimmers.dispose();life.clear('exit');":"rabbit.dispose();tracks.dispose();";
+one(tail,"function pause(){if(!active)return;closePortal();release();active=false;cancelAnimationFrame(raf);prev=0;}\nfunction resume(clock,prefs){if(disposed||active)throw Error('invalid resume');if(clock&&!worldClock.restore(clock))throw Error('clock');if(dream)setDream(false);$('reset').click();if(prefs?.joystick&&prefs.joystick!==joystick)$('joystickMode').click();if(prefs?.view&&prefs.view!==viewMode)$('panMode').click();$('panMode').setAttribute('aria-pressed',String(viewMode==='pan'));active=true;prev=0;platform.ready();sound.visibility();if(sharedSound.context())sound.initialize();raf=requestAnimationFrame(frame)}\nfunction dispose(){if(disposed)return;pause();disposed=true;sound.dispose();"+clear+"scene.dispose()}\nreturn {scene,scope,api,pause,resume,dispose,unlockAudio:()=>sound.initialize(),prepareAudio:()=>sound.initialize(),inputState:()=>({dream,joystick,viewMode}),quickState:(checkGL=false)=>({frames,position:[...pos],velocity:[...vel],stick:[...stick],angle,joystick,walkable:walkable(...pos),dream,menuOpen,seated:"+(peach?"swing.active":"false")+",dialog:"+(peach?"life.inspect().dialog":"false")+",portalOpen,glError:checkGL?gl.getError():null}),get active(){return active},get frames(){return frames},state:api."+k+"State};");
+const ending=peach?"}catch(e){console.error(e);platform.fail(e);swing?.dispose();swimmers?.dispose();scene?.dispose();engine?.dispose()}})();":"}catch(e){console.error(e);platform.fail(e);tracks?.dispose();rabbit?.dispose();sound?.dispose();scene?.dispose();engine?.dispose()}})();";
+one(ending,"}catch(e){platform.fail(e);"+(peach?"swing?.dispose();swimmers?.dispose();":"tracks?.dispose();rabbit?.dispose();sound?.dispose();")+"scene?.dispose();throw e}}");
+s=s.replace(/\b(pad|canvas|document)\.addEventListener\(/g,'listen($1,').replace(/(?<![\w.])addEventListener\(/g,'listen(window,');
+assert(!s.includes('engine.dispose()')&&!s.includes('new AC()')&&!s.includes('ctx.close()'));
+fs.writeFileSync(dir+'realm-'+k+'.mjs',s);manifest[k]={sourceSha256:crypto.createHash('sha256').update(raw).digest('hex'),helperSources:sources,derivedSha256:crypto.createHash('sha256').update(s).digest('hex')};
+}
+fs.writeFileSync(dir+'source-manifest.json',JSON.stringify(manifest,null,2));
