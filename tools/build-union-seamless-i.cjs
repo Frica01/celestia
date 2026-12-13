@@ -86,3 +86,24 @@ assert(!s.includes('engine.dispose()')&&!s.includes('new AC()'));fs.writeFileSyn
 manifest.home={sourceSha256:crypto.createHash('sha256').update(raw).digest('hex'),derivedSha256:crypto.createHash('sha256').update(s).digest('hex')};
 fs.writeFileSync(dir+'source-manifest.json',JSON.stringify(manifest,null,2));
 }
+
+{
+// Only extract exact deterministic original synthesis, using a Float32Array-backed buffer adapter in the Worker.
+const raw=fs.readFileSync('game.js','utf8'),score=raw.slice(raw.indexOf('function composeCelestiaScore('),raw.indexOf('\nconst soundProfiles='));
+const synth=raw.slice(raw.indexOf('function random(seed)'),raw.indexOf('\nfunction refresh(){const running=ctx?.state'));
+const assignments=raw.slice(raw.indexOf("buffers.wind=synth("),raw.indexOf("for(const name of ['wind','water','bird','cricket'])playLoop"));
+assert(score.startsWith('function composeCelestiaScore(')&&score.endsWith('}'));assert(synth.startsWith('function random(seed)')&&synth.endsWith('return b}'));assert(assignments.includes("buffers.craneBreeze=synth('craneBreeze',2.8,1031);"));
+const generated=score+'\nexport function buildHomePCM(){const rate=22050,tau=2*Math.PI,buffers={},ctx={createBuffer(ch,n,r){if(ch!==1||r!==rate)throw Error("buffer format");const a=new Float32Array(n);return {getChannelData(i){if(i!==0)throw Error("channel");return a}}}};\n'+synth+'\n'+assignments+'\nconst music=composeCelestiaScore(rate);return {rate,seconds:music.seconds,buffers:Object.fromEntries(Object.entries(buffers).map(([k,v])=>[k,v.getChannelData(0)])),music:[music.main,music.air]}}\n';
+fs.writeFileSync(dir+'home-pcm.mjs',generated);
+let s=fs.readFileSync(dir+'realm-home.mjs','utf8');
+function one(a,b){assert.equal(s.split(a).length,2,'audio '+a);s=s.replace(a,b)}
+one("function create(){const audioAt=performance.now();ctx=sound.context();","async function create(){const waitingAt=performance.now(),prepared=await sound.homePCM();platform.profile('homePCMWait',waitingAt);if(disposed||!sound.context()||sound.context().state==='closed')return;const audioAt=performance.now();ctx=sound.context();");
+const start=s.indexOf('const envAt=performance.now();buffers.wind=synth('),end=s.indexOf("for(const name of ['wind','water','bird','cricket'])playLoop",start);assert(start>=0&&end>start);
+s=s.slice(0,start)+"const envAt=performance.now();if(prepared){for(const [name,data] of Object.entries(prepared.buffers)){const buffer=ctx.createBuffer(1,data.length,rate);buffer.copyToChannel(data,0);buffers[name]=buffer}}else{"+s.slice(start+'const envAt=performance.now();'.length,end)+"}"+s.slice(end);
+one("score=composeCelestiaScore(rate),start=ctx.currentTime+.025;","score=prepared?{main:prepared.music[0],air:prepared.music[1],seconds:prepared.seconds}:composeCelestiaScore(rate),start=ctx.currentTime+.025;");
+one("if(!ctx)create();if(ctx.state!=='running')","if(!ctx)await create();if(disposed||!ctx)return;if(ctx.state!=='running')");
+one("return {update,reset,chime,horizonBell,pet,soul,koi,windChime,dreamStar,craneBreeze,dispose,unlock,refresh,inspect()","return {update,reset,chime,horizonBell,pet,soul,koi,windChime,dreamStar,craneBreeze,dispose,unlock,refresh,ready:()=>musicNodes.length===2&&Object.keys(loops).length===4,pcm:()=>({rate,buffers:Object.fromEntries(Object.entries(buffers).map(([k,v])=>[k,v.getChannelData(0)])),music:musicNodes.map(x=>x.node.buffer.getChannelData(0))}),inspect()");
+one("unlockAudio:()=>islandAudio.unlock(),inputState","unlockAudio:()=>islandAudio.unlock(),audioReady:()=>islandAudio.ready(),pcm:()=>islandAudio.pcm(),inputState");
+fs.writeFileSync(dir+'realm-home.mjs',s);
+manifest.home.derivedSha256=crypto.createHash('sha256').update(s).digest('hex');manifest.homePCM={sourceSha256:crypto.createHash('sha256').update(score+synth+assignments).digest('hex'),derivedSha256:crypto.createHash('sha256').update(generated).digest('hex')};fs.writeFileSync(dir+'source-manifest.json',JSON.stringify(manifest,null,2));
+}
