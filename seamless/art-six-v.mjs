@@ -24,3 +24,32 @@ export function makeSixLab(realm,kind){
  function end(clock,prefs){restore();const restored=inspect(),before=original;original=null;realm.resume(clock,prefs);return {restored,original:{camera:before.camera,counts:before.counts,live:before.live,materials:before.materials.map(({m,...x})=>x),hemi:before.hemi,sun:before.sun,ground:before.ground}}}
  return {begin,render,end};
 }
+
+
+ // Same clock anchors as the existing six realms. Fixed skies use exact lab values;
+ // automatic skies continuously interpolate rather than stepping or compounding gains.
+ export function liveSkyBlend(clock){
+  if(clock.mode==='fixed')return {a:clock.fixed,b:clock.fixed,t:0};
+  const anchors=[[0,'night'],[22.5,'night'],[30,'dusk'],[40,'day'],[77.5,'day'],[92.5,'dusk'],[105,'night'],[120,'night']];
+  const phase=Math.max(0,Math.min(120,clock.phase));let i=0;while(i<anchors.length-2&&phase>anchors[i+1][0])i++;const [start,a]=anchors[i],[end,b]=anchors[i+1],u=(phase-start)/(end-start);return {a,b,t:u*u*(3-2*u)};
+ }
+ export function installLiveArt(realm,kind){
+  if(kind==='home')return homeLab(realm).installLive(liveSkyBlend);
+  const B=BABYLON,s=realm.scene,p=palettes[kind],hemi=s.lights.find(l=>l instanceof B.HemisphericLight),sun=s.lights.find(l=>l instanceof B.DirectionalLight);
+  if(!p||!hemi||!sun)throw Error('live palette '+kind);
+  const selected=s.materials.filter(m=>m.diffuseColor&&m.name.startsWith(p.prefix)&&p.colors[m.name.slice(p.prefix.length)]&&!m.disableLighting&&!m.diffuseTexture).map(m=>({m,target:B.Color3.FromHexString(p.colors[m.name.slice(p.prefix.length)]),d:new B.Color3(),sp:new B.Color3(),power:0}));
+  if(selected.length<8)throw Error('live palette slots '+kind);
+  const ix={day:0,dusk:1,night:2},mix=(x,y,t)=>x+(y-x)*t;
+  let prior=null,frames=0,last=null;
+  const before=s.onBeforeRenderObservable.add(()=>{
+   if(prior)return;
+   const {a,b,t}=liveSkyBlend(realm.api.celestiaClock.read()),i=ix[a],j=ix[b],w=mix(a==='night'?.84:1,b==='night'?.84:1,t);
+   prior={h:hemi.intensity,s:sun.intensity};
+   for(const x of selected){x.d.copyFrom(x.m.diffuseColor);x.sp.copyFrom(x.m.specularColor);x.power=x.m.specularPower;x.m.diffuseColor.set(mix(x.d.r,x.target.r,w),mix(x.d.g,x.target.g,w),mix(x.d.b,x.target.b,w));x.m.specularColor.scaleInPlace(.70);x.m.specularPower=Math.max(14,x.power*.82)}
+   hemi.intensity*=mix(p.fill[i],p.fill[j],t);sun.intensity*=mix(p.sun[i],p.sun[j],t);
+   last={a,b,t,hemi:hemi.intensity,sun:sun.intensity};frames++;
+  });
+  const restore=()=>{if(!prior)return;for(const x of selected){x.m.diffuseColor.copyFrom(x.d);x.m.specularColor.copyFrom(x.sp);x.m.specularPower=x.power}hemi.intensity=prior.h;sun.intensity=prior.s;prior=null};
+  const after=s.onAfterRenderObservable.add(restore);
+  return {inspect:()=>({kind,frames,last,materials:selected.length,textures:0,localLights:0,triangles:s.meshes.reduce((n,m)=>n+(m.getTotalIndices()||0)/3,0)}),dispose(){s.onBeforeRenderObservable.remove(before);s.onAfterRenderObservable.remove(after);restore()}};
+ }

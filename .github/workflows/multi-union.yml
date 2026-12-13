@@ -1,0 +1,31 @@
+name: CELESTIA · 六境无间 II · integrated live art and travel
+on:
+  push:
+    branches: [experiment/multi-track-ii-union]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git diff --exit-code 1e9dce830dd3996f5d3886099f32186eb862e031 HEAD -- game.js peach/world.js snow/world.js jiangnan/world.js autumn/world.js moonsea/world.js tools/build-union-seamless-i.cjs assets-lock.json
+          node tools/test-pavilion-master-reuse.cjs
+          node tools/build-union-seamless-i.cjs
+          for f in seamless/*.mjs seamless/sw.js tools/test-multi-union.cjs; do node --check "$f" || exit 1; done
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tools/test-multi-union.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multi-union-evidence
+          path: evidence-multi-union/

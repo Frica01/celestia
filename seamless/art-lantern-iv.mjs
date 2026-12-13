@@ -74,12 +74,12 @@ export function makeArtLab(realm){
  if(x.s&&!x.m.disableLighting){x.m.specularColor.set(...x.s.map(v=>v*.55));x.m.specularPower=Math.max(16,x.power*.7)}}
  hemi.intensity=p.h;hemi.diffuse.set(...p.hc);hemi.groundColor.set(...p.gc);sun.intensity=p.s;sun.diffuse.set(...p.sc);scene.ambientColor.set(...p.ambient);
  stage.style.background='radial-gradient(ellipse at 72% 16%,'+p.bg[0]+' 0,transparent 36%),linear-gradient(155deg,'+p.bg[1]+','+p.bg[2]+' 55%,'+p.bg[3]+')';mode='warm'}
- function jade(sky,soft=false,lantern=false){
+ function jade(sky,soft=false,lantern=false,reuse=false){
  warm(sky);const light=jadeSkies[sky],mix=sky==='night'?.64:sky==='dusk'?.88:1;
  for(const x of saved.materials){const rule=refinement[x.name];if(!rule)continue;const mat=x.m;
  if(x.a){const target=B.Color3.FromHexString(rule.hex).toLinearSpace().asArray();mat.albedoColor.set(...x.a.map((v,i)=>v+(target[i]-v)*mix));mat.roughness=.96;mat.metallic=0}
  else {const current=mat.diffuseColor.asArray();mat.diffuseColor.set(...current.map((v,i)=>v+(rule.c[i]-v)*mix));if(x.s){mat.specularColor.set(.018,.016,.013);mat.specularPower=14}}
- if(!rule.tex)continue;if(x.texture)throw Error('would replace existing texture '+x.name);
+ if(!rule.tex||reuse)continue;if(x.texture)throw Error('would replace existing texture '+x.name);
  let p=paints.get(rule.tex);if(!p){p=makePaint(B,scene,rule.tex,soft);paints.set(rule.tex,p)}
  const meshes=scene.meshes.filter(m=>m.material===mat&&m.getTotalVertices()>0);
  if(!meshes.length)throw Error('empty material '+x.name);
@@ -99,7 +99,7 @@ export function makeArtLab(realm){
   // Actual small, bounded point light. No artificial screen glow or lamp geometry.
   const targets=scene.meshes.filter(m=>/^HORIZON_pavilion_|^HORIZON_bell_|^HORIZON_static_HORIZON_MAT_(jade|mist pine|warm stone)$/.test(m.name)&&m.material&&!m.material.disableLighting);
   if(targets.length<5)throw Error('local light target set');
-  local=new B.PointLight('ART III pavilion reflected lantern light',new B.Vector3(0,2.02,12.22),scene);
+  if(!local)local=new B.PointLight('ART III pavilion reflected lantern light',new B.Vector3(0,2.02,12.22),scene);
   local.diffuse=new B.Color3(1,.68,.36);local.specular=new B.Color3(.10,.06,.03);local.range=4.2;
   local.intensity=sky==='day'?.12:sky==='dusk'?.34:.52;local.includedOnlyMeshes=targets;
   // Terrain remains green, not washed out. A small amount of indirect sky fill softens faceted columns.
@@ -113,7 +113,7 @@ export function makeArtLab(realm){
     const mat=mesh.material;
     // Original warm-jade stair and path geometry retained. Matte lit stone, with a restrained
     // ambient emissive floor to avoid unreadable treads at night. No fake painted light pool.
-    floorSaved.push({mesh,receive:mesh.receiveShadows});
+    if(!reuse)floorSaved.push({mesh,receive:mesh.receiveShadows});
     mat.disableLighting=false;
     // First actual daylight A/B (16675938155) showed clipped red at 255 on the warm stone.
     // Use a muted, warm mineral base in daylight; retain the separate dusk/night treatment.
@@ -159,5 +159,43 @@ export function makeArtLab(realm){
   const restored=uv.map(x=>{const a=x.mesh.getVerticesData(B.VertexBuffer.UVKind);return {name:x.mesh.name,equal:x.uv?!!a&&a.length===x.uv.length&&a.every((v,i)=>v===x.uv[i]):!a}});
   if(restored.some(x=>!x.equal))throw Error('UV restoration');const floorRestored=originalFloors.map(x=>({name:x.mesh.name,unlit:x.mesh.material.disableLighting,receive:x.mesh.receiveShadows,equal:x.mesh.material.disableLighting===x.unlit&&x.mesh.receiveShadows===x.receive}));if(floorRestored.some(x=>!x.equal))throw Error('floor restore');setCamera(originalCamera);saved=null;paused=false;realm.resume(clock,prefs);return {textureCount,lightCount,shadow:oldShadow,restored,floorRestored}
  }
- return {begin,render,end,inspect,sweep,proof,lightProbe};
+
+ // Live adaptation: allocate paint/UVs and the bounded point light once per scene.
+ // Render-only palette/lighting overrides are restored after each frame, so original
+ // atmosphere and gameplay continue to update their own unmodified values.
+ function installLive(blendSky){
+  if(saved||paused)throw Error('art already active');
+  saved=snapshot();const profiles={};
+  const keys=['diffuseColor','albedoColor','emissiveColor','specularColor','ambientColor'];
+  const scalars=['specularPower','roughness','metallic'];
+  const material=m=>({colors:Object.fromEntries(keys.filter(k=>m[k]?.asArray).map(k=>[k,m[k].asArray()])),scalars:Object.fromEntries(scalars.filter(k=>Number.isFinite(m[k])).map(k=>[k,m[k]]))});
+  const lights=()=>({h:hemi.intensity,s:sun.intensity,hc:hemi.diffuse.asArray(),gc:hemi.groundColor.asArray(),sc:sun.diffuse.asArray(),amb:scene.ambientColor.asArray()});
+  const setLights=x=>{hemi.intensity=x.h;sun.intensity=x.s;hemi.diffuse.set(...x.hc);hemi.groundColor.set(...x.gc);sun.diffuse.set(...x.sc);scene.ambientColor.set(...x.amb)};
+  const setMat=(m,x)=>{for(const [k,a] of Object.entries(x.colors))m[k].set(...a);for(const [k,a] of Object.entries(x.scalars))m[k]=a};
+  const initial=saved.materials.map(x=>material(x.m)),initialLights=lights(),initialBg=stage.style.background;
+  for(const [i,sky] of ['day','dusk','night'].entries()){
+   if(i)for(const [j,x] of saved.materials.entries())setMat(x.m,initial[j]);
+   jade(sky,true,true,i>0);
+   profiles[sky]={m:saved.materials.map(x=>material(x.m)),l:lights(),local:local.intensity,bg:skies[sky].bg.map(c=>B.Color3.FromHexString(c).asArray())};
+  }
+  for(const [i,x] of saved.materials.entries())setMat(x.m,initial[i]);
+  setLights(initialLights);stage.style.background=initialBg;
+  let frame=0,prior=null,last=null;
+  const mix=(a,b,t)=>a+(b-a)*t,arr=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t));
+  const before=scene.onBeforeRenderObservable.add(()=>{
+   if(prior)return;
+   const {a,b,t}=blendSky(realm.api.celestiaClock.read()),p=profiles[a],q=profiles[b];
+   prior={m:saved.materials.map(x=>material(x.m)),l:lights()};
+   for(const [i,x] of saved.materials.entries()){
+    const u=p.m[i],v=q.m[i];for(const [k,c] of Object.entries(u.colors))x.m[k].set(...arr(c,v.colors[k],t));for(const [k,n] of Object.entries(u.scalars))x.m[k]=mix(n,v.scalars[k],t);
+   }
+   setLights({h:mix(p.l.h,q.l.h,t),s:mix(p.l.s,q.l.s,t),hc:arr(p.l.hc,q.l.hc,t),gc:arr(p.l.gc,q.l.gc,t),sc:arr(p.l.sc,q.l.sc,t),amb:arr(p.l.amb,q.l.amb,t)});
+   local.intensity=mix(p.local,q.local,t);const rgb=c=>'rgb('+c.map(n=>Math.round(n*255)).join(',')+')',bg=p.bg.map((c,i)=>rgb(arr(c,q.bg[i],t)));stage.style.background='radial-gradient(ellipse at 72% 16%,'+bg[0]+' 0,transparent 36%),linear-gradient(155deg,'+bg[1]+','+bg[2]+' 55%,'+bg[3]+')';
+   last={a,b,t,hemi:hemi.intensity,sun:sun.intensity,local:local.intensity};frame++;
+  });
+  const after=scene.onAfterRenderObservable.add(()=>{if(!prior)return;for(const [i,x] of saved.materials.entries())setMat(x.m,prior.m[i]);setLights(prior.l);prior=null});
+  return {inspect:()=>({kind:'home',frames:frame,last,materials:saved.materials.length,textures:paints.size,localLights:1,triangles:scene.meshes.reduce((n,m)=>n+(m.getTotalIndices()||0)/3,0)}),dispose(){scene.onBeforeRenderObservable.remove(before);scene.onAfterRenderObservable.remove(after);restore();saved=null;prior=null}};
+ }
+
+ return {begin,render,end,inspect,sweep,proof,lightProbe,installLive};
 }
