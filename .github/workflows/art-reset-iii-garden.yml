@@ -1,7 +1,7 @@
-name: CELESTIA · ART RESET III aa targeted follow-up
+name: CELESTIA · ART RESET IV entry
 on:
   push:
-    branches: [experiment/art-reset-iii-aa]
+    branches: [experiment/art-reset-iv-entry]
 permissions:
   contents: read
   actions: read
@@ -44,5 +44,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: art-reset-iii-aa-proof
+          name: art-reset-iv-entry-proof
           path: art-reset-iii-output/
