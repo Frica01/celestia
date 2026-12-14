@@ -1,8 +1,18 @@
 {
-  "stage": "WORLD REBIRTH II",
+  "stage": "WORLD REBIRTH III",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "art-reset-world-rebirth-iii",
+      "name": "人间烟火 · 三境共用作品",
+      "run": 49318959620,
+      "archive": "archive/world-rebirth-iii-49318959620",
+      "sha": "1ebd19668731ecc0e4ae7443cd349294657b44f1ee8fc9038fd09ec1a4cbadf0",
+      "bytes": 1379680,
+      "desc": "水乡、田园、夜市，B版共享底座，实际漫游通过。",
+      "query": "?world=farm"
+    },
     {
       "tag": "art-reset-world-rebirth-ii",
       "name": "天地万象 · 三境共用作品",
@@ -310,5 +320,31 @@
     "canyonProofRun": 49314956536,
     "physicalPhone": "NOT_RUN",
     "htmlSha256": "cd11b55bd08285e2671c0bf4b6954745c564b551a95c45a2d5be8f88865cfb89"
+  },
+  "worldRebirthIII": {
+    "tag": "art-reset-world-rebirth-iii",
+    "scenes": [
+      {
+        "world": "village",
+        "name": "烟雨人家",
+        "desc": "白墙黛瓦，沿河街巷。",
+        "query": "?world=village"
+      },
+      {
+        "world": "farm",
+        "name": "田园牧歌",
+        "desc": "层叠稻田，田间漫步。",
+        "query": "?world=farm"
+      },
+      {
+        "world": "market",
+        "name": "灯火人间",
+        "desc": "暖色灯笼，古风夜市。",
+        "query": "?world=market"
+      }
+    ],
+    "proofRun": 49318359853,
+    "physicalPhone": "NOT_RUN",
+    "htmlSha256": "1ebd19668731ecc0e4ae7443cd349294657b44f1ee8fc9038fd09ec1a4cbadf0"
   }
 }
