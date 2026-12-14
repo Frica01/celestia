@@ -1,0 +1,140 @@
+name: CELESTIA XV FINAL closed horizon release
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/art-reset-xv-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: celestia-preview-staging
+  cancel-in-progress: false
+jobs:
+  landscape-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reuse exact visual proof and verify missing sound regression
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p xv-final-accepted
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16755807359/zip" > xv-final-accepted/proof.zip
+          echo '6f7905ee8a1000e0a20a8e0c41218d0fca8f46dd103c06ed3289f3c38cc41f2a  xv-final-accepted/proof.zip' | sha256sum -c -
+          unzip -q xv-final-accepted/proof.zip art.html report.json pixels.json -d xv-final-accepted
+          echo 'eae166c2c120bbaa3999dd7b942cbb05c347083ffb1bb6db796595d1b40e0e2b  xv-final-accepted/art.html' | sha256sum -c -
+          npm install --no-save --no-package-lock playwright@1.51.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-art-reset-xv-release.mjs
+      - name: Archive visual and audio evidence, publish accepted closed horizon mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="archive/art-reset-xv-final-$GITHUB_RUN_ID"
+          gh release create "$tag" xv-final-accepted/proof.zip xv-final-release-proof/audio-regression.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'XV FINAL closed horizon and original audio evidence' --notes 'Accepted closed horizon three-view improvement; default safety area and original audio retained. Exact experimental walk preserved separately.' --prerelease --latest=false
+          mkdir -p restored
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir restored
+          cmp xv-final-accepted/proof.zip restored/proof.zip
+          cmp xv-final-release-proof/audio-regression.json restored/audio-regression.json
+          export ARCHIVE_TAG="$tag"
+          git fetch origin refs/heads/preview/peach-art-i
+          git worktree add --detach /tmp/celestia-preview FETCH_HEAD
+          python3 - <<'PY'
+          import pathlib,hashlib,json,os,re,html
+          root=pathlib.Path('/tmp/celestia-preview/genesis-x')
+          p=root/'release.json';m=json.loads(p.read_bytes())
+          assert m['stage']=='ART RESET XV WALK','do not overwrite newer preview'
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          for i in m['items']:
+              b=(root/i['tag']/'index.html').read_bytes()
+              assert h(b)==i['sha'] and len(b)==i['bytes']
+          proof=json.loads(pathlib.Path('xv-final-release-proof/audio-regression.json').read_bytes())
+          assert proof['status']=='pass' and {x['mode'] for x in proof['modes']}=={'landscape'}
+          assert all(x['after']['audio']['enabled'] and max(map(abs,x['after']['pcm']))>1e-6 for x in proof['modes'])
+          original=json.loads(pathlib.Path('xv-final-accepted/report.json').read_bytes())
+          assert original['tracks']['landscape']['status']=='visual-review-required'
+          ridge=original['tracks']['landscape']['rows'][1]['after']['ridges']
+          assert ridge['triangles']==384 and ridge['closed'] and ridge['visualOnly'] and ridge['minRadius']>=16.9 and ridge['minY']==-7
+          rows=original['tracks']['performance']['rows']
+          assert rows[0]['free']['audit']==rows[1]['free']['audit']==rows[2]['free']['audit']
+          assert all(v['data']['disjoint']==0 for v in rows)
+          pixels=json.loads(pathlib.Path('xv-final-accepted/pixels.json').read_bytes())
+          assert all(pixels[k][1]['equal'] and not pixels[k][0]['equal'] for k in ['landscape_front','landscape_side','landscape_reverse'])
+          assert pixels['performance'][1]['equal'] and not pixels['performance'][0]['equal']
+          b=pathlib.Path('xv-final-accepted/art.html').read_bytes()
+          assert h(b)=='eae166c2c120bbaa3999dd7b942cbb05c347083ffb1bb6db796595d1b40e0e2b' and len(b)==1375320 and len(b)<=1430000
+          item=next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')
+          assert item['sha']=='a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18'
+          route=m['experimentalRoute']
+          assert route['htmlSha256']==item['sha'] and route['run']==49296544197
+          old_query=route['query']
+          exact=dict(item)
+          exact.update({'tag':'art-reset-xv-connected','name':'柳暗花明 · 东侧往返试验','run':route['run'],'archive':route['archive'],'query':old_query,'desc':'保留五段往返验收的原始HTML，实时支撑复核。东侧仍为试验区，不代表整片区域已完成验收。'})
+          dst=root/exact['tag'];assert not dst.exists();dst.mkdir()
+          old=(root/item['tag']/'index.html').read_bytes()
+          assert h(old)==exact['sha'] and len(old)==exact['bytes']
+          (dst/'index.html').write_bytes(old)
+          route['tag']=exact['tag']
+          (root/item['tag']/'index.html').write_bytes(b)
+          item.update({'run':int(os.environ['GITHUB_RUN_ID']),'archive':os.environ['ARCHIVE_TAG'],'sha':h(b),'bytes':len(b),'name':'远山如黛 · 芳草碧水','desc':'双层闭合远山、自然池岸、草地与静态水纹、浮动摇杆、原声景及原前庭安全区。东侧试验单独保留。','query':'?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1&ridge=1'})
+          m['items'].insert(1,exact)
+          m['stage']='ART RESET XV FINAL'
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          idx=root/'index.html';s=idx.read_text()
+          def card(i):return '<a class="item" href="'+i['tag']+'/index.html'+html.escape(i['query'])+'"><strong>'+html.escape(i['name'])+'</strong>'+html.escape(i['desc'])+'<br><small>'+str(round(i['bytes']/1e6,3))+' MB · 独立测试</small></a>'
+          pattern=r'<a class="item" href="art-reset-ix-garden/index\.html\?[^"]*">.*?</a>'
+          assert len(re.findall(pattern,s,flags=re.S))==2
+          s,n=re.subn(pattern,lambda _:card(item),s,count=1,flags=re.S)
+          assert n==1
+          pattern=r'<a class="item" href="art-reset-ix-garden/index\.html\?[^"]*wide=1[^"]*">.*?</a>'
+          s,n=re.subn(pattern,lambda _:card(exact),s,count=1,flags=re.S)
+          assert n==1
+          idx.write_text(s.replace('CELESTIA · ART RESET XIII','CELESTIA · ART RESET XV'))
+          pathlib.Path('xv-final-release-proof/staged.json').write_text(json.dumps({'archive':os.environ['ARCHIVE_TAG'],'sha256':h(b),'bytes':len(b),'items':len(m['items'])}))
+          PY
+          cd /tmp/celestia-preview
+          git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-ix-garden/index.html genesis-x/art-reset-xv-connected/index.html
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ART RESET XV FINAL: roll closed horizon and preserve exact connected route'
+          git push origin HEAD:refs/heads/preview/peach-art-i
+      - name: Verify public manifest and every published prototype byte
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          expected='eae166c2c120bbaa3999dd7b942cbb05c347083ffb1bb6db796595d1b40e0e2b'
+          def get(p):
+              with urllib.request.urlopen(urllib.request.Request(base+p,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA XIII FINAL public gate'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  m=json.loads(get('release.json'));assert m['stage']=='ART RESET XV FINAL'
+                  rows=[]
+                  for i in m['items']:
+                      b=get(i['tag']+'/index.html');h=hashlib.sha256(b).hexdigest()
+                      assert len(b)==i['bytes'] and h==i['sha'],i['tag'];rows.append({'tag':i['tag'],'sha256':h,'bytes':len(b)})
+                  b=get('art-reset-ix-garden/index.html?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1&ridge=1')
+                  assert hashlib.sha256(b).hexdigest()==expected and b'roam=1' in get('')
+                  route=m['experimentalRoute']
+                  assert hashlib.sha256(get(route['tag']+'/index.html'+route['query'])).hexdigest()==route['htmlSha256']
+                  assert b'art-reset-xv-connected/index.html' in get('')
+                  pathlib.Path('xv-final-release-proof/public.json').write_text(json.dumps({'passed':True,'rows':rows,'fixed_sha256':expected},indent=2))
+                  print('Verified',len(rows),'public files');break
+              except Exception as e:
+                  print(e,flush=True)
+                  if attempt==11:raise
+                  time.sleep(12)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-xv-final-release-proof
+          path: xv-final-release-proof/
+          if-no-files-found: warn
