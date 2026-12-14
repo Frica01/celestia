@@ -1,8 +1,18 @@
 {
-  "stage": "WORLD REBIRTH I",
+  "stage": "WORLD REBIRTH II",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "art-reset-world-rebirth-ii",
+      "name": "天地万象 · 三境共用作品",
+      "run": 49315476281,
+      "archive": "archive/world-rebirth-ii-49315476281",
+      "sha": "cd11b55bd08285e2671c0bf4b6954745c564b551a95c45a2d5be8f88865cfb89",
+      "bytes": 1377412,
+      "desc": "峡谷、水廊、花海，B版音频底座，实际漫游通过。",
+      "query": "?world=bridge"
+    },
     {
       "tag": "art-reset-world-rebirth",
       "name": "万象新生 · 三境共用作品",
@@ -273,5 +283,32 @@
     "proofRun": 49312718415,
     "physicalPhone": "NOT_RUN",
     "htmlSha256": "7d7311e3a9013b1c24250eb8e3449cbdc0acc4ef26efb5123e325494cf234686"
+  },
+  "worldRebirthII": {
+    "tag": "art-reset-world-rebirth-ii",
+    "scenes": [
+      {
+        "world": "canyon",
+        "name": "幽谷寻泉",
+        "desc": "岩壁夹道，深入谷底探泉。",
+        "query": "?world=canyon"
+      },
+      {
+        "world": "bridge",
+        "name": "烟水长廊",
+        "desc": "真实木桥与栏杆，临水漫步。",
+        "query": "?world=bridge"
+      },
+      {
+        "world": "meadow",
+        "name": "花海逐风",
+        "desc": "起伏花丘，开放漫游。",
+        "query": "?world=meadow"
+      }
+    ],
+    "proofRun": 49314261725,
+    "canyonProofRun": 49314956536,
+    "physicalPhone": "NOT_RUN",
+    "htmlSha256": "cd11b55bd08285e2671c0bf4b6954745c564b551a95c45a2d5be8f88865cfb89"
   }
 }
