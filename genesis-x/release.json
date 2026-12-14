@@ -1,8 +1,28 @@
 {
-  "stage": "WORLD REBIRTH III",
+  "stage": "WORLD REBIRTH IV",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "art-reset-world-rebirth-iv-galaxy",
+      "name": "天外奇境 · 星河漫步",
+      "run": 49328179482,
+      "archive": "archive/world-rebirth-iv-49328179482",
+      "sha": "7636456aaa8b667d2099cabf05deff648f00a632efa59e26fba7d473b1f59689",
+      "bytes": 1379936,
+      "desc": "专项修复底板闪纹后通过。",
+      "query": "?world=galaxy"
+    },
+    {
+      "tag": "art-reset-world-rebirth-iv",
+      "name": "天外奇境 · 龙宫与天空之城",
+      "run": 49328179482,
+      "archive": "archive/world-rebirth-iv-49328179482",
+      "sha": "8645f60a34cd1fa8c82c4ebbcf5ac35b319602b28bc255c13dd712d036c00873",
+      "bytes": 1379936,
+      "desc": "两个原样通过的奇幻场景。",
+      "query": "?world=dragon"
+    },
     {
       "tag": "art-reset-world-rebirth-iii",
       "name": "人间烟火 · 三境共用作品",
@@ -346,5 +366,36 @@
     "proofRun": 49318359853,
     "physicalPhone": "NOT_RUN",
     "htmlSha256": "1ebd19668731ecc0e4ae7443cd349294657b44f1ee8fc9038fd09ec1a4cbadf0"
+  },
+  "worldRebirthIV": {
+    "scenes": [
+      {
+        "world": "galaxy",
+        "name": "星河漫步",
+        "desc": "星空观景台，银河与环状行星。",
+        "tag": "art-reset-world-rebirth-iv-galaxy",
+        "query": "?world=galaxy",
+        "sha256": "7636456aaa8b667d2099cabf05deff648f00a632efa59e26fba7d473b1f59689"
+      },
+      {
+        "world": "dragon",
+        "name": "海底龙宫",
+        "desc": "幽蓝宫殿，珊瑚与鱼群。",
+        "tag": "art-reset-world-rebirth-iv",
+        "query": "?world=dragon",
+        "sha256": "8645f60a34cd1fa8c82c4ebbcf5ac35b319602b28bc255c13dd712d036c00873"
+      },
+      {
+        "world": "skycity",
+        "name": "天空之城",
+        "desc": "多层悬浮岛，云端栈道。",
+        "tag": "art-reset-world-rebirth-iv",
+        "query": "?world=skycity",
+        "sha256": "8645f60a34cd1fa8c82c4ebbcf5ac35b319602b28bc255c13dd712d036c00873"
+      }
+    ],
+    "proofRun": 49326890677,
+    "galaxyProofRun": 49327687421,
+    "physicalPhone": "NOT_RUN"
   }
 }
