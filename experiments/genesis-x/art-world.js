@@ -1,5 +1,5 @@
 // Original Yunmeng art study: fixed footprint, authored silhouette and surface detail.
-export function refinedWorld(landscape=false){
+export function refinedWorld(landscape=false,natural=false){
  const groups=new Map(),seed0=719;let seed=seed0;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const add=(m,a,b,c,na,nb,nc,uv)=>{const u=b.map((v,i)=>v-a[i]),v=c.map((x,i)=>x-a[i]),cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...cross);if(len<1e-9)return;const n=cross.map(x=>x/len);let q=groups.get(m);if(!q)groups.set(m,q={name:m,p:[],n:[],uv:[],indices:[]});for(const [i,p] of [a,b,c].entries()){q.indices.push(q.p.length/3);q.p.push(...p);q.n.push(...([na,nb,nc][i]||n));q.uv.push(...(uv?.[i]||(Math.abs(n[1])>.72?[p[0]*.55,p[2]*.55]:Math.abs(n[0])>Math.abs(n[2])?[p[2]*.55,p[1]*.55]:[p[0]*.55,p[1]*.55])))}};
@@ -34,8 +34,17 @@ export function refinedWorld(landscape=false){
  // Asymmetric pine silhouette, branched trunks, overlapping flattened crowns.
  for(const [x,z,h,lean] of [[-3.6,-2.7,2.7,-.45],[3.8,-2.8,3.1,.45],[-4.2,.4,2.5,-.35],[4.45,.45,2.15,.30],[-2.95,-4.15,2.2,.15],[1.85,-4.5,2.4,.3]]){
   const mid=[x+lean*.4,h*.52,z+.13],top=[x+lean,h*.93,z-.16];limb('wood',[x,.02,z],mid,.18,.105,12);limb('wood',mid,top,.105,.045,12);
-  for(let j=0;j<6;j++){const a=j*2.399+rand()*.35,r=.55+rand()*.38,y=h*(.48+j*.085),end=[x+lean*.5+Math.cos(a)*r,y+.16,z+Math.sin(a)*r],root=[x+lean*.45,y-.13,z];limb('wood',root,end,.055,.018,7);for(let k=0;k<3;k++){const ang=a+(k-1)*.8;ell('pine',end[0]+Math.cos(ang)*.25,end[1]+.10+k*.045,end[2]+Math.sin(ang)*.25,.45,.14,.31,10,5,.17)}}
-  ell('pine',top[0],top[1]+.05,top[2],.41,.19,.39,14,6,.15);
+  for(let j=0;j<6;j++){const a=j*2.399+rand()*.35,r=.55+rand()*.38,y=h*(.48+j*.085),end=[x+lean*.5+Math.cos(a)*r,y+.16,z+Math.sin(a)*r],root=[x+lean*.45,y-.13,z];limb('wood',root,end,.055,.018,7);
+   if(!natural){for(let k=0;k<3;k++){const ang=a+(k-1)*.8;ell('pine',end[0]+Math.cos(ang)*.25,end[1]+.10+k*.045,end[2]+Math.sin(ang)*.25,.45,.14,.31,10,5,.17)}}
+   else{const scale=.88+.14*Math.sin(x*2+z+j);
+    for(let k=0;k<5;k++){const ang=a+(k-2)*.46,rr=.17+.075*(k%2),cy=end[1]+.09+.07*Math.sin(k*1.8+j),xx=end[0]+Math.cos(ang)*rr,zz=end[2]+Math.sin(ang)*rr;
+     ell('pine',xx,cy,zz,(.26+.04*Math.sin(k+j))*scale,.095+.025*(k%2),(.19+.045*Math.cos(k*2+j))*scale,8,4,.28);
+     for(let l=0;l<7;l++){const t=ang+(l-3)*.38,ux=Math.cos(t),uz=Math.sin(t),p=[xx+ux*.17*scale,cy+.025*Math.sin(l+j),zz+uz*.15*scale],q=[p[0]+ux*(.075+.025*Math.sin(l+k)),p[1]+.055+.016*Math.cos(l+j),p[2]+uz*.09];add('pine',[p[0]-uz*.018,p[1],p[2]+ux*.018],q,[p[0]+uz*.018,p[1]+.012,p[2]-ux*.018]);}
+    }
+   }
+  }
+  if(!natural)ell('pine',top[0],top[1]+.05,top[2],.41,.19,.39,14,6,.15);
+  else for(let k=0;k<5;k++){const t=k*2.399+x;ell('pine',top[0]+.16*Math.cos(t),top[1]+.055+.04*Math.sin(k),top[2]+.16*Math.sin(t),.22,.105,.19,8,4,.25);}
  }
  // Path-side rock and flowering clusters, not uniform scatter.
  for(const [x,z] of [[-3.15,2.3],[3.6,1.7],[-3.8,-.9],[2.9,-3.4],[-1.9,-4.7],[4.6,-1.3]])for(let i=0;i<4;i++){let a=rand()*6.283,r=rand()*.53,rx=.15+rand()*.28;ell('stone',x+Math.cos(a)*r,.09,z+Math.sin(a)*r,rx,.13+rand()*.15,rx*.8,9,5,.24)}
