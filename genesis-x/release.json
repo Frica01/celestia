@@ -1,8 +1,28 @@
 {
-  "stage": "WORLD REBIRTH IV",
+  "stage": "WORLD REBIRTH V",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "art-reset-world-rebirth-v-aurora",
+      "name": "四时流转 · 极光雪夜",
+      "run": 49334472811,
+      "archive": "archive/world-rebirth-v-49334472811",
+      "sha": "39bea009a9aabc0e9bdd01fdbb685dfee12bbef375d66083bfc06ede801c765a",
+      "bytes": 1382420,
+      "desc": "极光光幕专项修复后通过。",
+      "query": "?world=aurora"
+    },
+    {
+      "tag": "art-reset-world-rebirth-v",
+      "name": "四时流转 · 桃花与麦田",
+      "run": 49334472811,
+      "archive": "archive/world-rebirth-v-49334472811",
+      "sha": "197b48bd541e2a72b752383824cf0e8299dde6bb8822ce3e37c5d6e727c8206e",
+      "bytes": 1382400,
+      "desc": "两境原样通过真实动态和漫游验收。",
+      "query": "?world=peach"
+    },
     {
       "tag": "art-reset-world-rebirth-iv-galaxy",
       "name": "天外奇境 · 星河漫步",
@@ -396,6 +416,37 @@
     ],
     "proofRun": 49326890677,
     "galaxyProofRun": 49327687421,
+    "physicalPhone": "NOT_RUN"
+  },
+  "worldRebirthV": {
+    "scenes": [
+      {
+        "world": "peach",
+        "name": "桃雨纷飞",
+        "desc": "桃林花雨，花瓣随风飘落。",
+        "tag": "art-reset-world-rebirth-v",
+        "query": "?world=peach",
+        "sha256": "197b48bd541e2a72b752383824cf0e8299dde6bb8822ce3e37c5d6e727c8206e"
+      },
+      {
+        "world": "wheat",
+        "name": "风吹麦浪",
+        "desc": "金色麦田，根部固定的连续风动。",
+        "tag": "art-reset-world-rebirth-v",
+        "query": "?world=wheat",
+        "sha256": "197b48bd541e2a72b752383824cf0e8299dde6bb8822ce3e37c5d6e727c8206e"
+      },
+      {
+        "world": "aurora",
+        "name": "极光雪夜",
+        "desc": "青紫极光流转，雪花纷飞。",
+        "tag": "art-reset-world-rebirth-v-aurora",
+        "query": "?world=aurora",
+        "sha256": "39bea009a9aabc0e9bdd01fdbb685dfee12bbef375d66083bfc06ede801c765a"
+      }
+    ],
+    "proofRun": 49333083869,
+    "auroraProofRun": 49333821916,
     "physicalPhone": "NOT_RUN"
   }
 }
