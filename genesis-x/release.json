@@ -4,6 +4,16 @@
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
     {
+      "tag": "union-control",
+      "name": "浑然一体 · 操控热修",
+      "run": 49202495753,
+      "artifact": "genesis-x-xiii-union-controls-proof",
+      "sha": "4d2a30b19f45f3e61f473e3b93b3bc9a107b2767a2fe3573d0a9f85b470dc584",
+      "bytes": 520768,
+      "desc": "推荐移动体验 · 横向旋转调转，左右及前后按屏幕方向，交互时不限于静置帧调度",
+      "query": "?shot=walk&schedule=mobile"
+    },
+    {
       "tag": "horizon-control",
       "name": "操控优先 · 归心原境热修",
       "run": 49202328429,
