@@ -1,0 +1,129 @@
+name: CELESTIA final branch and CI pruning
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/context-reset-prune.yml']
+permissions:
+  contents: write
+  actions: write
+  pages: read
+  deployments: read
+  pull-requests: read
+concurrency:
+  group: celestia-context-reset
+  cancel-in-progress: false
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Prune archived branches and obsolete Actions runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -u - <<'PY'
+          import json, os, pathlib, subprocess as sp, tempfile, re, time, concurrent.futures as cf
+          R='Frica01/celestia'
+          assert os.environ['GITHUB_REPOSITORY'].lower()==R.lower()
+          assert os.environ['GITHUB_REF']=='refs/heads/experiment/art-reset-ix'
+          current=int(os.environ['GITHUB_RUN_ID'])
+          out=pathlib.Path('prune-proof');out.mkdir(exist_ok=True)
+          def gh(*args):
+              return sp.check_output(['gh',*args],text=True,timeout=45)
+          def api(path):
+              return json.loads(gh('api',path))
+          def pages(path,key=None):
+              p=json.loads(gh('api','--paginate','--slurp',path))
+              return [v for x in p for v in (x[key] if key else x)]
+          def branches():
+              return {x['name']:x for x in pages(f'repos/{R}/branches?per_page=100')}
+          def runs():
+              return pages(f'repos/{R}/actions/runs?per_page=100','workflow_runs')
+          # Reuse already verified full archive; do not rerun restoration or source CI.
+          with tempfile.TemporaryDirectory() as d:
+              gh('release','download','archive/context-reset-49262471840','--repo',R,'--pattern','branch-manifest.json','--dir',d)
+              archived=json.loads((pathlib.Path(d)/'branch-manifest.json').read_text())['all_heads']
+          b=branches();a=runs()
+          page=api(f'repos/{R}/pages')
+          keep={'main','experiment/art-reset-ix'}
+          if page.get('source',{}):keep.add(page['source']['branch'])
+          keep|={n for n,v in b.items() if v['protected']}
+          keep|={x.get('head_branch') for x in a if x['status']!='completed'}
+          for p in pages(f'repos/{R}/pulls?state=open&per_page=100'):
+              keep.add(p['base']['ref'])
+              if (p['head'].get('repo') or {}).get('full_name','').lower()==R.lower():keep.add(p['head']['ref'])
+          # Preserve most recent successful Pages publication and one prior rollback ref.
+          deploy_refs=[];deploy_runs=set()
+          for dep in api(f'repos/{R}/deployments?environment=github-pages&per_page=20'):
+              sts=api(f'repos/{R}/deployments/{dep["id"]}/statuses?per_page=5')
+              good=next((v for v in sts if v['state']=='success'),None)
+              if not good:continue
+              ref=dep.get('ref','').removeprefix('refs/heads/')
+              if ref not in b:
+                  ref=next((n for n,v in b.items() if v['commit']['sha']==dep.get('sha') and n.startswith(('release/','preview/','stable/'))),'')
+              if ref in b and ref not in deploy_refs:
+                  deploy_refs.append(ref)
+                  if len(deploy_refs)==2:break
+              for u in [good.get('log_url',''),good.get('target_url','')]:
+                  m=re.search(r'/actions/runs/(\d+)',u or '')
+                  if m:deploy_runs.add(int(m.group(1)))
+          keep.update(deploy_refs)
+          if len(keep & b.keys())<5:
+              for n in ['stable/latest','stable/pre-convergence-main','release/genesis-x','gh-pages']:
+                  if n in b:keep.add(n);break
+          keep &= b.keys()
+          # Existing archive is authoritative. Changed or unarchived refs are not deleted.
+          candidates={n:v['commit']['sha'] for n,v in b.items() if n not in keep and archived.get(n)==v['commit']['sha']}
+          report={'initial_branches':len(b),'initial_runs':len(a),'kept_branches':sorted(keep),'branch_candidates':len(candidates),'unarchived_or_changed':[n for n in b if n not in keep and n not in candidates],'deleted_branches':[],'deleted_ci':[],'errors':[]}
+          def save():
+              (out/'report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
+          save()
+          def push(rows):
+              args=['git','push','--atomic']+['--force-with-lease=refs/heads/'+n+':'+sha for n,sha in rows]+['origin']+[':refs/heads/'+n for n,sha in rows]
+              p=sp.run(args,capture_output=True,text=True,timeout=60)
+              if p.returncode==0:report['deleted_branches'] += [n for n,_ in rows]
+              elif len(rows)>1:
+                  mid=len(rows)//2;push(rows[:mid]);push(rows[mid:])
+              else:report['errors'].append({'branch':rows[0][0],'error':p.stderr[-500:]})
+              save()
+          items=list(candidates.items())
+          for i in range(0,len(items),25):push(items[i:i+25])
+          # Retain only active/recent publication, current project evidence not yet
+          # migrated, cleanup and migration proofs. Other history is authorized for deletion.
+          retain={current,49262471840,49262915304,49260059888,49237095125,49245209683,49247757373}
+          retain|=deploy_runs
+          for ref in deploy_refs:
+              matching=[x for x in a if x.get('head_branch')==ref and x['status']=='completed' and x['conclusion']=='success' and re.search(r'pages|deploy|publish|release',x.get('name','')+' '+x.get('path',''),re.I)]
+              if matching:retain.add(matching[0]['id'])
+          # Keep the current and previous successful main run; preserve any running job.
+          retain|={x['id'] for x in [v for v in a if v.get('head_branch')=='main' and v['status']=='completed' and v['conclusion']=='success'][:2]}
+          retain|={x['id'] for x in a if x['status']!='completed'}
+          report['kept_ci']=sorted(retain)
+          ids=[x['id'] for x in reversed(a) if x['status']=='completed' and x['id'] not in retain]
+          report['ci_candidates']=len(ids);save()
+          # GitHub secondary rate limits apply; cap this pass and stop on rate-limit.
+          deadline=time.monotonic()+420
+          for i,ident in enumerate(ids[:450]):
+              if time.monotonic()>deadline:break
+              p=sp.run(['gh','api','-X','DELETE',f'repos/{R}/actions/runs/{ident}'],capture_output=True,text=True,timeout=25)
+              if p.returncode==0:report['deleted_ci'].append(ident)
+              else:
+                  report['errors'].append({'ci':ident,'error':p.stderr[-500:]})
+                  if re.search(r'rate.limit|HTTP 429|secondary rate',p.stderr,re.I):save();break
+              if i%10==0:save();print('pruned CI',len(report['deleted_ci']),flush=True)
+              time.sleep(.85)
+          report['remaining_branches']=sorted(branches())
+          report['remaining_run_count']=api(f'repos/{R}/actions/runs?per_page=1')['total_count']
+          save()
+          print(json.dumps({k:v for k,v in report.items() if k not in ('deleted_branches','deleted_ci')},indent=2),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: context-reset-prune-proof
+          path: prune-proof/
+          if-no-files-found: warn
