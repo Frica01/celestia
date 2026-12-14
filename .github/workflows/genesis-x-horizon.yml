@@ -1,7 +1,7 @@
-name: CELESTIA · GENESIS XIV playable audio gate and delivery compression
+name: CELESTIA · GENESIS XV original rig exact sole optimization
 on:
   push:
-    branches: [experiment/genesis-x-xiv-playable-fix]
+    branches: [experiment/genesis-x-xv-rig]
 permissions:
   contents: read
   actions: read
@@ -19,20 +19,20 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: genesis-x-xii-player-proof
+          name: genesis-x-xiv-playable-fix-proof
           path: genesis-x-xi-horizon-output
-          run-id: '49201179745'
+          run-id: '49203906755'
           github-token: ${{ github.token }}
       - run: |
           git diff --exit-code 5c575836fe6af059aeeac5211484fd47160b54a9 HEAD -- . ':!experiments/genesis-x/**' ':!.github/workflows/**'
           npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
           node experiments/genesis-x/prepare-playable-xiii.mjs
-          rm -f genesis-x-xi-horizon-output/{source,pbr,walk}.png genesis-x-xi-horizon-output/{report,size}.json
+          rm -f genesis-x-xi-horizon-output/{source,pbr,walk}.png genesis-x-xi-horizon-output/{report,size,audio-pcm}.json
       - run: node experiments/genesis-x/build-horizon-xi.mjs
       - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
       - run: node experiments/genesis-x/test-horizon-xi.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: genesis-x-xiv-playable-fix-proof
+          name: genesis-x-xv-rig-proof
           path: genesis-x-xi-horizon-output/
