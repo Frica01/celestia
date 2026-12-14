@@ -1,7 +1,7 @@
-name: CELESTIA · GENESIS X VI craft micro lab
+name: CELESTIA · GENESIS X VII pack micro lab
 on:
   push:
-    branches: [experiment/genesis-x-vi-craft]
+    branches: [experiment/genesis-x-vii-pack]
 permissions:
   contents: read
 jobs:
@@ -22,12 +22,13 @@ jobs:
       - run: |
           node --input-type=module -e "import {refinedWorld} from './experiments/genesis-x/art-world.js';import assert from 'node:assert/strict';const old=refinedWorld(),a=refinedWorld(true);const n=a.reduce((s,m)=>s+m.indices.length/3,0);assert.equal(old.reduce((s,m)=>s+m.indices.length/3,0),37946);assert(n>37946&&n<=65000);for(const m of a){if(m.name!=='mountain')assert.deepEqual(m,old.find(x=>x.name===m.name));}assert(a.length<=11);for(const m of a){assert(m.p.every(Number.isFinite)&&m.n.every(Number.isFinite)&&m.uv.every(Number.isFinite));assert.equal(m.p.length,m.n.length);assert.equal(m.uv.length,m.p.length/3*2);assert(m.indices.every(i=>i>=0&&i<m.p.length/3));}console.log({triangles:n,batches:a.length})"
           node --input-type=module -e "import {refinedWorld} from './experiments/genesis-x/art-world.js';import assert from 'node:assert/strict';const a=refinedWorld(true,false),b=refinedWorld(true,true);const count=x=>x.reduce((n,m)=>n+m.indices.length/3,0);assert.equal(count(a),47276);assert(count(b)>=47276&&count(b)<=65000);assert.equal(a.length,b.length);for(const m of b){if(m.name!=='pine')assert.deepEqual(m,a.find(x=>x.name===m.name));assert(m.p.every(Number.isFinite)&&m.n.every(Number.isFinite)&&m.uv.every(Number.isFinite));assert.equal(m.p.length,m.n.length);assert.equal(m.uv.length,m.p.length/3*2);assert(m.indices.every(i=>i>=0&&i<m.p.length/3));}console.log({legacy:count(a),natural:count(b),batches:b.length})"
-          node experiments/genesis-x/build-craft.mjs
-          node --input-type=module -e "import fs from 'node:fs';import assert from 'node:assert/strict';assert(JSON.parse(fs.readFileSync('genesis-x-craft-output/size.json')).three.bytes<=600000)"
+          node experiments/genesis-x/proof-pack.mjs
+          node experiments/genesis-x/build-vii-pack.mjs
+          node --input-type=module -e "import fs from 'node:fs';import assert from 'node:assert/strict';assert(JSON.parse(fs.readFileSync('genesis-x-vii-pack-output/size.json')).three.bytes<=600000)"
       - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
-      - run: node experiments/genesis-x/test-craft.mjs
+      - run: node experiments/genesis-x/test-vii-pack.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: genesis-x-craft-proof
-          path: genesis-x-craft-output/
+          name: genesis-x-vii-pack-proof
+          path: genesis-x-vii-pack-output/

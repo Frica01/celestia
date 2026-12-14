@@ -1,0 +1,2 @@
+// Exact float32 attribute tuple deduplication, preserving triangle order, UV seams and hard normals.
+export function packExact(q){const p=[],n=[],uv=[],indices=[],seen=new Map();const f=new Float32Array(8),bits=new Uint32Array(f.buffer);for(const i of q.indices){f.set([...q.p.slice(i*3,i*3+3),...q.n.slice(i*3,i*3+3),...q.uv.slice(i*2,i*2+2)]);const key=Array.from(bits).join(',');let j=seen.get(key);if(j===undefined){j=p.length/3;seen.set(key,j);p.push(...f.slice(0,3));n.push(...f.slice(3,6));uv.push(...f.slice(6,8))}indices.push(j)}return {p,n,uv,indices}}
