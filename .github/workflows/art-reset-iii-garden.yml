@@ -13,7 +13,6 @@ on:
       - 'experiments/genesis-x/rig-xiii.js'
 permissions:
   contents: read
-  actions: read
 jobs:
   garden:
     runs-on: ubuntu-latest
@@ -25,30 +24,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/download-artifact@v4
-        with:
-          name: art-reset-i-scan-proof
-          path: verified-rock
-          run-id: '49209817632'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: art-reset-ii-fern-proof
-          path: verified-fern
-          run-id: '49216914203'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: art-reset-ii-pavilion-proof
-          path: verified-pavilion
-          run-id: '49216914203'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: art-reset-i-startup-proof
-          path: verified-avatar
-          run-id: '49209319543'
-          github-token: ${{ github.token }}
+      - name: Restore pinned durable CC0 and avatar archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p vault
+          gh release download archive/asset-vault-49262915304 --repo "$GITHUB_REPOSITORY" --dir vault --pattern rock.zip --pattern fern.zip --pattern pavilion.zip --pattern avatar.zip
+          cat > vault/BUILD-SHA256SUMS <<'EOF'
+          6d02038b2895195a8293da1e27b54401e3f88fc41ba2444ee7a89b15af7fc4c9  rock.zip
+          ca77e2c2f53121efc7775d1826fa4ca0348b9c176d942a73736d4770f6455eb7  fern.zip
+          5ee40399c05821aadfc3818036e1fb7286a0bffd11eba1b6244eea6139b4c1eb  pavilion.zip
+          b11ea722e0693bfbe8b8a16f9f59d84d0608cd583324555cb0955a2a30368634  avatar.zip
+          EOF
+          (cd vault; sha256sum -c BUILD-SHA256SUMS)
+          python3 - <<'PY'
+          import pathlib,zipfile
+          for n in ['rock','fern','pavilion','avatar']:
+              with zipfile.ZipFile('vault/'+n+'.zip') as z:
+                  assert z.testzip() is None
+                  for info in z.infolist():
+                      p=pathlib.PurePosixPath(info.filename)
+                      assert not p.is_absolute() and '..' not in p.parts
+                  z.extractall('verified-'+n)
+          PY
       - run: |
           python3 -m pip install --user numpy pillow
           python3 experiments/genesis-x/pack-art-reset-iii.py
