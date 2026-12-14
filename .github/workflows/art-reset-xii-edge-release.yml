@@ -1,0 +1,118 @@
+name: CELESTIA XII exact edge gate and rolling preview
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/art-reset-xii-edge-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: celestia-preview-staging
+  cancel-in-progress: false
+jobs:
+  edge-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify original XII bytes and missing edge gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p xii-original
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16744676617/zip" > xii-original/proof.zip
+          echo 'ba576ffeeb1af28a3650b23cf40739e5e7d3122e568ad9aa49071a1cc4e76469  xii-original/proof.zip' | sha256sum -c -
+          unzip -q xii-original/proof.zip roam.html -d xii-original
+          echo '3852bef389d3ae5661af0b4eb7e6a88f8b84d808167477dece038dc828753f66  xii-original/roam.html' | sha256sum -c -
+          npm install --no-save --no-package-lock playwright@1.51.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-art-reset-xii-edge.mjs
+      - name: Archive exact evidence and stage only if all gates pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="archive/art-reset-xii-roam-$GITHUB_RUN_ID"
+          gh release create "$tag" xii-original/proof.zip xii-boundary-output/report.json xii-boundary-output/edge.png --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'XII front court exact movement evidence' --notes 'Original XII proof and four boundary supplemental test; preserve XI corridor as original bytes.' --prerelease --latest=false
+          mkdir -p restored
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir restored
+          cmp xii-original/proof.zip restored/proof.zip
+          cmp xii-boundary-output/report.json restored/report.json
+          cmp xii-boundary-output/edge.png restored/edge.png
+          export ARCHIVE_TAG="$tag"
+          git fetch origin refs/heads/preview/peach-art-i
+          git worktree add --detach /tmp/celestia-preview FETCH_HEAD
+          python3 - <<'PY'
+          import pathlib,hashlib,json,zipfile,os,re,html
+          root=pathlib.Path('/tmp/celestia-preview/genesis-x')
+          p=root/'release.json';m=json.loads(p.read_bytes())
+          assert m['stage']=='ART RESET XI FINAL','do not overwrite newer preview'
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          for i in m['items']:
+              b=(root/i['tag']/'index.html').read_bytes()
+              assert h(b)==i['sha'] and len(b)==i['bytes']
+          proof=json.loads(pathlib.Path('xii-boundary-output/report.json').read_bytes())
+          assert proof['status']=='pass' and len(proof['edges'])==4
+          assert {(x['axis'],x['goal']) for x in proof['edges']}=={('x',0),('x',1.85),('z',2.2),('z',5.4)}
+          assert all(x['maxJump']<=.15 and x['supportError']<=1e-5 for x in proof['edges'])
+          with zipfile.ZipFile('xii-original/proof.zip') as z:
+              old=json.loads(z.read('report.json'))
+              assert old['tracks']['roam']['status']=='pass'
+              b=z.read('roam.html')
+          assert h(b)=='3852bef389d3ae5661af0b4eb7e6a88f8b84d808167477dece038dc828753f66' and len(b)==1373444 and len(b)<=1430000
+          item=next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')
+          assert item['sha']=='2f791b959b6683de460fb1c4eba7003719c81a56da3abc918c3bcdcb5d247e9b'
+          corridor=dict(item);corridor.update({'tag':'art-reset-xi-corridor','name':'生机盎然 · 原有声进亭通道'})
+          dst=root/corridor['tag'];dst.mkdir();(dst/'index.html').write_bytes((root/item['tag']/'index.html').read_bytes())
+          (root/item['tag']/'index.html').write_bytes(b)
+          item.update({'run':int(os.environ['GITHUB_RUN_ID']),'archive':os.environ['ARCHIVE_TAG'],'sha':h(b),'bytes':len(b),'name':'山水有情 · 前庭漫游','desc':'左下浮动摇杆、双轴前庭移动、镜头跟随、原声景和静置休眠；安全区有限，原进亭通道单独保留。','query':'?repair=1&stoneHarmony=1&floorCache=1&roam=1'})
+          m['items'].insert(1,corridor);m['stage']='ART RESET XII FRONT COURT'
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          idx=root/'index.html';s=idx.read_text()
+          def card(i):return '<a class="item" href="'+i['tag']+'/index.html'+html.escape(i['query'])+'"><strong>'+html.escape(i['name'])+'</strong>'+html.escape(i['desc'])+'<br><small>'+str(round(i['bytes']/1e6,3))+' MB · 独立测试</small></a>'
+          s,n=re.subn(r'<a class="item" href="art-reset-ix-garden/index\.html\?[^"]*">.*?</a>',lambda _:card(item)+card(corridor),s,count=1,flags=re.S)
+          assert n==1
+          idx.write_text(s.replace('CELESTIA · ART RESET XI FINAL','CELESTIA · ART RESET XII'))
+          pathlib.Path('xii-boundary-output/staged.json').write_text(json.dumps({'archive':os.environ['ARCHIVE_TAG'],'sha256':h(b),'bytes':len(b),'items':len(m['items'])}))
+          PY
+          cd /tmp/celestia-preview
+          git add genesis-x
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ART RESET XII: bounded front-court roaming; preserve exact XI corridor'
+          git push origin HEAD:refs/heads/preview/peach-art-i
+      - name: Verify public manifest and every published prototype byte
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          expected='3852bef389d3ae5661af0b4eb7e6a88f8b84d808167477dece038dc828753f66'
+          def get(p):
+              with urllib.request.urlopen(urllib.request.Request(base+p,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA XII public gate'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  m=json.loads(get('release.json'));assert m['stage']=='ART RESET XII FRONT COURT'
+                  rows=[]
+                  for i in m['items']:
+                      b=get(i['tag']+'/index.html');h=hashlib.sha256(b).hexdigest()
+                      assert len(b)==i['bytes'] and h==i['sha'],i['tag'];rows.append({'tag':i['tag'],'sha256':h,'bytes':len(b)})
+                  b=get('art-reset-ix-garden/index.html?repair=1&stoneHarmony=1&floorCache=1&roam=1')
+                  assert hashlib.sha256(b).hexdigest()==expected and b'roam=1' in get('')
+                  pathlib.Path('xii-boundary-output/public.json').write_text(json.dumps({'passed':True,'rows':rows,'fixed_sha256':expected},indent=2))
+                  print('Verified',len(rows),'public files');break
+              except Exception as e:
+                  print(e,flush=True)
+                  if attempt==11:raise
+                  time.sleep(12)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-xii-edge-release-proof
+          path: xii-boundary-output/
+          if-no-files-found: warn
