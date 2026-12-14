@@ -7,7 +7,7 @@ try{
  await page.route('**/*',r=>{const u=new URL(r.request().url());return u.hostname==='127.0.0.1'||['data:','blob:'].includes(u.protocol)?r.continue():r.abort()});
  await page.goto('http://127.0.0.1:'+server.address().port+'/?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1&wide=1&verifyRoam=1');await page.waitForFunction(()=>window.lab?.ready(),null,{timeout:60000});
  const state=()=>page.evaluate(()=>({free:lab.stats().free,audio:lab.audioState(),pcm:lab.pcm(),draws:lab.stats().draws,yaw:lab.stats().yaw}));
- if(!(await state()).audio.enabled)await page.locator('#gardenSound').tap();
+ const initial=await state();if(initial.audio.state!=='running'||!initial.audio.enabled)await page.locator('#gardenSound').tap();
  await page.waitForFunction(()=>lab.audioState().state==='running'&&lab.audioState().enabled&&lab.pcm().some(v=>Math.abs(v)>1e-6),null,{timeout:30000});
  report.start=await state();const box=await page.locator('#gardenStick').boundingBox(),x=box.x+box.width*.5,y=box.y+box.height*.5,d=await page.context().newCDPSession(page),yaw=report.start.yaw;
  const touch=(type,pts)=>d.send('Input.dispatchTouchEvent',{type,touchPoints:pts});
