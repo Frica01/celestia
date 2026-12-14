@@ -42,6 +42,16 @@
       "bytes": 519435,
       "desc": "可选移动调度，静置30/交互60帧上限",
       "query": "?shot=walk&schedule=mobile"
+    },
+    {
+      "tag": "horizon",
+      "name": "归心原境 · 原云梦台迁移查看器",
+      "run": 49199352742,
+      "artifact": "genesis-x-xi-horizon-proof",
+      "sha": "fd6b6ace8ee1676de30018d670498376525ceec8f38685acc3cbfb76c1b7b7ed",
+      "bytes": 596013,
+      "desc": "原场景真实网格 · 静态观察 · 17材质29绘制调用 · 非完整游戏",
+      "query": "?look=pbr"
     }
   ]
 }
