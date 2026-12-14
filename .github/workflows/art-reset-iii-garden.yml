@@ -2,6 +2,15 @@ name: CELESTIA · ART RESET IX FINAL output cull stone lab
 on:
   push:
     branches: [experiment/art-reset-ix]
+    paths:
+      - 'experiments/genesis-x/art-reset-iii-garden.js'
+      - 'experiments/genesis-x/art-reset-v-entry.js'
+      - 'experiments/genesis-x/test-art-reset-ix.mjs'
+      - 'experiments/genesis-x/pack-art-reset-iii.py'
+      - 'experiments/genesis-x/pack-art-reset-v-avatar.py'
+      - 'experiments/genesis-x/build-art-reset-iii.mjs'
+      - 'experiments/genesis-x/fence-xvi.js'
+      - 'experiments/genesis-x/rig-xiii.js'
 permissions:
   contents: read
   actions: read
