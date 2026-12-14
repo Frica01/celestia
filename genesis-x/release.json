@@ -1,8 +1,18 @@
 {
-  "stage": "COLD INPUT I",
+  "stage": "WORLD REBIRTH I",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "art-reset-world-rebirth",
+      "name": "万象新生 · 三境共用作品",
+      "run": 49313219741,
+      "archive": "archive/world-rebirth-49313219741",
+      "sha": "7d7311e3a9013b1c24250eb8e3449cbdc0acc4ef26efb5123e325494cf234686",
+      "bytes": 1377176,
+      "desc": "新三境创作样板，B版音频底座，真实触控与声音通过。",
+      "query": "?world=cloud"
+    },
     {
       "tag": "art-reset-ix-garden",
       "name": "首触无感 B · Worker 音频",
@@ -237,5 +247,31 @@
     "candidateTag": "art-reset-ix-garden",
     "proofRun": 49309484927,
     "physicalPhone": "NOT_RUN"
+  },
+  "worldRebirth": {
+    "tag": "art-reset-world-rebirth",
+    "scenes": [
+      {
+        "world": "snow",
+        "name": "松间听雪",
+        "desc": "雪山与松径，雪色庭台。",
+        "query": "?world=snow"
+      },
+      {
+        "world": "cloud",
+        "name": "云海仙踪",
+        "desc": "暖阳悬岛，云海远景。",
+        "query": "?world=cloud"
+      },
+      {
+        "world": "moon",
+        "name": "月下荷语",
+        "desc": "月夜荷塘，暖灯照径。",
+        "query": "?world=moon"
+      }
+    ],
+    "proofRun": 49312718415,
+    "physicalPhone": "NOT_RUN",
+    "htmlSha256": "7d7311e3a9013b1c24250eb8e3449cbdc0acc4ef26efb5123e325494cf234686"
   }
 }
