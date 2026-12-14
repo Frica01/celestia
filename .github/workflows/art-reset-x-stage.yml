@@ -1,0 +1,70 @@
+name: CELESTIA X verified preview source staging
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/art-reset-x-stage.yml']
+permissions:
+  contents: write
+concurrency:
+  group: celestia-preview-staging
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Stage exact IX HTML in existing preview ref, preserve all existing pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p archive staging-proof
+          gh release download archive/asset-vault-49262915304 --repo "$GITHUB_REPOSITORY" --pattern ix-final-proof.zip --dir archive
+          echo 'f21486bcbc453c85330f88d4dd515b8e143b2180006d14b6abf481739379114e  archive/ix-final-proof.zip' | sha256sum -c -
+          git fetch origin refs/heads/preview/peach-art-i
+          old=$(git rev-parse FETCH_HEAD)
+          git worktree add --detach /tmp/celestia-preview "$old"
+          python3 - <<'PY'
+          import pathlib,hashlib,zipfile,json,html
+          root=pathlib.Path('/tmp/celestia-preview')
+          base=root/'genesis-x'
+          manifest=base/'release.json'
+          m=json.loads(manifest.read_bytes())
+          for item in m['items']:
+              raw=(base/item['tag']/'index.html').read_bytes()
+              assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha'],item['tag']
+          with zipfile.ZipFile('archive/ix-final-proof.zip') as z:
+              raw=z.read('three.html')
+          h=hashlib.sha256(raw).hexdigest()
+          assert h=='b7b3ac24c2226f4426680ac5e9c822af644d6d3e74b608a9e5b92a5d71eae2e5' and len(raw)==1363340 and len(raw)<=1430000
+          tag='art-reset-ix-garden'
+          assert not any(i['tag']==tag for i in m['items'])
+          p=base/tag/'index.html'
+          p.parent.mkdir()
+          p.write_bytes(raw)
+          item={'tag':tag,'name':'万木归一 · 成熟庭院与实体坡面','run':49260059888,'archive':'archive/asset-vault-49262915304','sha':h,'bytes':len(raw),'desc':'独立精品庭院样板：真实成熟凉亭、岩石、蕨类、实体坡面与角色通行。拖动、双指缩放，W 键通行；手机移动及声音未合流。','query':'?repair=1&stoneHarmony=1'}
+          m['items'].insert(0,item)
+          m['stage']='ART RESET IX'
+          manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          index=base/'index.html'
+          text=index.read_text()
+          old='<a class="item" href="art-reset-rock/index.html?batch=instanced">'
+          assert text.count(old)==1
+          card='<a class="item" href="'+tag+'/index.html?repair=1&amp;stoneHarmony=1"><strong>'+html.escape(item['name'])+'</strong>'+html.escape(item['desc'])+'<br><small>1.363 MB · 原画质 · 独立验收样板</small></a>'
+          index.write_text(text.replace('CELESTIA · ART RESET II','CELESTIA · ART RESET IX').replace(old,card+old))
+          pathlib.Path('staging-proof/staged.json').write_text(json.dumps({'old_items':len(m['items'])-1,'new_items':len(m['items']),'new_sha256':h,'bytes':len(raw),'status':'source staged; Pages publication separate'},indent=2))
+          PY
+          cd /tmp/celestia-preview
+          git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-ix-garden/index.html
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ART RESET IX: stage exact accepted standalone courtyard'
+          git push origin HEAD:refs/heads/preview/peach-art-i
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/staging-proof/preview-commit.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-x-stage-proof
+          path: staging-proof/
+          if-no-files-found: warn
