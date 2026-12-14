@@ -1,7 +1,7 @@
-name: CELESTIA · GENESIS XV original rig exact sole optimization
+name: CELESTIA · GENESIS XVI playable cold input and bounded queue
 on:
   push:
-    branches: [experiment/genesis-x-xv-rig]
+    branches: [experiment/genesis-x-xvi-playable-queue]
 permissions:
   contents: read
   actions: read
@@ -19,9 +19,9 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: genesis-x-xiv-playable-fix-proof
+          name: genesis-x-xv-rig-proof
           path: genesis-x-xi-horizon-output
-          run-id: '49203906755'
+          run-id: '49204709484'
           github-token: ${{ github.token }}
       - run: |
           git diff --exit-code 5c575836fe6af059aeeac5211484fd47160b54a9 HEAD -- . ':!experiments/genesis-x/**' ':!.github/workflows/**'
@@ -34,5 +34,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: genesis-x-xv-rig-proof
+          name: genesis-x-xvi-playable-queue-proof
           path: genesis-x-xi-horizon-output/
