@@ -4,6 +4,7 @@ on:
     branches: [preview/peach-art-i]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -483,6 +484,51 @@ jobs:
               if name not in passage_changed: assert p.read_bytes()==passage_prior(name),name
           print(json.dumps({'passage_candidate':passage_candidate,'files':61,'changed_existing':27,'added':1,'unchanged':33,'resource_locks':16,'source_artifact_identical':True}))
           PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: genesis-x-ix-maps-proof
+          path: _genesis_verified/maps
+          run-id: '49196522341'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: genesis-x-ix-static-proof
+          path: _genesis_verified/static
+          run-id: '49196526196'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: genesis-x-ix-schedule-proof
+          path: _genesis_verified/schedule
+          run-id: '49196530188'
+          github-token: ${{ github.token }}
+      - name: Add only verified Genesis X preview bytes
+        run: |
+          python3 - <<'PY'
+          import pathlib,hashlib,json
+          root=pathlib.Path.cwd()
+          out=root/'_site'
+          before={p.relative_to(out).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in out.rglob('*') if p.is_file()}
+          manifest=json.loads((root/'genesis-x/release.json').read_bytes())
+          dst=out/'genesis-x'
+          assert not dst.exists()
+          dst.mkdir()
+          for n in ['index.html','release.json']:
+              (dst/n).write_bytes((root/'genesis-x'/n).read_bytes())
+          for item in manifest['items']:
+              folder=root/'_genesis_verified'/item['tag']
+              data=(folder/'three.html').read_bytes()
+              assert len(data)==item['bytes'] and len(data)<=600000
+              assert hashlib.sha256(data).hexdigest()==item['sha']
+              assert json.loads((folder/'report.json').read_bytes())['result']=='pass'
+              target=dst/item['tag']/'index.html'
+              target.parent.mkdir()
+              target.write_bytes(data)
+          assert all(hashlib.sha256((out/n).read_bytes()).hexdigest()==h for n,h in before.items())
+          after={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
+          assert after-set(before)=={'genesis-x/index.html','genesis-x/release.json'}|{'genesis-x/'+x['tag']+'/index.html' for x in manifest['items']}
+          print('Preserved all existing published files; appended five preview files.')
+          PY
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
@@ -595,6 +641,31 @@ jobs:
               if ok: break
               if time.monotonic()>=deadline: raise SystemExit('Public bytes still differ from accepted publication source')
               time.sleep(30)
+          PY
+      - name: Verify independent Genesis test entry and actual HTML hashes
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib,time,urllib.request
+          root=pathlib.Path.cwd()
+          m=json.loads((root/'genesis-x/release.json').read_bytes())
+          base='https://frica01.github.io/celestia/genesis-x/'
+          expected={'':hashlib.sha256((root/'genesis-x/index.html').read_bytes()).hexdigest(),'release.json':hashlib.sha256((root/'genesis-x/release.json').read_bytes()).hexdigest()}
+          expected.update({x['tag']+'/index.html':x['sha'] for x in m['items']})
+          attempts=[]
+          for i in range(6):
+              rows=[]
+              for p,h in expected.items():
+                  try:
+                      req=urllib.request.Request(base+p,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA-Genesis-Test/1'})
+                      with urllib.request.urlopen(req,timeout=12) as res:
+                          raw=res.read();sha=hashlib.sha256(raw).hexdigest();row={'url':base+p,'status':res.status,'sha256':sha,'expected':h,'ok':res.status==200 and sha==h}
+                  except Exception as e: row={'url':base+p,'ok':False,'error':str(e)}
+                  rows.append(row)
+              attempts.append(rows)
+              pathlib.Path('evidence-public/genesis-x.json').write_text(json.dumps(attempts,indent=2))
+              if all(r['ok'] for r in rows): break
+              if i==5: raise SystemExit('Genesis public bytes not verified')
+              time.sleep(15)
           PY
       - uses: actions/upload-artifact@v4
         if: always()

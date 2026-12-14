@@ -1,0 +1,2 @@
+# Genesis X isolated test publication
+Only add three already verified offline artifact HTMLs and an index/manifest, not modify original six-world files. Reuse existing approved Pages packaging and verify all original files plus exact new public bytes. Source publisher branch unchanged outside workflow and genesis-x directory. Main untouched. No repeat of historical GPU tests. The existing automatic Pages branch build may temporarily publish source-only index before custom packaging completes; do not call entry verified until public gate passes.

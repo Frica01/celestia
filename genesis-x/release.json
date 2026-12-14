@@ -1,0 +1,37 @@
+{
+  "stage": "GENESIS X X",
+  "scope": "isolated test prototypes; not production six worlds",
+  "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
+  "items": [
+    {
+      "tag": "maps",
+      "name": "天工自运 · 材质生成",
+      "run": 49196522341,
+      "artifact": "genesis-x-ix-maps-proof",
+      "sha": "dae83cd354d68a48c556894c8ef92f137a012c2a49c34a887a47b1fdb989daca",
+      "bytes": 519153,
+      "desc": "跳过未使用材质；建议先体验",
+      "query": "?shot=walk"
+    },
+    {
+      "tag": "static",
+      "name": "静若止水 · 静态缓存",
+      "run": 49196526196,
+      "artifact": "genesis-x-ix-static-proof",
+      "sha": "b4ede488df2c93ecaa55e997ff47a74b493618b0c131c49701e6952d91f441cb",
+      "bytes": 518992,
+      "desc": "动态水面正常渲染；静止模式可测试缓存",
+      "query": "?shot=walk"
+    },
+    {
+      "tag": "schedule",
+      "name": "行云流水 · 帧调度",
+      "run": 49196530188,
+      "artifact": "genesis-x-ix-schedule-proof",
+      "sha": "f6ed33adcfa8fee8a379fca8ad87cff226e95b3430c1afa3db87b4dcbb6a66fc",
+      "bytes": 519435,
+      "desc": "可选移动调度，静置30/交互60帧上限",
+      "query": "?shot=walk&schedule=mobile"
+    }
+  ]
+}
