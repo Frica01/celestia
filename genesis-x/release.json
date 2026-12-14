@@ -1,8 +1,38 @@
 {
-  "stage": "GENESIS X XIV",
+  "stage": "GENESIS X XVI",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "playable-queue",
+      "name": "行云无痕 · 原角色首触优化",
+      "run": 49205327405,
+      "artifact": "genesis-x-xvi-playable-queue-proof",
+      "sha": "57fe52ece510de33daa5225900a7c6a018a16e7e83856aba5a4cf405b377452b",
+      "bytes": 282913,
+      "desc": "推荐 · 保持全分辨率，最多1个GPU待完成帧，原骨骼及自然声景保留；手机待真人复验",
+      "query": "?look=source&queue=bounded"
+    },
+    {
+      "tag": "queue",
+      "name": "行云无痕 · 光影样板队列优化",
+      "run": 49205244112,
+      "artifact": "genesis-x-xvi-queue-proof",
+      "sha": "8bed9207aa70afd498e989a9ee3dabc623e36c1dabe5c9d818b1a192a64ea8c2",
+      "bytes": 522988,
+      "desc": "解析散射＋GPU队列限制；首触改善但软件长帧仍明显",
+      "query": "?shot=walk&schedule=mobile&scatter=analytic&interaction=fixed&queue=bounded"
+    },
+    {
+      "tag": "scatter",
+      "name": "化繁为简 · 解析光影对照",
+      "run": 49204627123,
+      "artifact": "genesis-x-xv-scatter-proof",
+      "sha": "97e659cae0fd40bcf46badcf7f3c667a811067587dad374927539620256178fe",
+      "bytes": 521733,
+      "desc": "完整分辨率，解析散射，减少光影计算；首触延迟尚未解决",
+      "query": "?shot=walk&schedule=mobile&scatter=analytic&interaction=fixed"
+    },
     {
       "tag": "playable",
       "name": "万物苏生 · 原角色可玩云梦台",
