@@ -1,17 +1,17 @@
 {
-  "stage": "ART RESET XIII LANDSCAPE",
+  "stage": "ART RESET XIII FINAL",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
     {
       "tag": "art-reset-ix-garden",
-      "name": "锦绣山河 · 碧水庭院",
-      "run": 49290487066,
-      "archive": "archive/art-reset-xiii-landscape-49290487066",
-      "sha": "fa359b8b50cf79a05b699bfa6c296552feeaf7e7fd6ee75666c980cacf4b3c77",
-      "bytes": 1384396,
-      "desc": "静态水纹、浮动摇杆、前庭安全区、原声景及静置休眠；可切换独立草地材质对照。方块乔木不启用。",
-      "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=water"
+      "name": "锦绣山河 · 芳草碧水",
+      "run": 49292477930,
+      "archive": "archive/art-reset-xiii-final-49292477930",
+      "sha": "fb191cd3ab4666d6d0d2ae76e9eaa65b5159a0df91f2c1dddfc61379f98bbe96",
+      "bytes": 1374292,
+      "desc": "组合草地与静态水纹、浮动摇杆、前庭安全区、原声景及静置休眠；东侧扩展仅作独立试验。",
+      "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape"
     },
     {
       "tag": "art-reset-xi-corridor",
