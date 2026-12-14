@@ -1,0 +1,83 @@
+name: CELESTIA WORLD REBIRTH III lived-in worlds
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/world-rebirth-iii.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore durable assets and accepted X proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p vault xproof xi-tree xi-baseline
+          gh release download archive/asset-vault-49262915304 --repo "$GITHUB_REPOSITORY" --dir vault --pattern rock.zip --pattern fern.zip --pattern pavilion.zip --pattern avatar.zip
+          cat > vault/SHA256SUMS <<'EOF'
+          6d02038b2895195a8293da1e27b54401e3f88fc41ba2444ee7a89b15af7fc4c9  rock.zip
+          ca77e2c2f53121efc7775d1826fa4ca0348b9c176d942a73736d4770f6455eb7  fern.zip
+          5ee40399c05821aadfc3818036e1fb7286a0bffd11eba1b6244eea6139b4c1eb  pavilion.zip
+          b11ea722e0693bfbe8b8a16f9f59d84d0608cd583324555cb0955a2a30368634  avatar.zip
+          EOF
+          (cd vault; sha256sum -c SHA256SUMS)
+          for n in rock fern pavilion avatar; do unzip -q "vault/$n.zip" -d "verified-$n"; done
+          python3 -m pip install --user numpy pillow
+          python3 experiments/genesis-x/pack-art-reset-iii.py
+          python3 experiments/genesis-x/pack-art-reset-v-avatar.py
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
+          node experiments/genesis-x/build-world-rebirth-iii.mjs
+      - name: Enforce exact standalone budget and hash
+        run: |
+          python3 - <<'PY'
+          import pathlib,hashlib,json
+          p=pathlib.Path('world-rebirth-iii-output/art.html');b=p.read_bytes()
+          assert len(b)<=1430000,(len(b),'HTML budget')
+          print(json.dumps({'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-rebirth-iii-candidate
+          path: world-rebirth-iii-output/
+          if-no-files-found: error
+  scene:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        world: [village, farm, market]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: world-rebirth-iii-candidate
+          path: world-rebirth-iii-output
+      - name: Compact playable scene gate
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock playwright@1.51.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          node experiments/genesis-x/test-world-rebirth-iii.mjs "${{ matrix.world }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-rebirth-iii-${{ matrix.world }}-proof
+          path: world-rebirth-iii-output/
+          if-no-files-found: warn
