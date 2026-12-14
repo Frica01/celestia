@@ -18,7 +18,7 @@ export function buildNewWorld(scene,geo,mats,models,theme,sun){
 
 
  let seed=847221;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
- const updates=[],samples=[],counts={};let active=false,frames=0,time=0,lastTime=null,lastMs=0,maxMs=0;
+ const updates=[],samples=[],counts={},dynamicInstances=[];let active=false,frames=0,time=0,lastTime=null,lastMs=0,maxMs=0;
  const motion={get active(){return active},setEnabled(v){active=!!v;lastTime=null},suspend(){lastTime=null},advance(t){if(!active)return false;if(lastTime!==null&&t-lastTime<33)return false;const dt=lastTime===null?1/30:Math.min(.20,(t-lastTime)/1000);lastTime=t;time+=dt;const start=performance.now();for(const f of updates)f(time);lastMs=performance.now()-start;maxMs=Math.max(maxMs,lastMs);frames++;return true},stats(){return {active,frames,time,lastMs,maxMs,counts:{...counts},samples:samples.map(f=>f())}}};
  function sphere(r,m,x,y,z,sx=1,sy=1,sz=1,shadow=false){const o=mesh(new SphereGeometry(r,12,8),m,x,y,z,shadow);o.scale.set(sx,sy,sz);return o}
  const wood=mat('#725447'),stone=mat('#b3b9b0'),trail=mat(theme==='aurora'?'#a8c0d0':'#c4baa1');
@@ -30,7 +30,7 @@ export function buildNewWorld(scene,geo,mats,models,theme,sun){
   mark(g)
  }
  const mx=new Matrix4(),rot=new Quaternion(),axis=new Euler(),pos=new Vector3(),scale=new Vector3();
- function scatter(g,m,rows){const o=new InstancedMesh(g,m,rows.length);o.instanceMatrix.setUsage(DynamicDrawUsage);for(let i=0;i<rows.length;i++){const [x,y,z,sx,sy,sz]=rows[i];mx.makeScale(sx,sy,sz);mx.setPosition(x,y,z);o.setMatrixAt(i,mx)}o.castShadow=false;o.receiveShadow=true;o.frustumCulled=false;scene.add(o);geo.add(g);if(Array.isArray(m))for(const v of m)mats.add(v);else mats.add(m);return o}
+ function scatter(g,m,rows){const o=new InstancedMesh(g,m,rows.length);dynamicInstances.push(o);o.instanceMatrix.setUsage(DynamicDrawUsage);for(let i=0;i<rows.length;i++){const [x,y,z,sx,sy,sz]=rows[i];mx.makeScale(sx,sy,sz);mx.setPosition(x,y,z);o.setMatrixAt(i,mx)}o.castShadow=false;o.receiveShadow=true;o.frustumCulled=false;scene.add(o);geo.add(g);if(Array.isArray(m))for(const v of m)mats.add(v);else mats.add(m);return o}
  function particleFall(kind,count){const petal=kind==='petals',g=petal?new BufferGeometry():new IcosahedronGeometry(.055,0);
   if(petal){g.setAttribute('position',new Float32BufferAttribute([0,0,.13,-.09,.018,0,0,.045,-.15,.09,.018,0,0,.03,0],3));g.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);g.computeVertexNormals()}
   const m=new MeshBasicMaterial({color:petal?'#ffd0df':'#e5f5ff',side:DoubleSide,transparent:true,opacity:petal?.96:.84,depthWrite:false}),rows=Array.from({length:count},()=>({x:(rnd()-.5)*17,z:-2+(rnd()-.5)*20,y:rnd()*8,s:.55+rnd()*.9,phase:rnd()*6.28,speed:(petal?.65:.90)+rnd()*.65})),o=scatter(g,m,rows.map(()=>[0,0,0,1,1,1]));o.receiveShadow=false;
@@ -48,7 +48,7 @@ export function buildNewWorld(scene,geo,mats,models,theme,sun){
   particleFall('petals',150);
  }else if(theme==='wheat'){
   supports.push(terrain(34,34,()=>0,'#aa975c','#c6b47a'));
-  const soil=mat('#b2a06c');box(4.2,.018,25,soil,0,.009,-2,false);
+  const soil=mat('#b2a06c');supports.push(box(4.2,.018,25,soil,0,.009,-2,false));
   // Eight phase batches: shared mesh bends continuously, exactly fixed root vertices.
   const stemMat=mat('#b59b48'),earMat=mat('#e7c86a');const groups=8;let total=0;
   for(let k=0;k<groups;k++){
@@ -82,5 +82,5 @@ export function buildNewWorld(scene,geo,mats,models,theme,sun){
  function roam(dx,dz,dt){const n=Math.hypot(dx,dz);if(n<.01||!Number.isFinite(n+dt))return 0;const h=Math.min(dt,.05),nx=Math.max(bounds[0],Math.min(bounds[1],x+dx/n*1.8*h*Math.min(1,n))),nz=Math.max(bounds[2],Math.min(bounds[3],z+dz/n*1.8*h*Math.min(1,n))),d=Math.hypot(nx-x,nz-z);if(d<1e-8)return 0;
  const ny=floor(nx,nz),jump=Math.abs(ny-y);if(!Number.isFinite(ny)||jump>.15||obstacles.some(b=>nx+.43>b.min.x&&nx-.43<b.max.x&&nz+.43>b.min.z&&nz-.43<b.max.z)){rejected++;return 0}
  x=nx;z=nz;y=ny;maxJump=Math.max(maxJump,jump);avatar.rotation.y=Math.atan2(dx,dz);avatar.position.set(x,y+.045,z);avatar.updateMatrixWorld(true);clock+=h;rig.pose(h,d,clock,true,floor);moves++;if(audit.length<2000)audit.push({x,z,y});return d}
- return {name:t.name,decor,bindError,bounds,traversal:{motion,roam,tick:()=>false,start(){},stop(){},freeState:()=>({x,z,y,moves,rejected,maxJump,supportError:0,audit,bounds,wide:false,fast:false}),stats:()=>({bindError,rig:rig.inspect()}),dispose(){rig.dispose()}}}
+ return {name:t.name,decor,bindError,bounds,traversal:{motion,roam,tick:()=>false,start(){},stop(){},freeState:()=>({x,z,y,moves,rejected,maxJump,supportError:0,audit,bounds,wide:false,fast:false}),stats:()=>({bindError,rig:rig.inspect()}),dispose(){for(const o of dynamicInstances)o.dispose();rig.dispose()}}}
 }
