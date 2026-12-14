@@ -5,13 +5,13 @@ const server=http.createServer((q,r)=>{r.setHeader('Content-Type','text/html');r
 try{
  p=await b.newPage({viewport:{width:960,height:540},deviceScaleFactor:1,hasTouch:true,isMobile:true});const errors=[];p.on('pageerror',e=>errors.push(String(e)));
  await p.route('**/*',r=>{const u=new URL(r.request().url());return u.hostname==='127.0.0.1'||['data:','blob:'].includes(u.protocol)?r.continue():r.abort()});
- await p.goto('http://127.0.0.1:'+server.address().port+'/?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1&ridge=1&link=1&verifyRoam=1');await p.waitForFunction(()=>window.lab?.ready(),null,{timeout:60000});
+ await p.goto('http://127.0.0.1:'+server.address().port+'/?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1&ridge=1&link=1&verifyRoam=1&probe=1');await p.waitForFunction(()=>window.lab?.ready(),null,{timeout:60000});
  const state=()=>p.evaluate(()=>({free:lab.stats().free,audio:lab.audioState(),pcm:lab.pcm(),draws:lab.stats().draws,yaw:lab.stats().yaw,target:lab.stats().target}));
  const initial=await state();assert(initial.free.linked);if(initial.audio.state!=='running'||!initial.audio.enabled)await p.locator('#gardenSound').tap();await p.waitForFunction(()=>lab.audioState().state==='running'&&lab.audioState().enabled&&lab.pcm().some(v=>Math.abs(v)>1e-6),null,{timeout:30000});
  const box=await p.locator('#gardenStick').boundingBox(),x=box.x+box.width*.5,y=box.y+box.height*.5,d=await p.context().newCDPSession(p),yaw=initial.yaw;
  const touch=(type,pts)=>d.send('Input.dispatchTouchEvent',{type,touchPoints:pts});
  async function leg(name,axis,goal,dx,dz){
-  const start=await state(),sign=dx||dz,sx=dx*Math.cos(yaw)-dz*Math.sin(yaw),sy=dx*Math.sin(yaw)+dz*Math.cos(yaw),row={name,axis,goal,start,samples:[]};report.legs.push(row);save();
+  const start=await state(),sign=dx||dz,sx=dx*Math.cos(yaw)-dz*Math.sin(yaw),sy=dx*Math.sin(yaw)+dz*Math.cos(yaw),row={name,axis,goal,start,samples:[]};report.legs.push(row);save();const profile=name==='enter'||name==='exit';if(profile)await p.evaluate(()=>lab.probeStart());
   await touch('touchStart',[{x,y,id:1}]);await touch('touchMove',[{x:x+48*sx,y:y+48*sy,id:1}]);
   try{
    const deadline=Date.now()+90000;
@@ -21,8 +21,8 @@ try{
     if(v.rejected>=start.free.rejected+5){row.result='blocked';break}
     await p.waitForTimeout(180);
    }row.result ||= 'timeout';
-  }finally{await touch('touchEnd',[])}
-  await p.waitForTimeout(650);row.end=await state();await p.waitForTimeout(500);assert.deepEqual((await state()).free,row.end.free);assert(row.end.audio.enabled&&row.end.audio.state==='running');assert(row.end.free.maxJump<=.15);await p.screenshot({path:out+'/link-'+name+'.png'});save();return row;
+  }finally{await touch('touchEnd',[]);if(profile)await p.evaluate(()=>lab.probeStop())}
+  await p.waitForTimeout(650);row.end=await state();if(profile){row.profile=await p.evaluate(()=>lab.probeData());assert(row.profile.timer&&row.profile.gpu.length>=5&&row.profile.disjoint===0)}await p.waitForTimeout(500);assert.deepEqual((await state()).free,row.end.free);assert(row.end.audio.enabled&&row.end.audio.state==='running');assert(row.end.free.maxJump<=.15);await p.screenshot({path:out+'/link-'+name+'.png'});save();return row;
  }
  report.start=await state();
  const approach=await leg('front','z',3.0,0,1);
