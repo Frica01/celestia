@@ -1,0 +1,30 @@
+name: CELESTIA · GENESIS XI original Horizon migration
+on:
+  push:
+    branches: [experiment/genesis-x-xi-horizon]
+permissions:
+  contents: read
+jobs:
+  horizon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git diff --exit-code 5c575836fe6af059aeeac5211484fd47160b54a9 HEAD -- . ':!experiments/genesis-x/**' ':!.github/workflows/**'
+          npm install --no-save --no-package-lock three@0.180.0 @babylonjs/core@9.38.1 esbuild@0.25.12 playwright@1.51.1
+      - run: node experiments/genesis-x/export-horizon-xi.mjs
+      - run: node experiments/genesis-x/build-horizon-xi.mjs
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node experiments/genesis-x/test-horizon-xi.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genesis-x-xi-horizon-proof
+          path: genesis-x-xi-horizon-output/
