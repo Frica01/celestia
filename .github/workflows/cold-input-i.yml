@@ -36,6 +36,13 @@ jobs:
           python3 experiments/genesis-x/pack-art-reset-iii.py
           python3 experiments/genesis-x/pack-art-reset-v-avatar.py
           npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {patchColdAudio} from './experiments/genesis-x/patch-cold-audio.mjs';
+          const raw=fs.readFileSync('experiments/genesis-x/horizon-audio-xii.js','utf8');
+          fs.writeFileSync('/tmp/cold-audio-check.mjs',patchColdAudio(raw));
+          JS
+          node --check /tmp/cold-audio-check.mjs
           node experiments/genesis-x/build-cold-input.mjs
       - name: Restore exact published baseline and historical Worker sample
         env:
