@@ -4,6 +4,16 @@
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
     {
+      "tag": "playable",
+      "name": "万物苏生 · 原角色可玩云梦台",
+      "run": 49203906755,
+      "artifact": "genesis-x-xiv-playable-fix-proof",
+      "sha": "2efd9182c65291ed6b1cf8698f5b6d8c6a5caaf5835dcb22cd0036698ea268d3",
+      "bytes": 281765,
+      "desc": "原角色七骨骼、屏幕相对移动、台阶碰撞、原音乐和自然风铃；基础美术版，非完整六境",
+      "query": "?look=source"
+    },
+    {
       "tag": "adaptive",
       "name": "行云流水 · 交互自适应",
       "run": 49203063070,
