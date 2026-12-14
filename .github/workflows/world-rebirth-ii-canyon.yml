@@ -1,0 +1,38 @@
+name: CELESTIA WORLD REBIRTH II canyon central route
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/world-rebirth-ii-canyon.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  canyon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore immutable candidate and verify only new central route
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p world-rebirth-ii-output
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16765781687/zip" > /tmp/candidate.zip
+          echo 'c5f9e2359aeae956e8174edea05580562ce5c5b2e8d61f949b81ed40623ac1c2  /tmp/candidate.zip' | sha256sum -c -
+          unzip -q /tmp/candidate.zip -d world-rebirth-ii-output
+          echo 'cd11b55bd08285e2671c0bf4b6954745c564b551a95c45a2d5be8f88865cfb89  world-rebirth-ii-output/art.html' | sha256sum -c -
+          npm install --no-save --no-package-lock playwright@1.51.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          node experiments/genesis-x/test-world-rebirth-ii-canyon.mjs canyon
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-rebirth-ii-canyon-central-proof
+          path: world-rebirth-ii-output/
+          if-no-files-found: warn
