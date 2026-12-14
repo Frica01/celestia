@@ -1,7 +1,7 @@
-name: CELESTIA · ART RESET VIII AA shadow foliage stone lab
+name: CELESTIA · ART RESET IX FINAL output cull stone lab
 on:
   push:
-    branches: [experiment/art-reset-viii]
+    branches: [experiment/art-reset-ix]
 permissions:
   contents: read
   actions: read
@@ -47,9 +47,9 @@ jobs:
           npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
           node experiments/genesis-x/build-art-reset-iii.mjs
       - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
-      - run: node experiments/genesis-x/test-art-reset-viii.mjs
+      - run: node experiments/genesis-x/test-art-reset-ix.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: art-reset-viii-proof
+          name: art-reset-ix-final-proof
           path: art-reset-iii-output/
