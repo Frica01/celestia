@@ -1,16 +1,16 @@
 {
-  "stage": "ART RESET XI",
+  "stage": "ART RESET XI FINAL",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
     {
       "tag": "art-reset-ix-garden",
-      "name": "行云流水 · 成熟庭院",
-      "run": 49270304855,
-      "archive": "archive/art-reset-xi-49271911489",
-      "sha": "939006e74d84c3bf893b0279a581b12c5b8e7f5a7d67ca5c8afeb3083618c7ae",
-      "bytes": 1363588,
-      "desc": "静置休眠与精确高度缓存；原画质及实体坡面保留。移动专项 CPU 计算改善，真实设备性能待测。手机自由移动与声音未合流。",
+      "name": "生机盎然 · 有声庭院",
+      "run": 49272135743,
+      "archive": "archive/art-reset-xi-mobile-49272584554",
+      "sha": "2f791b959b6683de460fb1c4eba7003719c81a56da3abc918c3bcdcb5d247e9b",
+      "bytes": 1371492,
+      "desc": "按住前行、松手停止、拖动镜头及双指缩放；原音乐与环境声、静置休眠、精确高度缓存。仅已验证的单向坡面通道，非完整自由移动。",
       "query": "?repair=1&stoneHarmony=1&floorCache=1"
     },
     {
