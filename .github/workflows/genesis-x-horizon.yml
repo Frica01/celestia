@@ -1,7 +1,7 @@
-name: CELESTIA · GENESIS XIII playable failed gate diagnostics
+name: CELESTIA · GENESIS XIV playable audio gate and delivery compression
 on:
   push:
-    branches: [experiment/genesis-x-xiii-playable-diagnose]
+    branches: [experiment/genesis-x-xiv-playable-fix]
 permissions:
   contents: read
   actions: read
@@ -34,5 +34,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: genesis-x-xiii-playable-diagnose-proof
+          name: genesis-x-xiv-playable-fix-proof
           path: genesis-x-xi-horizon-output/
