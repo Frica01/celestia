@@ -1,0 +1,31 @@
+name: CELESTIA CONTEXT RESET archive and cleanup
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/context-reset.yml']
+permissions:
+  contents: write
+  actions: write
+  pages: read
+  pull-requests: read
+concurrency:
+  group: celestia-context-reset
+  cancel-in-progress: false
+jobs:
+  archive-and-clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Archive then clean leased obsolete refs and selected CI history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 experiments/genesis-x/context-reset.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: context-reset-cleanup-proof
+          path: cleanup-proof/
+          if-no-files-found: warn
