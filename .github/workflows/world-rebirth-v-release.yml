@@ -1,0 +1,131 @@
+name: CELESTIA WORLD REBIRTH V living seasons
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/world-rebirth-v-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: celestia-preview-staging
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact three-scene evidence, archive and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p rebirth-v-proof rebirth-v-release-output restored
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16780765648/zip" > rebirth-v-proof/aurora.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16780065953/zip" > rebirth-v-proof/peach.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16780225764/zip" > rebirth-v-proof/wheat.zip
+          cat > rebirth-v-proof/SHA256SUMS <<'EOF'
+          7c693a368f3b91d263db823083d2a259e8a2a10c88fb0496dcae1289b523fa5f  aurora.zip
+          832f0efbff873cbba2e920d8e98cc5e460d330edb773a33e3afd8ba8c3584bcb  peach.zip
+          18b169567a56a8b498f67f214b3eb17ec0036af4dc1e78aae2894c191e85afff  wheat.zip
+          EOF
+          (cd rebirth-v-proof; sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import pathlib,zipfile,hashlib,json
+          root=pathlib.Path('rebirth-v-proof');rows=[]
+          hashes={'aurora':'39bea009a9aabc0e9bdd01fdbb685dfee12bbef375d66083bfc06ede801c765a','peach':'197b48bd541e2a72b752383824cf0e8299dde6bb8822ce3e37c5d6e727c8206e','wheat':'197b48bd541e2a72b752383824cf0e8299dde6bb8822ce3e37c5d6e727c8206e'}
+          for world in ['aurora','peach','wheat']:
+              with zipfile.ZipFile(root/(world+'.zip')) as z:
+                  expected=hashes[world]
+                  b=z.read('art.html');r=json.loads(z.read(world+'.json'))
+                  assert len(b)==(1382420 if world=='aurora' else 1382400) and len(b)<=1430000 and hashlib.sha256(b).hexdigest()==expected
+                  assert r['sha256']==expected and r['status']=='pass' and r['world']==world and r['firstHandlerMs']<150
+                  assert r['initial']['audio']['cold']['gestureGranted']==False and not r['initial']['audio']['cold']['installed']
+                  assert r['end']['audio']['cold']['installed'] and not r['end']['audio']['cold']['workerFailed']
+                  assert r['end']['free']['moves']>=30 and r['end']['free']['maxJump']<=.15 and r['end']['audio']['steps']>0 and r['pcmPeak']>1e-6
+                  assert all(n in z.namelist() for n in [world+'-front.png',world+'-walk.png',world+'-side.png',world+'-destination.png'])
+                  d=r['destination']['free'];assert d['z']<-4.5
+                  pixels=json.loads(z.read(world+'-pixels.json'));assert min(pixels['activeChangedPixels'])>250 and pixels['reducedChangedPixels']==0
+                  assert r['motionToggle'] and r['reducedMotion'] and r['end']['motion']['frames']>=30 and r['performance']['disjoint']==0
+                  assert all(m['active'] for m in r['motionFrames'])
+                  if world=='wheat':assert all(v['rootError']==0 for m in r['motionFrames'] for v in m['samples'] if v['kind']=='wheat')
+                  rows.append({'world':world,'handlerMs':r['firstHandlerMs'],'moves':r['end']['free']['moves'],'steps':r['end']['audio']['steps'],'pcmPeak':r['pcmPeak']})
+                  (root/(world+'.html')).write_bytes(b)
+          pathlib.Path('rebirth-v-release-output/accepted.json').write_text(json.dumps({'sha256':hashes,'bytesPerHtml':{'aurora':1382420,'peach':1382400,'wheat':1382400},'scenes':rows},indent=2))
+          PY
+          tag="archive/world-rebirth-v-$GITHUB_RUN_ID"
+          gh release create "$tag" rebirth-v-proof/aurora.zip rebirth-v-proof/peach.zip rebirth-v-proof/wheat.zip rebirth-v-release-output/accepted.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'WORLD REBIRTH V living seasons' --notes 'Actual three-scene playable tests; shared B-derived runtime with silent audio graph preparation; no changes to frozen garden or official game. Real phone acceptance pending; art prototypes.' --prerelease --latest=false
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir restored
+          for n in aurora peach wheat; do cmp "rebirth-v-proof/$n.zip" "restored/$n.zip"; done
+          cmp rebirth-v-release-output/accepted.json restored/accepted.json
+          export ARCHIVE_TAG="$tag"
+          git fetch origin refs/heads/preview/peach-art-i
+          git worktree add --detach /tmp/ce-preview FETCH_HEAD
+          python3 - <<'PY'
+          import pathlib,hashlib,json,os,html
+          root=pathlib.Path('/tmp/ce-preview/genesis-x')
+          p=root/'release.json';m=json.loads(p.read_bytes())
+          assert m['stage']=='WORLD REBIRTH IV' and len(m['items'])==27,'do not overwrite a newer release'
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          for i in m['items']:
+              b=(root/i['tag']/'index.html').read_bytes()
+              assert len(b)==i['bytes'] and h(b)==i['sha']
+          old=next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')
+          assert old['sha']=='868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5'
+          expected={'aurora':'39bea009a9aabc0e9bdd01fdbb685dfee12bbef375d66083bfc06ede801c765a','peach':'197b48bd541e2a72b752383824cf0e8299dde6bb8822ce3e37c5d6e727c8206e','wheat':'197b48bd541e2a72b752383824cf0e8299dde6bb8822ce3e37c5d6e727c8206e'}
+          assert next(i for i in m['items'] if i['tag']=='art-reset-world-rebirth-iii')['sha']=='1ebd19668731ecc0e4ae7443cd349294657b44f1ee8fc9038fd09ec1a4cbadf0'
+          scenes=[{'world':'peach','name':'桃雨纷飞','desc':'桃林花雨，花瓣随风飘落。','tag':'art-reset-world-rebirth-v'},{'world':'wheat','name':'风吹麦浪','desc':'金色麦田，根部固定的连续风动。','tag':'art-reset-world-rebirth-v'},{'world':'aurora','name':'极光雪夜','desc':'青紫极光流转，雪花纷飞。','tag':'art-reset-world-rebirth-v-aurora'}]
+          for scene in scenes:
+              scene['query']='?world='+scene['world'];scene['sha256']=expected[scene['world']]
+          for world,tag,name,desc in [('peach','art-reset-world-rebirth-v','四时流转 · 桃花与麦田','两境原样通过真实动态和漫游验收。'),('aurora','art-reset-world-rebirth-v-aurora','四时流转 · 极光雪夜','极光光幕专项修复后通过。')]:
+              b=pathlib.Path('rebirth-v-proof/'+world+'.html').read_bytes();assert h(b)==expected[world]
+              dest=root/tag;assert not dest.exists();dest.mkdir();(dest/'index.html').write_bytes(b)
+              m['items'].insert(0,{'tag':tag,'name':name,'run':int(os.environ['GITHUB_RUN_ID']),'archive':os.environ['ARCHIVE_TAG'],'sha':h(b),'bytes':len(b),'desc':desc,'query':'?world='+world})
+          m['stage']='WORLD REBIRTH V'
+          m['worldRebirthV']={'scenes':scenes,'proofRun':49333083869,'auroraProofRun':49333821916,'physicalPhone':'NOT_RUN'}
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          idx=root/'index.html';s=idx.read_text();anchor='<a class="item"'
+          at=s.index(anchor)
+          cards=''.join('<a class="item" href="'+i['tag']+'/index.html'+html.escape(i['query'])+'"><strong>'+html.escape(i['name'])+'</strong>'+html.escape(i['desc'])+'<br><small>新境试玩 · 原声景 · 触控漫游</small></a>' for i in scenes)
+          idx.write_text((s[:at]+cards+s[at:]).replace('CELESTIA · WORLD REBIRTH IV','CELESTIA · WORLD REBIRTH V'))
+          PY
+          cd /tmp/ce-preview
+          git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-world-rebirth-v/index.html genesis-x/art-reset-world-rebirth-v-aurora/index.html
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'WORLD REBIRTH V: publish three dynamic worlds, retain exact tested bytes and frozen twelve scenes'
+          git push origin HEAD:refs/heads/preview/peach-art-i
+      - name: Verify public manifest and all three real entries
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          def get(p):
+              with urllib.request.urlopen(urllib.request.Request(base+p,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA WORLD REBIRTH public gate'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  m=json.loads(get('release.json'));assert m['stage']=='WORLD REBIRTH V' and len(m['items'])==29
+                  rows=[]
+                  for i in m['items']:
+                      b=get(i['tag']+'/index.html');h=hashlib.sha256(b).hexdigest()
+                      assert h==i['sha'] and len(b)==i['bytes'],i['tag'];rows.append({'tag':i['tag'],'sha256':h,'bytes':len(b)})
+                  w=m['worldRebirthV'];idx=get('')
+                  scenes=[]
+                  for i in w['scenes']:
+                      link=i['tag']+'/index.html'+i['query']
+                      assert hashlib.sha256(get(link)).hexdigest()==i['sha256'] and link.encode() in idx
+                      scenes.append(link)
+                  assert next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')['sha']=='868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5'
+                  pathlib.Path('rebirth-v-release-output/public.json').write_text(json.dumps({'passed':True,'rows':rows,'scenes':scenes},indent=2))
+                  print('Verified',len(rows),'public HTML and 3 new scenes');break
+              except Exception as e:
+                  print(e,flush=True)
+                  if attempt==11:raise
+                  time.sleep(12)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-rebirth-v-release-proof
+          path: rebirth-v-release-output/
+          if-no-files-found: warn
