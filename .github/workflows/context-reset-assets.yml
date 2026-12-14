@@ -1,0 +1,84 @@
+name: CELESTIA durable asset vault migration
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/context-reset-assets.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: celestia-asset-vault-migration
+  cancel-in-progress: false
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Archive exact verified source assets and evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p vault restored migration-proof
+          cat > vault/SHA256SUMS <<'EOF'
+          6d02038b2895195a8293da1e27b54401e3f88fc41ba2444ee7a89b15af7fc4c9  rock.zip
+          ca77e2c2f53121efc7775d1826fa4ca0348b9c176d942a73736d4770f6455eb7  fern.zip
+          5ee40399c05821aadfc3818036e1fb7286a0bffd11eba1b6244eea6139b4c1eb  pavilion.zip
+          b11ea722e0693bfbe8b8a16f9f59d84d0608cd583324555cb0955a2a30368634  avatar.zip
+          fd1f1fb0f4e487419e1c94f38a77725105f2ae18bd6c244c4a90fe71fbd4c693  tree-master.zip
+          f21486bcbc453c85330f88d4dd515b8e143b2180006d14b6abf481739379114e  ix-final-proof.zip
+          EOF
+          for spec in '16715559112 rock' '16718982214 fern' '16718962206 pavilion' '16715673029 avatar' '16735212297 tree-master' '16737547554 ix-final-proof'; do
+            read -r id name <<< "$spec"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "vault/$name.zip"
+          done
+          (cd vault; sha256sum -c SHA256SUMS)
+          tag="archive/asset-vault-$GITHUB_RUN_ID"
+          gh release create "$tag" vault/*.zip vault/SHA256SUMS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'CELESTIA verified asset vault' --notes 'Original Actions ZIP archives with exact verified SHA256; preserve original provenance and master assets. IX proof archived; no new acquisition.' --prerelease --latest=false
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir restored
+          cmp vault/SHA256SUMS restored/SHA256SUMS
+          (cd restored; sha256sum -c SHA256SUMS) | tee migration-proof/verified.txt
+          printf '%s\n' "$tag" > migration-proof/release-tag.txt
+          python3 - <<'PY'
+          import zipfile,pathlib
+          for n in ['rock','fern','pavilion','avatar']:
+              with zipfile.ZipFile('restored/'+n+'.zip') as z:
+                  assert z.testzip() is None
+                  for info in z.infolist():
+                      p=pathlib.PurePosixPath(info.filename)
+                      assert not p.is_absolute() and '..' not in p.parts
+                  z.extractall('verified-'+n)
+          PY
+      - name: Rebuild from persistent release assets without old CI
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user numpy pillow
+          python3 experiments/genesis-x/pack-art-reset-iii.py
+          python3 experiments/genesis-x/pack-art-reset-v-avatar.py
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
+          node experiments/genesis-x/build-art-reset-iii.mjs
+          python3 - <<'PY'
+          import hashlib,pathlib,json,zipfile
+          with zipfile.ZipFile('restored/ix-final-proof.zip') as z:
+              old=z.read('three.html')
+          p=pathlib.Path('art-reset-iii-output/three.html')
+          new=p.read_bytes()
+          report={'old_sha256':hashlib.sha256(old).hexdigest(),'new_sha256':hashlib.sha256(new).hexdigest(),'bytes':len(new),'byte_equal':old==new}
+          pathlib.Path('migration-proof/rebuild.json').write_text(json.dumps(report,indent=2))
+          assert len(new)<=1430000
+          assert old==new,'migration rebuild differs; retain all original CI dependencies'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: context-reset-asset-migration-proof
+          path: migration-proof/
+          if-no-files-found: warn
