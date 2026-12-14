@@ -1,0 +1,60 @@
+name: CELESTIA XI living garden independent tracks
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths:
+      - '.github/workflows/art-reset-xi.yml'
+      - 'experiments/genesis-x/build-art-reset-xi.mjs'
+      - 'experiments/genesis-x/pack-art-reset-xi-tree.py'
+      - 'experiments/genesis-x/test-art-reset-xi.mjs'
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore durable assets and accepted X proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p vault xproof xi-tree xi-baseline
+          gh release download archive/asset-vault-49262915304 --repo "$GITHUB_REPOSITORY" --dir vault --pattern rock.zip --pattern fern.zip --pattern pavilion.zip --pattern avatar.zip
+          cat > vault/SHA256SUMS <<'EOF'
+          6d02038b2895195a8293da1e27b54401e3f88fc41ba2444ee7a89b15af7fc4c9  rock.zip
+          ca77e2c2f53121efc7775d1826fa4ca0348b9c176d942a73736d4770f6455eb7  fern.zip
+          5ee40399c05821aadfc3818036e1fb7286a0bffd11eba1b6244eea6139b4c1eb  pavilion.zip
+          b11ea722e0693bfbe8b8a16f9f59d84d0608cd583324555cb0955a2a30368634  avatar.zip
+          EOF
+          (cd vault; sha256sum -c SHA256SUMS)
+          for n in rock fern pavilion avatar; do unzip -q "vault/$n.zip" -d "verified-$n"; done
+          gh release download archive/art-reset-x-49269594596 --repo "$GITHUB_REPOSITORY" --dir xproof --pattern idle.zip --pattern tree.zip
+          echo 'd82ea836ea08e0e99e60cb04b424fdff6c681d0f260b63ef00472b2dabb1d20c  xproof/idle.zip' | sha256sum -c -
+          echo '7f12d8273cba32d1758e5f9e9be7872c5e4a298bc42255898f482efbe68710ca  xproof/tree.zip' | sha256sum -c -
+          unzip -q xproof/tree.zip -d xi-tree
+          unzip -q xproof/idle.zip candidate.html -d xi-baseline
+          echo 'c7df8a5859d516a336495a30298451645216a9a9546f21731bdb45b7000c7497  xi-baseline/candidate.html' | sha256sum -c -
+          python3 -m pip install --user numpy pillow
+          python3 experiments/genesis-x/pack-art-reset-iii.py
+          python3 experiments/genesis-x/pack-art-reset-v-avatar.py
+          python3 experiments/genesis-x/pack-art-reset-xi-tree.py
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
+          node experiments/genesis-x/build-art-reset-xi.mjs
+      - name: Run new independent gates using system Chrome
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-art-reset-xi.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-xi-proof
+          path: art-reset-xi-output/
+          if-no-files-found: warn
