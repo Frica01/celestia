@@ -1,0 +1,88 @@
+name: CELESTIA COLD INPUT I real first touch
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/cold-input-i.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cold-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore durable assets and accepted X proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p vault xproof xi-tree xi-baseline
+          gh release download archive/asset-vault-49262915304 --repo "$GITHUB_REPOSITORY" --dir vault --pattern rock.zip --pattern fern.zip --pattern pavilion.zip --pattern avatar.zip
+          cat > vault/SHA256SUMS <<'EOF'
+          6d02038b2895195a8293da1e27b54401e3f88fc41ba2444ee7a89b15af7fc4c9  rock.zip
+          ca77e2c2f53121efc7775d1826fa4ca0348b9c176d942a73736d4770f6455eb7  fern.zip
+          5ee40399c05821aadfc3818036e1fb7286a0bffd11eba1b6244eea6139b4c1eb  pavilion.zip
+          b11ea722e0693bfbe8b8a16f9f59d84d0608cd583324555cb0955a2a30368634  avatar.zip
+          EOF
+          (cd vault; sha256sum -c SHA256SUMS)
+          for n in rock fern pavilion avatar; do unzip -q "vault/$n.zip" -d "verified-$n"; done
+          python3 -m pip install --user numpy pillow
+          python3 experiments/genesis-x/pack-art-reset-iii.py
+          python3 experiments/genesis-x/pack-art-reset-v-avatar.py
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
+          node experiments/genesis-x/build-cold-input.mjs
+      - name: Restore exact published baseline and historical Worker sample
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p cold-baseline
+          gh release download archive/art-reset-xv-final-49297031369 --repo "$GITHUB_REPOSITORY" --pattern proof.zip --dir cold-baseline
+          echo '6f7905ee8a1000e0a20a8e0c41218d0fca8f46dd103c06ed3289f3c38cc41f2a  cold-baseline/proof.zip' | sha256sum -c -
+          unzip -q cold-baseline/proof.zip art.html -d cold-baseline
+          echo 'eae166c2c120bbaa3999dd7b942cbb05c347083ffb1bb6db796595d1b40e0e2b  cold-baseline/art.html' | sha256sum -c -
+          git fetch origin refs/heads/preview/peach-art-i
+          git show FETCH_HEAD:genesis-x/audio-worker/index.html > cold-baseline/historical-worker.html
+          echo '6eefbac82fb24c42ba1c9cc164533f611926edeefb3a4c4944f6ecbc1ae08605  cold-baseline/historical-worker.html' | sha256sum -c -
+          python3 - <<'PY'
+          import re,base64,gzip,json,pathlib
+          h=pathlib.Path('cold-baseline/historical-worker.html').read_text()
+          # Recover embedded source if the previous standalone uses the gzip loader.
+          code=h
+          for x in re.findall(r'atob\("([A-Za-z0-9+/=]+)"\)',h):
+              try: code=gzip.decompress(base64.b64decode(x)).decode();break
+              except Exception:pass
+          snippets=[]
+          for m in re.finditer(r'new Worker|postMessage\(|createObjectURL',code):
+              snippets.append(code[max(0,m.start()-100):m.start()+240])
+              if len(snippets)>=12:break
+          pathlib.Path('cold-input-output/historical-worker.json').write_text(json.dumps({'source':'published audio-worker sample','workerMention':'Worker' in code,'transferMention':'postMessage' in code,'snippets':snippets},indent=2))
+          PY
+      - name: Cold trusted touch A/B/A and exact PCM hash gate
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-cold-input.mjs || status=$?
+          python3 - <<'PY'
+          from PIL import Image, ImageChops
+          import pathlib,json
+          p=pathlib.Path('cold-input-output');files=[p/f'camera-{i}.png' for i in range(3)]
+          if all(f.exists() for f in files):
+              a=Image.open(files[0]).convert('RGB')
+              out=[ImageChops.difference(a,Image.open(f).convert('RGB')).getbbox() is None for f in files[1:]]
+              (p/'pixels.json').write_text(json.dumps({'camera_reset_exact':out}))
+              assert all(out),out
+          PY
+          exit "${status:-0}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cold-input-i-proof
+          path: cold-input-output/
+          if-no-files-found: warn
