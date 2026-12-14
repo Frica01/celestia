@@ -1,0 +1,123 @@
+name: CELESTIA XIV FINAL shoreline release
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/art-reset-xiv-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: celestia-preview-staging
+  cancel-in-progress: false
+jobs:
+  landscape-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reuse exact visual proof and verify missing sound regression
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p xiv-accepted
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16754031288/zip" > xiv-accepted/proof.zip
+          echo '65f6676ddc1bfd77e5da5cbd23016c9bb4b9e572c54026dc317ff27d0cb1ca8f  xiv-accepted/proof.zip' | sha256sum -c -
+          unzip -q xiv-accepted/proof.zip art.html report.json pixels.json -d xiv-accepted
+          echo 'a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18  xiv-accepted/art.html' | sha256sum -c -
+          npm install --no-save --no-package-lock playwright@1.51.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-art-reset-xiv-release.mjs
+      - name: Archive visual and audio evidence, publish accepted shoreline mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="archive/art-reset-xiv-final-$GITHUB_RUN_ID"
+          gh release create "$tag" xiv-accepted/proof.zip xiv-release-proof/audio-regression.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'XIV FINAL accepted shore evidence' --notes 'Accepted shore visual improvement, original safe boundary and sound retained. East extension remains experimental.' --prerelease --latest=false
+          mkdir -p restored
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir restored
+          cmp xiv-accepted/proof.zip restored/proof.zip
+          cmp xiv-release-proof/audio-regression.json restored/audio-regression.json
+          export ARCHIVE_TAG="$tag"
+          git fetch origin refs/heads/preview/peach-art-i
+          git worktree add --detach /tmp/celestia-preview FETCH_HEAD
+          python3 - <<'PY'
+          import pathlib,hashlib,json,os,re,html
+          root=pathlib.Path('/tmp/celestia-preview/genesis-x')
+          p=root/'release.json';m=json.loads(p.read_bytes())
+          assert m['stage']=='ART RESET XIII FINAL','do not overwrite newer preview'
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          for i in m['items']:
+              b=(root/i['tag']/'index.html').read_bytes()
+              assert h(b)==i['sha'] and len(b)==i['bytes']
+          proof=json.loads(pathlib.Path('xiv-release-proof/audio-regression.json').read_bytes())
+          assert proof['status']=='pass' and {x['mode'] for x in proof['modes']}=={'landscape'}
+          assert all(x['after']['audio']['enabled'] and max(map(abs,x['after']['pcm']))>1e-6 for x in proof['modes'])
+          original=json.loads(pathlib.Path('xiv-accepted/report.json').read_bytes())
+          assert original['tracks']['landscape']['status']=='visual-review-required'
+          assert original['tracks']['landscape']['rows'][1]['after']['shore']['triangles']==384
+          rows=original['tracks']['performance']['rows']
+          assert rows[0]['free']['audit']==rows[1]['free']['audit']==rows[2]['free']['audit']
+          assert all(v['data']['disjoint']==0 for v in rows)
+          pixels=json.loads(pathlib.Path('xiv-accepted/pixels.json').read_bytes())
+          assert all(pixels[k][1]['equal'] and not pixels[k][0]['equal'] for k in ['landscape_front','landscape_side'])
+          assert pixels['performance'][1]['equal'] and not pixels['performance'][0]['equal']
+          b=pathlib.Path('xiv-accepted/art.html').read_bytes()
+          assert h(b)=='a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18' and len(b)==1374752 and len(b)<=1430000
+          item=next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')
+          assert item['sha']=='fb191cd3ab4666d6d0d2ae76e9eaa65b5159a0df91f2c1dddfc61379f98bbe96'
+          (root/item['tag']/'index.html').write_bytes(b)
+          item.update({'run':int(os.environ['GITHUB_RUN_ID']),'archive':os.environ['ARCHIVE_TAG'],'sha':h(b),'bytes':len(b),'name':'曲水流觞 · 芳草碧水','desc':'自然池岸、草地与静态水纹、浮动摇杆、前庭安全区及原声景；东侧扩展尚未开放。','query':'?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1'})
+          m['stage']='ART RESET XIV FINAL'
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          idx=root/'index.html';s=idx.read_text()
+          def card(i):return '<a class="item" href="'+i['tag']+'/index.html'+html.escape(i['query'])+'"><strong>'+html.escape(i['name'])+'</strong>'+html.escape(i['desc'])+'<br><small>1.375 MB · 静置休眠</small></a>'
+          pattern=r'<a class="item" href="art-reset-ix-garden/index\.html\?[^"]*">.*?</a>'
+          s,n=re.subn(pattern,lambda _:card(item),s,count=1,flags=re.S)
+          assert n==1
+          # Remove the old second material card; old independent queries remain supported.
+          s=re.sub(r'<a class="item" href="art-reset-ix-garden/index\.html\?[^"]*art=grass[^"]*">.*?</a>','',s,flags=re.S)
+          idx.write_text(s)
+          pathlib.Path('xiv-release-proof/staged.json').write_text(json.dumps({'archive':os.environ['ARCHIVE_TAG'],'sha256':h(b),'bytes':len(b),'items':len(m['items'])}))
+          PY
+          cd /tmp/celestia-preview
+          git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-ix-garden/index.html
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ART RESET XIV FINAL: roll accepted shore within original front court'
+          git push origin HEAD:refs/heads/preview/peach-art-i
+      - name: Verify public manifest and every published prototype byte
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          expected='a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18'
+          def get(p):
+              with urllib.request.urlopen(urllib.request.Request(base+p,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA XIII FINAL public gate'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  m=json.loads(get('release.json'));assert m['stage']=='ART RESET XIV FINAL'
+                  rows=[]
+                  for i in m['items']:
+                      b=get(i['tag']+'/index.html');h=hashlib.sha256(b).hexdigest()
+                      assert len(b)==i['bytes'] and h==i['sha'],i['tag'];rows.append({'tag':i['tag'],'sha256':h,'bytes':len(b)})
+                  b=get('art-reset-ix-garden/index.html?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1')
+                  assert hashlib.sha256(b).hexdigest()==expected and b'roam=1' in get('')
+                  pathlib.Path('xiv-release-proof/public.json').write_text(json.dumps({'passed':True,'rows':rows,'fixed_sha256':expected},indent=2))
+                  print('Verified',len(rows),'public files');break
+              except Exception as e:
+                  print(e,flush=True)
+                  if attempt==11:raise
+                  time.sleep(12)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-xiv-release-proof
+          path: xiv-release-proof/
+          if-no-files-found: warn
