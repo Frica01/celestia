@@ -1,0 +1,89 @@
+name: CELESTIA CI history final sweep
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/context-reset-ci-final.yml']
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: celestia-context-reset
+  cancel-in-progress: false
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Remove obsolete completed runs only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -u - <<'PY'
+          import json,os,pathlib,subprocess as sp,re,time
+          R='Frica01/celestia'
+          assert os.environ['GITHUB_REPOSITORY'].lower()==R.lower()
+          assert os.environ['GITHUB_REF']=='refs/heads/experiment/art-reset-ix'
+          own=int(os.environ['GITHUB_RUN_ID'])
+          out=pathlib.Path('ci-final-proof');out.mkdir(exist_ok=True)
+          def gh(*args):
+              return sp.check_output(['gh',*args],text=True,timeout=35)
+          def api(path):return json.loads(gh('api',path))
+          def pages(path,key=None):
+              a=json.loads(gh('api','--paginate','--slurp',path))
+              return [v for x in a for v in (x[key] if key else x)]
+          rows=pages(f'repos/{R}/actions/runs?per_page=100','workflow_runs')
+          bs=pages(f'repos/{R}/branches?per_page=100')
+          names=[b['name'] for b in bs]
+          # Current proof, durable migration, full branch archive, latest pruning proof,
+          # and three not-yet-migrated historical performance/traversal proofs.
+          keep={own,49263793675,49262915304,49262471840,49260059888,49237095125,49245209683,49247757373}
+          reasons={str(i):'current governance or unique unmigrated evidence' for i in keep}
+          def retain(i,why):
+              keep.add(i);reasons[str(i)]=why
+          for x in rows:
+              if x['status']!='completed':retain(x['id'],'active run')
+          # Keep latest successful publication AND previous successful rollback publication.
+          for ref in names:
+              if ref=='main' or ref.startswith(('preview/','release/')):
+                  ok=[x for x in rows if x.get('head_branch')==ref and x['status']=='completed' and x.get('conclusion')=='success']
+                  for x in ok[:2]:retain(x['id'],'latest successful retained branch run')
+                  for pat in [r'pages build and deployment',r'public verification|public consistency|public.*check',r'publish|deploy']:
+                      for x in [v for v in ok if re.search(pat,v.get('name',''),re.I)][:2]:
+                          retain(x['id'],'current or rollback publication evidence')
+          # Preserve explicit artifact-run dependencies in workflows on surviving refs.
+          for ref in names:
+              sp.run(['git','fetch','--depth=1','origin','refs/heads/'+ref],check=True,timeout=40)
+              p=sp.run(['git','grep','-I','-h','-E','run-id:|run_id:|gh run download|/actions/runs/[0-9]+/artifacts','FETCH_HEAD','--','.github/workflows'],text=True,capture_output=True)
+              if p.returncode not in (0,1):raise RuntimeError(p.stderr)
+              for line in p.stdout.splitlines():
+                  for m in re.finditer(r'\b[0-9]{9,}\b',line):retain(int(m.group()),'explicit surviving workflow dependency')
+          report={'initial_runs':len(rows),'branches':names,'retained':reasons,'deleted':[],'errors':[]}
+          def save():(out/'report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
+          ids=[x['id'] for x in reversed(rows) if x['status']=='completed' and x['id'] not in keep]
+          report['eligible_count']=len(ids);save()
+          deadline=time.monotonic()+470
+          for i,rid in enumerate(ids):
+              if time.monotonic()>deadline:break
+              try:
+                  p=sp.run(['gh','api','-X','DELETE',f'repos/{R}/actions/runs/{rid}'],text=True,capture_output=True,timeout=20)
+              except sp.TimeoutExpired:
+                  report['errors'].append({'id':rid,'error':'request timed out'});save();continue
+              if p.returncode==0:report['deleted'].append(rid)
+              else:
+                  report['errors'].append({'id':rid,'error':p.stderr[-600:]})
+                  if re.search(r'rate.limit|HTTP 429|secondary rate|HTTP 403',p.stderr,re.I):save();break
+              if i%10==0:save();print('Deleted',len(report['deleted']),'of',len(ids),flush=True)
+              time.sleep(.5)
+          report['remaining_runs']=api(f'repos/{R}/actions/runs?per_page=1')['total_count']
+          save()
+          print(json.dumps({'initial':len(rows),'deleted':len(report['deleted']),'remaining':report['remaining_runs'],'eligible':len(ids),'retained_count':len(keep),'errors':len(report['errors'])}),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: context-reset-ci-final-proof
+          path: ci-final-proof/
+          if-no-files-found: warn
