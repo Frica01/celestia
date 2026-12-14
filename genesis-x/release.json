@@ -1,8 +1,28 @@
 {
-  "stage": "GENESIS X XI",
+  "stage": "GENESIS X XIII",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "horizon-control",
+      "name": "操控优先 · 归心原境热修",
+      "run": 49202328429,
+      "artifact": "genesis-x-xiii-control-proof",
+      "sha": "24e2694e48a911aa8b01e261f91efd60f0e350b3d263530d3963a0c828153b0f",
+      "bytes": 588380,
+      "desc": "推荐 · 横向拖动已调转，静态阴影及画面缓存，原场景材质；连续移动性能仍待改善",
+      "query": "?look=craft"
+    },
+    {
+      "tag": "horizon-sound",
+      "name": "声息相连 · 原声景试听",
+      "run": 49201182911,
+      "artifact": "genesis-x-xii-sound-proof",
+      "sha": "57fcafab091c8c53a2f3c613395bfcced7581a4751ce348c4d54300454702846",
+      "bytes": 599562,
+      "desc": "原背景音乐及风铃，点击声音开启；独立旧操控诊断，不代表操控已修复",
+      "query": "?look=source"
+    },
     {
       "tag": "union",
       "name": "浑然一体 · 性能合流",
