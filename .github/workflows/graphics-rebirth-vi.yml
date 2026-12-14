@@ -1,0 +1,58 @@
+name: CELESTIA GRAPHICS STUDIO V2 fresh wildlife
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/graphics-rebirth-vi.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: New source and licensed stag, independent build
+        run: |
+          set -euo pipefail
+          mkdir -p graphics-vi-assets
+          base=https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e
+          curl -fL --retry 2 --max-time 45 "$base/public/glb/animals_pack/Stag.glb" -o graphics-vi-assets/Stag.glb
+          curl -fL --retry 2 --max-time 45 "$base/LICENSES.md" -o graphics-vi-assets/LICENSES.md
+          grep -F 'Ultimate Animated Animal Pack | CC0-1.0' graphics-vi-assets/LICENSES.md
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12
+          node experiments/genesis-x/build-graphics-rebirth-vi.mjs
+          cp graphics-vi-assets/LICENSES.md graphics-rebirth-vi-output/animal-LICENSES.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graphics-rebirth-vi-candidate
+          path: graphics-rebirth-vi-output/
+  scene:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        world: [deer, koi, birds]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: graphics-rebirth-vi-candidate
+          path: graphics-rebirth-vi-output
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          node experiments/genesis-x/test-graphics-rebirth-vi.mjs "${{ matrix.world }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graphics-rebirth-vi-${{ matrix.world }}-proof
+          path: graphics-rebirth-vi-output/
