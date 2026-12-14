@@ -1,7 +1,7 @@
-name: CELESTIA · ART RESET VII five-factor performance lab
+name: CELESTIA · ART RESET VIII AA shadow foliage stone lab
 on:
   push:
-    branches: [experiment/art-reset-vii-performance]
+    branches: [experiment/art-reset-viii]
 permissions:
   contents: read
   actions: read
@@ -47,9 +47,9 @@ jobs:
           npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
           node experiments/genesis-x/build-art-reset-iii.mjs
       - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
-      - run: node experiments/genesis-x/test-art-reset-vii.mjs
+      - run: node experiments/genesis-x/test-art-reset-viii.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: art-reset-vii-performance-proof
+          name: art-reset-viii-proof
           path: art-reset-iii-output/
