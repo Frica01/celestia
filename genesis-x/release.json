@@ -1,8 +1,28 @@
 {
-  "stage": "GENESIS X XVI",
+  "stage": "GENESIS X XVII",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "mobile-controls",
+      "name": "方寸之间 · 手机交互实验",
+      "run": 49206513330,
+      "artifact": "genesis-x-xvii-mobile-proof",
+      "sha": "b08a0e3bad6b844741cc275f6205c711de847cd5bce715e431a00fc5e45f4b6b",
+      "bytes": 284349,
+      "desc": "跟手摇杆、双指缩放及平移；原角色、台阶与声音保留，尚非美术升级",
+      "query": "?look=source&queue=bounded"
+    },
+    {
+      "tag": "audio-worker",
+      "name": "瞬息之间 · 音频隔离对照",
+      "run": 49206298491,
+      "artifact": "genesis-x-xvii-audio-worker-proof",
+      "sha": "6eefbac82fb24c42ba1c9cc164533f611926edeefb3a4c4944f6ecbc1ae08605",
+      "bytes": 286393,
+      "desc": "18路原始PCM一致，首触主线程合成迁出；真实手机首触仍待验证",
+      "query": "?look=source&queue=bounded&audioPrep=worker"
+    },
     {
       "tag": "playable-queue",
       "name": "行云无痕 · 原角色首触优化",
