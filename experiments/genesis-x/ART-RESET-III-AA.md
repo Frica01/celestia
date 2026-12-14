@@ -1,0 +1,3 @@
+# III targeted follow-up
+Confirmed III native P95 282.28ms exceeds200ms. Isolate context MSAA off at native resolution; no geometry or materials changed. New native only, reuse prior native and balanced evidence. Same gate and real touch. Compare actual screenshots for edge aliasing; not default if visual regression or no speed gain.
+Parent 97c966b141c2c9923d2a54ecb1f1b7b511a1e508/CI49221078569 artifact16720972625, HTML1269788B, original mesh instances49460 tris, 12 main draws, native mean265.31ms P95/max282.28, balanced mean280.22 max294.80. All input and pinch passed; performance failed. Main/Skill/Plugin Creator/Codex/paid API untouched. No publish before accepted.

@@ -1,7 +1,7 @@
-name: CELESTIA · ART RESET III composed CC0 garden
+name: CELESTIA · ART RESET III aa targeted follow-up
 on:
   push:
-    branches: [experiment/art-reset-iii-garden]
+    branches: [experiment/art-reset-iii-aa]
 permissions:
   contents: read
   actions: read
@@ -44,5 +44,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: art-reset-iii-garden-proof
+          name: art-reset-iii-aa-proof
           path: art-reset-iii-output/
