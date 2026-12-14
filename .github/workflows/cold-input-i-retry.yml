@@ -1,0 +1,57 @@
+name: CELESTIA COLD INPUT I exact-byte browser retry
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/cold-input-i-retry.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore already built candidate and original baseline, no rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p cold-baseline cold-input-output
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16763270810/zip" > cold-baseline/first-proof.zip
+          echo 'a15451641c48494deee22e99e57080a620d70d894437de26fb26ff2d908f1f0d  cold-baseline/first-proof.zip' | sha256sum -c -
+          unzip -q cold-baseline/first-proof.zip art.html sizes.json historical-worker.json -d cold-input-output
+          echo '868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5  cold-input-output/art.html' | sha256sum -c -
+          gh release download archive/art-reset-xv-final-49297031369 --repo "$GITHUB_REPOSITORY" --pattern proof.zip --dir cold-baseline
+          echo '6f7905ee8a1000e0a20a8e0c41218d0fca8f46dd103c06ed3289f3c38cc41f2a  cold-baseline/proof.zip' | sha256sum -c -
+          unzip -q cold-baseline/proof.zip art.html -d cold-baseline
+          echo 'eae166c2c120bbaa3999dd7b942cbb05c347083ffb1bb6db796595d1b40e0e2b  cold-baseline/art.html' | sha256sum -c -
+          npm install --no-save --no-package-lock playwright@1.51.1
+          python3 -m pip install --user pillow
+      - name: Cold trusted touch A/B/A and exact PCM, settled idle
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-cold-input.mjs || status=$?
+          python3 - <<'PY'
+          from PIL import Image, ImageChops
+          import pathlib,json
+          p=pathlib.Path('cold-input-output');files=[p/f'camera-{i}.png' for i in range(3)]
+          if all(f.exists() for f in files):
+              a=Image.open(files[0]).convert('RGB')
+              out=[ImageChops.difference(a,Image.open(f).convert('RGB')).getbbox() is None for f in files[1:]]
+              (p/'pixels.json').write_text(json.dumps({'camera_reset_exact':out}))
+              assert all(out),out
+          PY
+          exit "${status:-0}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cold-input-i-retry-proof
+          path: cold-input-output/
+          if-no-files-found: warn
