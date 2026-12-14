@@ -1,0 +1,38 @@
+name: CELESTIA XIV east diagnostic only
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/art-reset-xiv-east-final.yml']
+permissions:
+  contents: read
+jobs:
+  east-new-sections:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact XIII candidate and measure two new sections
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p xiii-exact
+          gh release download archive/art-reset-xiii-final-49292477930 --repo "$GITHUB_REPOSITORY" --pattern proof.zip --dir xiii-exact
+          echo '3c8d0a0ac038c53f424f68b1cc579b62c2861158058cb4bfd952deb2ce56d777  xiii-exact/proof.zip' | sha256sum -c -
+          unzip -q xiii-exact/proof.zip art.html -d xiii-exact
+          echo 'fb191cd3ab4666d6d0d2ae76e9eaa65b5159a0df91f2c1dddfc61379f98bbe96  xiii-exact/art.html' | sha256sum -c -
+          npm install --no-save --no-package-lock playwright@1.51.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-art-reset-xiv-east-final.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-xiv-east-final-proof
+          path: xiv-east-final-output/
+          if-no-files-found: warn
