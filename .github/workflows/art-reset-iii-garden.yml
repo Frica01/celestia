@@ -1,0 +1,48 @@
+name: CELESTIA · ART RESET III composed CC0 garden
+on:
+  push:
+    branches: [experiment/art-reset-iii-garden]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  garden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: art-reset-i-scan-proof
+          path: verified-rock
+          run-id: '49209817632'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: art-reset-ii-fern-proof
+          path: verified-fern
+          run-id: '49216914203'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: art-reset-ii-pavilion-proof
+          path: verified-pavilion
+          run-id: '49216914203'
+          github-token: ${{ github.token }}
+      - run: |
+          python3 -m pip install --user numpy pillow
+          python3 experiments/genesis-x/pack-art-reset-iii.py
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
+          node experiments/genesis-x/build-art-reset-iii.mjs
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node experiments/genesis-x/test-art-reset-iii.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-iii-garden-proof
+          path: art-reset-iii-output/
