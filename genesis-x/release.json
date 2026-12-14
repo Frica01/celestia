@@ -1,11 +1,21 @@
 {
-  "stage": "ART RESET XI FINAL",
+  "stage": "ART RESET XII FRONT COURT",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
     {
       "tag": "art-reset-ix-garden",
-      "name": "生机盎然 · 有声庭院",
+      "name": "山水有情 · 前庭漫游",
+      "run": 49288661199,
+      "archive": "archive/art-reset-xii-roam-49288661199",
+      "sha": "3852bef389d3ae5661af0b4eb7e6a88f8b84d808167477dece038dc828753f66",
+      "bytes": 1373444,
+      "desc": "左下浮动摇杆、双轴前庭移动、镜头跟随、原声景和静置休眠；安全区有限，原进亭通道单独保留。",
+      "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1"
+    },
+    {
+      "tag": "art-reset-xi-corridor",
+      "name": "生机盎然 · 原有声进亭通道",
       "run": 49272135743,
       "archive": "archive/art-reset-xi-mobile-49272584554",
       "sha": "2f791b959b6683de460fb1c4eba7003719c81a56da3abc918c3bcdcb5d247e9b",
