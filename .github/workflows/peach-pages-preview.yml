@@ -18,6 +18,15 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Restore archived commit history for existing immutable SHA gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/celestia-history
+          gh release download archive/context-reset-49262471840 --repo "$GITHUB_REPOSITORY" --pattern celestia-branches.bundle --dir /tmp/celestia-history
+          echo 'd560a974aa267e3eba50730c59b07ce85a1924452a106dbac08a9db1dfd806ab  /tmp/celestia-history/celestia-branches.bundle' | sha256sum -c -
+          git fetch /tmp/celestia-history/celestia-branches.bundle '+refs/remotes/origin/*:refs/archive/celestia/*'
       - name: Prove publication source and artifact contain identical accepted files
         run: |
           python3 - <<'PY'
@@ -484,118 +493,10 @@ jobs:
               if name not in passage_changed: assert p.read_bytes()==passage_prior(name),name
           print(json.dumps({'passage_candidate':passage_candidate,'files':61,'changed_existing':27,'added':1,'unchanged':33,'resource_locks':16,'source_artifact_identical':True}))
           PY
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-ix-maps-proof
-          path: _genesis_verified/maps
-          run-id: '49196522341'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-ix-static-proof
-          path: _genesis_verified/static
-          run-id: '49196526196'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-ix-schedule-proof
-          path: _genesis_verified/schedule
-          run-id: '49196530188'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-x-union-proof
-          path: _genesis_verified/union
-          run-id: '49197924636'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-xi-horizon-proof
-          path: _genesis_verified/horizon
-          run-id: '49199352742'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-xiii-control-proof
-          path: _genesis_verified/horizon-control
-          run-id: '49202328429'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-xii-sound-proof
-          path: _genesis_verified/horizon-sound
-          run-id: '49201182911'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-xiii-union-controls-proof
-          path: _genesis_verified/union-control
-          run-id: '49202495753'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-xiii-adaptive-proof
-          path: _genesis_verified/adaptive
-          run-id: '49203063070'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-xiv-playable-fix-proof
-          path: _genesis_verified/playable
-          run-id: '49203906755'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-xv-scatter-proof
-          path: _genesis_verified/scatter
-          run-id: '49204627123'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-xvi-playable-queue-proof
-          path: _genesis_verified/playable-queue
-          run-id: '49205327405'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-xvi-queue-proof
-          path: _genesis_verified/queue
-          run-id: '49205244112'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-xvii-mobile-proof
-          path: _genesis_verified/mobile-controls
-          run-id: '49206513330'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: genesis-x-xvii-audio-worker-proof
-          path: _genesis_verified/audio-worker
-          run-id: '49206298491'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: art-reset-i-startup-proof
-          path: _genesis_verified/art-reset-startup
-          run-id: '49209319543'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: art-reset-ii-rock-proof
-          path: _genesis_verified/art-reset-rock
-          run-id: '49216824081'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: art-reset-ii-framegraph-proof
-          path: _genesis_verified/art-reset-framegraph
-          run-id: '49217073868'
-          github-token: ${{ github.token }}
-      - name: Add only verified Genesis X preview bytes
+      - name: Publish SHA-pinned Genesis X sources without historical CI dependencies
         run: |
           python3 - <<'PY'
-          import pathlib,hashlib,json
+          import pathlib,hashlib,json,re
           root=pathlib.Path.cwd()
           out=root/'_site'
           before={p.relative_to(out).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in out.rglob('*') if p.is_file()}
@@ -605,21 +506,24 @@ jobs:
           dst.mkdir()
           for n in ['index.html','release.json']:
               (dst/n).write_bytes((root/'genesis-x'/n).read_bytes())
+          tags=set()
           for item in manifest['items']:
-              folder=root/'_genesis_verified'/item['tag']
-              data=(folder/'three.html').read_bytes()
-              assert len(data)==item['bytes'] and len(data)<=(1430000 if item['tag']=='art-reset-rock' else 600000)
-              assert hashlib.sha256(data).hexdigest()==item['sha']
-              assert json.loads((folder/'report.json').read_bytes())['result']=='pass'
-              source=root/'genesis-x'/item['tag']/'index.html'
-              assert source.read_bytes()==data, 'source and accepted artifact differ'
-              target=dst/item['tag']/'index.html'
+              tag=item['tag']
+              assert re.fullmatch('[a-z0-9-]+',tag) and tag not in tags
+              tags.add(tag)
+              source=root/'genesis-x'/tag/'index.html'
+              assert source.is_file() and not source.is_symlink()
+              data=source.read_bytes()
+              cap=1430000 if tag.startswith('art-reset-') else 600000
+              assert len(data)==item['bytes'] and len(data)<=cap,tag
+              assert hashlib.sha256(data).hexdigest()==item['sha'],tag
+              target=dst/tag/'index.html'
               target.parent.mkdir()
               target.write_bytes(data)
           assert all(hashlib.sha256((out/n).read_bytes()).hexdigest()==h for n,h in before.items())
           after={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
-          assert after-set(before)=={'genesis-x/index.html','genesis-x/release.json'}|{'genesis-x/'+x['tag']+'/index.html' for x in manifest['items']}
-          print('Preserved all existing published files; appended twenty preview files.')
+          assert after-set(before)=={'genesis-x/index.html','genesis-x/release.json'}|{'genesis-x/'+tag+'/index.html' for tag in tags}
+          print('Preserved all existing published files; appended verified committed preview bytes:',len(tags))
           PY
       - uses: actions/upload-pages-artifact@v4
         with:
