@@ -7,7 +7,7 @@ const themes={
 };
 export function buildNewWorld(scene,geo,mats,models,theme,sun){
  const t=themes[theme];if(!t)throw Error('unknown scene');scene.background=new Color(t.sky);scene.fog.color.set(t.fog);scene.fog.density=.028;const hemi=scene.children.find(o=>o.isHemisphereLight);hemi.color.set(t.ambient);hemi.groundColor.set(t.bounce);sun.color.set(t.sun);sun.intensity=t.light;sun.position.set(-7,12,5);
- const obstacles=[],decor=[],supports=[],bounds=theme==='meadow'?[-4.8,4.8,-6,5.1]:[-1.5,1.5,-8,5.1];
+ const obstacles=[],decor=[],supports=[],bounds=theme==='meadow'?[-4.8,4.8,-6,5.1]:[-1.38,1.38,-8,5.1];
  const mat=(c,rough=.85)=>{const m=new MeshStandardMaterial({color:c,roughness:rough});mats.add(m);return m},basic=c=>{const m=new MeshBasicMaterial({color:c});mats.add(m);return m};
  function mesh(g,m,x,y,z,shadow=true){const o=new Mesh(g,m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);geo.add(g);mats.add(m);return o}
  function box(w,h,d,m,x,y,z,shadow=true){return mesh(new BoxGeometry(w,h,d),m,x,y,z,shadow)}
@@ -22,7 +22,7 @@ export function buildNewWorld(scene,geo,mats,models,theme,sun){
   // Long, intimate gorge with mature rock formations rising on both sides.
   supports.push(terrain(26,32,()=>0,'#657e5b','#a1a984'));
   const path=mat('#b5b09b');for(let i=0;i<14;i++){const z=5-i*1.03;supports.push(box(2.7,.045,.94,path,0,.0225,z))}
-  for(let i=0;i<6;i++){const z=4.4-i*2.65;for(const side of [-1,1]){mature('rock',side*(4.1+.3*Math.sin(i)),z,3.1+(i%2)*.4,i*.9+side,0,2.1,false);mature('fern',side*2.8,z+.4,.65,i*1.1,0,1,false)}}
+  for(let i=0;i<6;i++){const z=4.4-i*2.65;for(const side of [-1,1]){mature('rock',side*(4.1+.3*Math.sin(i)),z,3.1+(i%2)*.4,i*.9+side,0,2.1,true);mature('fern',side*2.8,z+.4,.65,i*1.1,0,1,false)}}
   for(const side of [-1,1])for(let i=0;i<3;i++)mature('rock',side*(5.6+i*2.6),-11-i*3,5.3,.8+i,0,2.8,false);
   // Real spring pool beyond the end of the walk, framed by rocks.
   const g=new CircleGeometry(2.1,64);g.rotateX(-Math.PI/2);mesh(g,mat('#589f9e',.25),0,.012,-11,false);
@@ -43,10 +43,10 @@ export function buildNewWorld(scene,geo,mats,models,theme,sun){
   // Broad rolling flower meadow: free lateral roaming, real slope support.
   supports.push(terrain(30,32,hill,'#79b05e','#c0cc78'));
   const stem=mat('#4e884c'),petals=[mat('#f9acbe'),mat('#f6d07a'),mat('#d9b5ed'),mat('#fff0c9')];
-  const stemGeo=new CylinderGeometry(.018,.022,.26,5),flowerGeo=new SphereGeometry(.095,7,5),headGeo=new SphereGeometry(.038,6,4);
+  const stemGeo=new CylinderGeometry(.018,.022,.26,5),flowerGeo=new SphereGeometry(.095,5,3),headGeo=new SphereGeometry(.038,5,3);
   function scatter(g,m,rows){const o=new InstancedMesh(g,m,rows.length),mx=new Matrix4();for(let i=0;i<rows.length;i++){const [x,y,z,sx,sy,sz]=rows[i];mx.makeScale(sx,sy,sz);mx.setPosition(x,y,z);o.setMatrixAt(i,mx)}o.castShadow=false;o.receiveShadow=true;scene.add(o);geo.add(g);mats.add(m)}
   const stalks=[],heads=[],batches=[[],[],[],[]];let seed=137;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
-  for(let i=0;i<950;i++){const x=(rnd()-.5)*24,z=(rnd()-.5)*25;if(Math.abs(x)<1.15&&z>-7&&z<6)continue;const y=hill(x,z),h=.75+rnd()*.7,k=Math.floor(rnd()*4);stalks.push([x,y+.13*h,z,h,h,h]);heads.push([x,y+.30*h,z,h,h,h]);for(let j=0;j<5;j++){const a=j*6.283185/5;batches[k].push([x+.08*h*Math.cos(a),y+.27*h,z+.08*h*Math.sin(a),h,.45*h,h])}}
+  for(let i=0;i<620;i++){const x=(rnd()-.5)*24,z=(rnd()-.5)*25;if(Math.abs(x)<1.15&&z>-7&&z<6)continue;const y=hill(x,z),h=.75+rnd()*.7,k=Math.floor(rnd()*4);stalks.push([x,y+.13*h,z,h,h,h]);heads.push([x,y+.30*h,z,h,h,h]);for(let j=0;j<5;j++){const a=j*6.283185/5;batches[k].push([x+.08*h*Math.cos(a),y+.27*h,z+.08*h*Math.sin(a),h,.45*h,h])}}
   scatter(stemGeo,stem,stalks);scatter(headGeo,gold,heads);for(let k=0;k<4;k++)scatter(flowerGeo,petals[k],batches[k]);
   for(let i=0;i<8;i++){const a=i*2.39996,x=Math.cos(a)*11,z=Math.sin(a)*11;mature('rock',x,z,3.4,a,hill(x,z),1.4,false)}
   // Offset overlook, not a central pavilion.
