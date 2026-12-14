@@ -44,7 +44,7 @@ try{
    assert.equal(row.pcmHashes.length,18);assert(row.pcm.some(v=>Math.abs(v)>1e-6));
    if(gesture==='joystick'){const s=await p.evaluate(()=>lab.stats());assert(s.free.moves>0&&s.free.maxJump<=.15)}
    if(gesture==='camera'){await p.evaluate(()=>lab.reset());await p.waitForTimeout(700);await p.locator('canvas').screenshot({path:out+'/camera-'+i+'.png'})}
-   const stopped=await p.evaluate(()=>lab.stats().draws);await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>lab.stats().draws),stopped);
+   await p.waitForFunction(()=>lab.stats().gpu.pending===0,null,{timeout:30000});await p.waitForTimeout(750);await p.waitForFunction(()=>lab.stats().gpu.pending===0,null,{timeout:30000});const stopped=await p.evaluate(()=>lab.stats().draws);await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>lab.stats().draws),stopped);row.idle={before:stopped,after:await p.evaluate(()=>lab.stats().draws)};
    await p.locator('#gardenSound').tap();await p.waitForTimeout(800);const mute=await p.evaluate(()=>({s:lab.audioState(),pcm:lab.pcm()}));assert(!mute.s.enabled&&mute.pcm.every(v=>Math.abs(v)<1e-4));
    await p.locator('#gardenSound').tap();await p.waitForFunction(()=>lab.audioState().enabled&&lab.pcm().some(v=>Math.abs(v)>1e-6),null,{timeout:10000});row.mute=mute;row.unmute=await p.evaluate(()=>lab.pcm());assert.deepEqual(errors,[]);
    row.status='pass';await p.evaluate(()=>lab.dispose());save();
