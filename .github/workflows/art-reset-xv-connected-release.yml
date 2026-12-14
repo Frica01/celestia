@@ -1,0 +1,96 @@
+name: CELESTIA XV connected walk optional preview
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/art-reset-xv-connected-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: celestia-preview-staging
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preserve unique XV evidence and add tested diagnostic route without changing HTML
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p xv-proof restored xv-release-output
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16755366271/zip" > xv-proof/walk.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16755027023/zip" > xv-proof/original-ridges.zip
+          echo '5efe96e628773c8c861b6c627917f5e18603db9f3612f80ad50d1b18a6786dc0  xv-proof/walk.zip' | sha256sum -c -
+          echo 'be7434dbff692916f52cd8cd27df7a2d51787b2a04722124aa08720e58443ed9  xv-proof/original-ridges.zip' | sha256sum -c -
+          tag="archive/art-reset-xv-walk-$GITHUB_RUN_ID"
+          gh release create "$tag" xv-proof/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'XV connected walking and original horizon evidence' --notes 'Accepted five-leg experimental route, original safe default retained. First horizon rejected visually for floating edges.' --prerelease --latest=false
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir restored
+          cmp xv-proof/walk.zip restored/walk.zip
+          cmp xv-proof/original-ridges.zip restored/original-ridges.zip
+          export ARCHIVE_TAG="$tag"
+          git fetch origin refs/heads/preview/peach-art-i
+          git worktree add --detach /tmp/ce-preview FETCH_HEAD
+          python3 - <<'PY'
+          import pathlib,json,hashlib,zipfile,os,html
+          root=pathlib.Path('/tmp/ce-preview/genesis-x')
+          p=root/'release.json';m=json.loads(p.read_bytes())
+          assert m['stage']=='ART RESET XIV FINAL','do not overwrite newer preview'
+          for i in m['items']:
+              b=(root/i['tag']/'index.html').read_bytes()
+              assert len(b)==i['bytes'] and hashlib.sha256(b).hexdigest()==i['sha']
+          item=next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')
+          assert item['sha']=='a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18'
+          with zipfile.ZipFile('xv-proof/walk.zip') as z:r=json.loads(z.read('report.json'))
+          assert r['status']=='pass' and r['roundTrip'] and len(r['phases'])==5
+          assert r['end']['free']['moves']==195 and r['end']['free']['rejected']==0
+          assert all(v['result']=='reached' and v['end']['free']['maxJump']<=.15 and v['end']['free']['supportError']<=1e-5 and v['end']['audio']['enabled'] and max(map(abs,v['end']['pcm']))>1e-6 for v in r['phases'])
+          assert all(0<=v['x']<=2.3 and 2.2<=v['z']<=5.4 for v in r['end']['free']['audit'])
+          query=item['query']+'&wide=1&verifyRoam=1'
+          m['experimentalRoute']={'query':query,'archive':os.environ['ARCHIVE_TAG'],'run':int(os.environ['GITHUB_RUN_ID']),'scope':'five-leg verified route; not full east area certification','htmlSha256':item['sha']}
+          m['stage']='ART RESET XV WALK'
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          idx=root/'index.html';s=idx.read_text();anchor='<a class="item" href="art-reset-ix-garden/index.html?'
+          assert s.count(anchor)==1
+          at=s.index('</a>',s.index(anchor))+4
+          card='<a class="item" href="art-reset-ix-garden/index.html'+html.escape(query)+'"><strong>柳暗花明 · 东侧往返试验</strong>五段路线已经验证，保留安全阻挡及原声景。仅试验入口，不代表整个东侧已完成验收。<br><small>同一HTML · 支撑实时复核</small></a>'
+          idx.write_text(s[:at]+card+s[at:])
+          PY
+          cd /tmp/ce-preview
+          git add genesis-x/index.html genesis-x/release.json
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'XV connected walk: optional tested route, stable default unchanged'
+          git push origin HEAD:refs/heads/preview/peach-art-i
+      - name: Verify all published HTML and experimental route bytes
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          def get(p):
+              with urllib.request.urlopen(urllib.request.Request(base+p,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA XV public gate'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  m=json.loads(get('release.json'));assert m['stage']=='ART RESET XV WALK'
+                  rows=[]
+                  for i in m['items']:
+                      b=get(i['tag']+'/index.html');h=hashlib.sha256(b).hexdigest()
+                      assert len(b)==i['bytes'] and h==i['sha'],i['tag'];rows.append({'tag':i['tag'],'sha256':h,'bytes':len(b)})
+                  b=get('art-reset-ix-garden/index.html'+m['experimentalRoute']['query'])
+                  assert hashlib.sha256(b).hexdigest()==m['experimentalRoute']['htmlSha256']
+                  assert b'wide=1' in get('')
+                  pathlib.Path('xv-release-output/public.json').write_text(json.dumps({'passed':True,'rows':rows,'route':m['experimentalRoute']},indent=2))
+                  print('Verified',len(rows),'public files and optional route');break
+              except Exception as e:
+                  print(e,flush=True)
+                  if attempt==11:raise
+                  time.sleep(12)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-xv-connected-release-proof
+          path: xv-release-output/
+          if-no-files-found: warn
