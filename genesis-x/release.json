@@ -1,8 +1,18 @@
 {
-  "stage": "GENESIS X XIII",
+  "stage": "GENESIS X XIV",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "adaptive",
+      "name": "行云流水 · 交互自适应",
+      "run": 49203063070,
+      "artifact": "genesis-x-xiii-adaptive-proof",
+      "sha": "6d81e3061dfb706ee3eec1d56a42d749eeda69d2889fdd0b07bc0f197ce32d3e",
+      "bytes": 521360,
+      "desc": "可选模式 · 连续操作自适应分辨率，停止恢复高清；手机流畅度待真人验收",
+      "query": "?shot=walk&schedule=mobile&interaction=adaptive"
+    },
     {
       "tag": "union-control",
       "name": "浑然一体 · 操控热修",

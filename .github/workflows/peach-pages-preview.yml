@@ -532,6 +532,12 @@ jobs:
           path: _genesis_verified/union-control
           run-id: '49202495753'
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: genesis-x-xiii-adaptive-proof
+          path: _genesis_verified/adaptive
+          run-id: '49203063070'
+          github-token: ${{ github.token }}
       - name: Add only verified Genesis X preview bytes
         run: |
           python3 - <<'PY'
@@ -551,13 +557,15 @@ jobs:
               assert len(data)==item['bytes'] and len(data)<=600000
               assert hashlib.sha256(data).hexdigest()==item['sha']
               assert json.loads((folder/'report.json').read_bytes())['result']=='pass'
+              source=root/'genesis-x'/item['tag']/'index.html'
+              assert source.read_bytes()==data, 'source and accepted artifact differ'
               target=dst/item['tag']/'index.html'
               target.parent.mkdir()
               target.write_bytes(data)
           assert all(hashlib.sha256((out/n).read_bytes()).hexdigest()==h for n,h in before.items())
           after={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
           assert after-set(before)=={'genesis-x/index.html','genesis-x/release.json'}|{'genesis-x/'+x['tag']+'/index.html' for x in manifest['items']}
-          print('Preserved all existing published files; appended ten preview files.')
+          print('Preserved all existing published files; appended eleven preview files.')
           PY
       - uses: actions/upload-pages-artifact@v4
         with:
