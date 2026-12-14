@@ -5,6 +5,7 @@ on:
     paths: ['.github/workflows/art-reset-x-stage.yml']
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: celestia-preview-staging
   cancel-in-progress: false
@@ -22,13 +23,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p archive staging-proof
-          gh release download archive/asset-vault-49262915304 --repo "$GITHUB_REPOSITORY" --pattern ix-final-proof.zip --dir archive
-          echo 'f21486bcbc453c85330f88d4dd515b8e143b2180006d14b6abf481739379114e  archive/ix-final-proof.zip' | sha256sum -c -
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16741133908/zip" > archive/idle.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16740398082/zip" > archive/tree.zip
+          echo 'd82ea836ea08e0e99e60cb04b424fdff6c681d0f260b63ef00472b2dabb1d20c  archive/idle.zip' | sha256sum -c -
+          echo '7f12d8273cba32d1758e5f9e9be7872c5e4a298bc42255898f482efbe68710ca  archive/tree.zip' | sha256sum -c -
+          tag="archive/art-reset-x-$GITHUB_RUN_ID"
+          gh release create "$tag" archive/idle.zip archive/tree.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'ART RESET X accepted idle and tree study evidence' --notes 'Accepted static idle optimization and isolated tree bake; tree not integrated.' --prerelease --latest=false
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir staging-proof
+          cmp archive/idle.zip staging-proof/idle.zip
+          cmp archive/tree.zip staging-proof/tree.zip
+          rm staging-proof/*.zip
+          export ARCHIVE_TAG="$tag"
           git fetch origin refs/heads/preview/peach-art-i
           old=$(git rev-parse FETCH_HEAD)
           git worktree add --detach /tmp/celestia-preview "$old"
           python3 - <<'PY'
-          import pathlib,hashlib,zipfile,json,html
+          import pathlib,hashlib,zipfile,json,os
           root=pathlib.Path('/tmp/celestia-preview')
           base=root/'genesis-x'
           manifest=base/'release.json'
@@ -36,30 +46,28 @@ jobs:
           for item in m['items']:
               raw=(base/item['tag']/'index.html').read_bytes()
               assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha'],item['tag']
-          with zipfile.ZipFile('archive/ix-final-proof.zip') as z:
-              raw=z.read('three.html')
+          with zipfile.ZipFile('archive/idle.zip') as z:
+              raw=z.read('candidate.html')
+              report=json.loads(z.read('report.json'))
+              assert report['results'][1]['rafIdle']<=2
           h=hashlib.sha256(raw).hexdigest()
-          assert h=='b7b3ac24c2226f4426680ac5e9c822af644d6d3e74b608a9e5b92a5d71eae2e5' and len(raw)==1363340 and len(raw)<=1430000
+          assert h=='c7df8a5859d516a336495a30298451645216a9a9546f21731bdb45b7000c7497' and len(raw)==1363408
           tag='art-reset-ix-garden'
-          assert not any(i['tag']==tag for i in m['items'])
-          p=base/tag/'index.html'
-          p.parent.mkdir()
-          p.write_bytes(raw)
-          item={'tag':tag,'name':'万木归一 · 成熟庭院与实体坡面','run':49260059888,'archive':'archive/asset-vault-49262915304','sha':h,'bytes':len(raw),'desc':'独立精品庭院样板：真实成熟凉亭、岩石、蕨类、实体坡面与角色通行。拖动、双指缩放，W 键通行；手机移动及声音未合流。','query':'?repair=1&stoneHarmony=1'}
-          m['items'].insert(0,item)
-          m['stage']='ART RESET IX'
+          item=next(i for i in m['items'] if i['tag']==tag)
+          assert item['sha']=='b7b3ac24c2226f4426680ac5e9c822af644d6d3e74b608a9e5b92a5d71eae2e5'
+          (base/tag/'index.html').write_bytes(raw)
+          item.update({'run':49268072675,'archive':os.environ['ARCHIVE_TAG'],'sha':h,'bytes':len(raw),'name':'动静相宜 · 成熟庭院','desc':'保留成熟庭院与实体坡面，静置帧回调休眠，拖动、双指缩放及W键通行唤醒。手机移动及声音未合流。'})
+          m['stage']='ART RESET X'
           manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
           index=base/'index.html'
           text=index.read_text()
-          old='<a class="item" href="art-reset-rock/index.html?batch=instanced">'
-          assert text.count(old)==1
-          card='<a class="item" href="'+tag+'/index.html?repair=1&amp;stoneHarmony=1"><strong>'+html.escape(item['name'])+'</strong>'+html.escape(item['desc'])+'<br><small>1.363 MB · 原画质 · 独立验收样板</small></a>'
-          index.write_text(text.replace('CELESTIA · ART RESET II','CELESTIA · ART RESET IX').replace(old,card+old))
-          pathlib.Path('staging-proof/staged.json').write_text(json.dumps({'old_items':len(m['items'])-1,'new_items':len(m['items']),'new_sha256':h,'bytes':len(raw),'status':'source staged; Pages publication separate'},indent=2))
+          text=text.replace('CELESTIA · ART RESET IX','CELESTIA · ART RESET X').replace('万木归一 · 成熟庭院与实体坡面','动静相宜 · 成熟庭院').replace('1.363 MB · 原画质 · 独立验收样板','1.363 MB · 静置休眠 · 原画质')
+          index.write_text(text)
+          pathlib.Path('staging-proof/staged.json').write_text(json.dumps({'sha256':h,'bytes':len(raw),'archive':os.environ['ARCHIVE_TAG'],'status':'source staged; Pages publication separate'},indent=2))
           PY
           cd /tmp/celestia-preview
           git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-ix-garden/index.html
-          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ART RESET IX: stage exact accepted standalone courtyard'
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ART RESET X: roll accepted idle improvement into existing courtyard'
           git push origin HEAD:refs/heads/preview/peach-art-i
           git rev-parse HEAD > "$GITHUB_WORKSPACE/staging-proof/preview-commit.txt"
       - uses: actions/upload-artifact@v4
