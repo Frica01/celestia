@@ -1,8 +1,18 @@
 {
-  "stage": "GENESIS X XVII",
+  "stage": "ART RESET I",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "art-reset-startup",
+      "name": "脱胎换骨 · 首触与手机交互合流",
+      "run": 49209319543,
+      "artifact": "art-reset-i-startup-proof",
+      "sha": "092f5266a04367ad19d2a9b922e63b62d4ffda4f881b2cca01383aa45caa8b90",
+      "bytes": 288480,
+      "desc": "技术对照 · 原角色、Worker音频、跟手摇杆、双指操作、启动首帧；非美术重建",
+      "query": "?look=source&queue=bounded&audioPrep=worker&boot=staged"
+    },
     {
       "tag": "mobile-controls",
       "name": "方寸之间 · 手机交互实验",

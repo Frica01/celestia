@@ -574,6 +574,12 @@ jobs:
           path: _genesis_verified/audio-worker
           run-id: '49206298491'
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: art-reset-i-startup-proof
+          path: _genesis_verified/art-reset-startup
+          run-id: '49209319543'
+          github-token: ${{ github.token }}
       - name: Add only verified Genesis X preview bytes
         run: |
           python3 - <<'PY'
@@ -601,7 +607,7 @@ jobs:
           assert all(hashlib.sha256((out/n).read_bytes()).hexdigest()==h for n,h in before.items())
           after={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
           assert after-set(before)=={'genesis-x/index.html','genesis-x/release.json'}|{'genesis-x/'+x['tag']+'/index.html' for x in manifest['items']}
-          print('Preserved all existing published files; appended seventeen preview files.')
+          print('Preserved all existing published files; appended eighteen preview files.')
           PY
       - uses: actions/upload-pages-artifact@v4
         with:
