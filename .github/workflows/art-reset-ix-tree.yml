@@ -1,0 +1,29 @@
+name: CELESTIA IX tree acquisition
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths:
+      - '.github/workflows/art-reset-ix-tree.yml'
+      - 'experiments/genesis-x/fetch-art-reset-ix-tree.py'
+      - 'experiments/genesis-x/pack-art-reset-ix-tree.mjs'
+permissions:
+  contents: read
+jobs:
+  tree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 experiments/genesis-x/fetch-art-reset-ix-tree.py
+      - run: npm install --no-save --no-package-lock @gltf-transform/core@4.2.1 @gltf-transform/functions@4.2.1 @gltf-transform/extensions@4.2.1 meshoptimizer@0.23.0
+      - run: node experiments/genesis-x/pack-art-reset-ix-tree.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-ix-tree-proof
+          path: art-reset-iii-output/
