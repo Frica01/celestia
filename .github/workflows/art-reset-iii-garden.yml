@@ -1,7 +1,7 @@
-name: CELESTIA · ART RESET VI part-specific contact diagnosis
+name: CELESTIA · ART RESET VI visible support ramp trial
 on:
   push:
-    branches: [experiment/art-reset-vi-contact]
+    branches: [experiment/art-reset-vi-step]
 permissions:
   contents: read
   actions: read
@@ -51,5 +51,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: art-reset-vi-contact-proof
+          name: art-reset-vi-step-proof
           path: art-reset-iii-output/
