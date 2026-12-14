@@ -1,0 +1,122 @@
+name: CELESTIA WORLD REBIRTH II three distinct spaces
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/world-rebirth-ii-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: celestia-preview-staging
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact three-scene evidence, archive and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p rebirth-ii-proof rebirth-ii-release-output restored
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16767940000/zip" > rebirth-ii-proof/canyon.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16765467158/zip" > rebirth-ii-proof/bridge.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16766990652/zip" > rebirth-ii-proof/meadow.zip
+          cat > rebirth-ii-proof/SHA256SUMS <<'EOF'
+          4f977e1003cdd3b4d5c72a0a36f8a497dc84133e3cb9009c2cec6ed3e20d0641  canyon.zip
+          6bade20e53bbca8bb15db1d6d298193c3755743eb49f535da26ef6530c6db053  bridge.zip
+          32baacba3b045917bfa37527ff6bbfeba334d1ed40228305cf424687f9d23863  meadow.zip
+          EOF
+          (cd rebirth-ii-proof; sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import pathlib,zipfile,hashlib,json
+          root=pathlib.Path('rebirth-ii-proof');rows=[]
+          expected='cd11b55bd08285e2671c0bf4b6954745c564b551a95c45a2d5be8f88865cfb89'
+          for world in ['canyon','bridge','meadow']:
+              with zipfile.ZipFile(root/(world+'.zip')) as z:
+                  b=z.read('art.html');r=json.loads(z.read(world+'.json'))
+                  assert len(b)==1377412 and len(b)<=1430000 and hashlib.sha256(b).hexdigest()==expected
+                  assert r['sha256']==expected and r['status']=='pass' and r['world']==world and r['firstHandlerMs']<150
+                  assert r['initial']['audio']['cold']['gestureGranted']==False and not r['initial']['audio']['cold']['installed']
+                  assert r['end']['audio']['cold']['installed'] and not r['end']['audio']['cold']['workerFailed']
+                  assert r['end']['free']['moves']>=30 and r['end']['free']['maxJump']<=.15 and r['end']['audio']['steps']>0 and r['pcmPeak']>1e-6
+                  assert all(n in z.namelist() for n in [world+'-front.png',world+'-walk.png',world+'-side.png',world+'-destination.png'])
+                  d=r['destination']['free'];assert (d['x']>3.2 if world=='meadow' else d['z']<-4.5)
+                  rows.append({'world':world,'handlerMs':r['firstHandlerMs'],'moves':r['end']['free']['moves'],'steps':r['end']['audio']['steps'],'pcmPeak':r['pcmPeak']})
+                  (root/'art.html').write_bytes(b)
+          pathlib.Path('rebirth-ii-release-output/accepted.json').write_text(json.dumps({'sha256':expected,'bytes':len(b),'scenes':rows},indent=2))
+          PY
+          tag="archive/world-rebirth-ii-$GITHUB_RUN_ID"
+          gh release create "$tag" rebirth-ii-proof/canyon.zip rebirth-ii-proof/bridge.zip rebirth-ii-proof/meadow.zip rebirth-ii-release-output/accepted.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'WORLD REBIRTH II three distinct spaces' --notes 'Actual three-scene playable tests; shared B-derived runtime with silent audio graph preparation; no changes to frozen garden or official game. Real phone acceptance pending; art prototypes.' --prerelease --latest=false
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir restored
+          for n in canyon bridge meadow; do cmp "rebirth-ii-proof/$n.zip" "restored/$n.zip"; done
+          cmp rebirth-ii-release-output/accepted.json restored/accepted.json
+          export ARCHIVE_TAG="$tag"
+          git fetch origin refs/heads/preview/peach-art-i
+          git worktree add --detach /tmp/ce-preview FETCH_HEAD
+          python3 - <<'PY'
+          import pathlib,hashlib,json,os,html
+          root=pathlib.Path('/tmp/ce-preview/genesis-x')
+          p=root/'release.json';m=json.loads(p.read_bytes())
+          assert m['stage']=='WORLD REBIRTH I' and len(m['items'])==23,'do not overwrite a newer release'
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          for i in m['items']:
+              b=(root/i['tag']/'index.html').read_bytes()
+              assert len(b)==i['bytes'] and h(b)==i['sha']
+          old=next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')
+          assert old['sha']=='868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5'
+          b=pathlib.Path('rebirth-ii-proof/art.html').read_bytes();assert h(b)=='cd11b55bd08285e2671c0bf4b6954745c564b551a95c45a2d5be8f88865cfb89'
+          tag='art-reset-world-rebirth-ii';dest=root/tag;assert not dest.exists();dest.mkdir();(dest/'index.html').write_bytes(b)
+          scenes=[{'world':'canyon','name':'幽谷寻泉','desc':'岩壁夹道，深入谷底探泉。'},{'world':'bridge','name':'烟水长廊','desc':'真实木桥与栏杆，临水漫步。'},{'world':'meadow','name':'花海逐风','desc':'起伏花丘，开放漫游。'}]
+          for scene in scenes:scene['query']='?world='+scene['world']
+          m['items'].insert(0,{'tag':tag,'name':'天地万象 · 三境共用作品','run':int(os.environ['GITHUB_RUN_ID']),'archive':os.environ['ARCHIVE_TAG'],'sha':h(b),'bytes':len(b),'desc':'峡谷、水廊、花海，B版音频底座，实际漫游通过。','query':'?world=bridge'})
+          m['stage']='WORLD REBIRTH II'
+          m['worldRebirthII']={'tag':tag,'scenes':scenes,'proofRun':49314261725,'canyonProofRun':49314956536,'physicalPhone':'NOT_RUN','htmlSha256':h(b)}
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          idx=root/'index.html';s=idx.read_text();anchor='<a class="item"'
+          at=s.index(anchor)
+          cards=''.join('<a class="item" href="'+tag+'/index.html'+html.escape(i['query'])+'"><strong>'+html.escape(i['name'])+'</strong>'+html.escape(i['desc'])+'<br><small>新境试玩 · 原声景 · 触控漫游</small></a>' for i in scenes)
+          idx.write_text((s[:at]+cards+s[at:]).replace('CELESTIA · WORLD REBIRTH','CELESTIA · WORLD REBIRTH II'))
+          PY
+          cd /tmp/ce-preview
+          git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-world-rebirth-ii/index.html
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'WORLD REBIRTH II: publish three distinct spaces, freeze first batch and B garden'
+          git push origin HEAD:refs/heads/preview/peach-art-i
+      - name: Verify public manifest and all three real entries
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          def get(p):
+              with urllib.request.urlopen(urllib.request.Request(base+p,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA WORLD REBIRTH public gate'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  m=json.loads(get('release.json'));assert m['stage']=='WORLD REBIRTH II' and len(m['items'])==24
+                  rows=[]
+                  for i in m['items']:
+                      b=get(i['tag']+'/index.html');h=hashlib.sha256(b).hexdigest()
+                      assert h==i['sha'] and len(b)==i['bytes'],i['tag'];rows.append({'tag':i['tag'],'sha256':h,'bytes':len(b)})
+                  w=m['worldRebirthII'];idx=get('')
+                  scenes=[]
+                  for i in w['scenes']:
+                      link=w['tag']+'/index.html'+i['query']
+                      assert hashlib.sha256(get(link)).hexdigest()==w['htmlSha256'] and link.encode() in idx
+                      scenes.append(link)
+                  assert next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')['sha']=='868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5'
+                  pathlib.Path('rebirth-ii-release-output/public.json').write_text(json.dumps({'passed':True,'rows':rows,'scenes':scenes},indent=2))
+                  print('Verified',len(rows),'public HTML and 3 new scenes');break
+              except Exception as e:
+                  print(e,flush=True)
+                  if attempt==11:raise
+                  time.sleep(12)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-rebirth-ii-release-proof
+          path: rebirth-ii-release-output/
+          if-no-files-found: warn
