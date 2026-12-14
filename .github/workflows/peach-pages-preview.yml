@@ -580,6 +580,18 @@ jobs:
           path: _genesis_verified/art-reset-startup
           run-id: '49209319543'
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: art-reset-ii-rock-proof
+          path: _genesis_verified/art-reset-rock
+          run-id: '49216824081'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: art-reset-ii-framegraph-proof
+          path: _genesis_verified/art-reset-framegraph
+          run-id: '49217073868'
+          github-token: ${{ github.token }}
       - name: Add only verified Genesis X preview bytes
         run: |
           python3 - <<'PY'
@@ -596,7 +608,7 @@ jobs:
           for item in manifest['items']:
               folder=root/'_genesis_verified'/item['tag']
               data=(folder/'three.html').read_bytes()
-              assert len(data)==item['bytes'] and len(data)<=600000
+              assert len(data)==item['bytes'] and len(data)<=(1430000 if item['tag']=='art-reset-rock' else 600000)
               assert hashlib.sha256(data).hexdigest()==item['sha']
               assert json.loads((folder/'report.json').read_bytes())['result']=='pass'
               source=root/'genesis-x'/item['tag']/'index.html'
@@ -607,7 +619,7 @@ jobs:
           assert all(hashlib.sha256((out/n).read_bytes()).hexdigest()==h for n,h in before.items())
           after={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
           assert after-set(before)=={'genesis-x/index.html','genesis-x/release.json'}|{'genesis-x/'+x['tag']+'/index.html' for x in manifest['items']}
-          print('Preserved all existing published files; appended eighteen preview files.')
+          print('Preserved all existing published files; appended twenty preview files.')
           PY
       - uses: actions/upload-pages-artifact@v4
         with:

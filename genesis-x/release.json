@@ -1,8 +1,28 @@
 {
-  "stage": "ART RESET I",
+  "stage": "ART RESET II",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "art-reset-rock",
+      "name": "巧夺天工 · 成熟岩石实例化",
+      "run": 49216824081,
+      "artifact": "art-reset-ii-rock-proof",
+      "sha": "c8b0afe870997adacbf9eb722c882d0b0e5d3de97c0962b2a40535337fb16d3f",
+      "bytes": 930916,
+      "desc": "独立资产查看器 · 真实扫描5000面岩石，三次实例，共享原1K贴图；非游戏地图",
+      "query": "?batch=instanced"
+    },
+    {
+      "tag": "art-reset-framegraph",
+      "name": "巧夺天工 · 手机与HDR合流诊断",
+      "run": 49217073868,
+      "artifact": "art-reset-ii-framegraph-proof",
+      "sha": "8ea6bab2b8c3f2606bde64b26ab277177f621cf57b4cfbf9aa20f096bd636bec",
+      "bytes": 291176,
+      "desc": "原角色、音频Worker、触控、HDR可选；连续性能未达采用标准，默认直接渲染",
+      "query": "?look=pbr&queue=bounded&audioPrep=worker&boot=staged&pipeline=direct"
+    },
     {
       "tag": "art-reset-startup",
       "name": "脱胎换骨 · 首触与手机交互合流",
