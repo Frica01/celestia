@@ -1,0 +1,138 @@
+name: CELESTIA COLD INPUT I gated phone preview
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/cold-input-i-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: celestia-preview-staging
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact accepted cold touch proof and verify missing footstep
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p cold-accepted
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16762708934/zip" > cold-accepted/proof.zip
+          echo '680e0d131aae4474b22eba79e2c8a2e49fa6c0e1e44b3f275df7b90b7f1f01e0  cold-accepted/proof.zip' | sha256sum -c -
+          unzip -q cold-accepted/proof.zip art.html cold-report.json pixels.json -d cold-accepted
+          echo '868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5  cold-accepted/art.html' | sha256sum -c -
+          npm install --no-save --no-package-lock playwright@1.51.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-cold-input-release.mjs
+      - name: Adopt only exact passed bytes, preserve original phone comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('cold-accepted')
+          r=json.loads((p/'cold-report.json').read_bytes())
+          assert r['status']=='measured' and r['pcmExact']
+          assert len(r['runs'])==6 and all(v['status']=='pass' for v in r['runs'])
+          assert len(r['runs'][0]['pcmHashes'])==18 and all(v['pcmHashes']==r['runs'][0]['pcmHashes'] for v in r['runs'])
+          assert all(r['summary'][k]['handlerGain']>=.8 and r['summary'][k]['workerHandler']<=50 and r['summary'][k]['gpuGain']>=.3 for k in ('joystick','camera'))
+          assert all(json.loads((p/'pixels.json').read_bytes())['camera_reset_exact'])
+          b=(p/'art.html').read_bytes()
+          assert len(b)==1377072 and len(b)<=1430000 and hashlib.sha256(b).hexdigest()==r['candidate']['sha256']=='868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5'
+          q=json.loads(pathlib.Path('cold-release-proof/audio-regression.json').read_bytes())
+          assert q['status']=='pass' and len(q['modes'])==1
+          a=q['modes'][0]
+          assert a['after']['audio']['cold']['installed'] and a['after']['audio']['steps']>a['before']['audio']['steps']
+          assert a['after']['audio']['enabled'] and max(map(abs,a['after']['pcm']))>1e-6
+          assert a['idle']['draws']==a['after']['draws'] and max(map(abs,a['mute']['pcm']))<1e-4 and max(map(abs,a['unmute']['pcm']))>1e-6
+          PY
+          tag="archive/cold-input-i-$GITHUB_RUN_ID"
+          gh release create "$tag" cold-accepted/proof.zip cold-release-proof/audio-regression.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'COLD INPUT I exact first-touch and original audio proof' --notes 'Same Chrome ABA, original 18 PCM hashes and reset pixels, first touch main-thread reduction, phone acceptance pending. No scene or official game change.' --prerelease --latest=false
+          mkdir -p restored
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir restored
+          cmp cold-accepted/proof.zip restored/proof.zip
+          cmp cold-release-proof/audio-regression.json restored/audio-regression.json
+          export ARCHIVE_TAG="$tag"
+          git fetch origin refs/heads/preview/peach-art-i
+          git worktree add --detach /tmp/celestia-preview FETCH_HEAD
+          python3 - <<'PY'
+          import pathlib,hashlib,json,os,re,html
+          root=pathlib.Path('/tmp/celestia-preview/genesis-x')
+          p=root/'release.json';m=json.loads(p.read_bytes())
+          assert m['stage']=='ART RESET XV FINAL' and len(m['items'])==21
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          for i in m['items']:
+              b=(root/i['tag']/'index.html').read_bytes()
+              assert h(b)==i['sha'] and len(b)==i['bytes']
+          item=next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')
+          assert item['sha']=='eae166c2c120bbaa3999dd7b942cbb05c347083ffb1bb6db796595d1b40e0e2b'
+          exact=dict(item)
+          exact.update({'tag':'art-reset-cold-baseline','name':'首触对照 A · 原版同步音频','desc':'原XV FINAL完整字节，首次触摸同步合成。与新版本同一画面、同一声景；请分别重新打开再第一次操作。'})
+          dst=root/exact['tag'];assert not dst.exists();dst.mkdir()
+          old=(root/item['tag']/'index.html').read_bytes()
+          assert h(old)==exact['sha'] and len(old)==exact['bytes']
+          (dst/'index.html').write_bytes(old)
+          b=pathlib.Path('cold-accepted/art.html').read_bytes()
+          (root/item['tag']/'index.html').write_bytes(b)
+          item.update({'run':int(os.environ['GITHUB_RUN_ID']),'archive':os.environ['ARCHIVE_TAG'],'sha':h(b),'bytes':len(b),'name':'首触无感 B · Worker 音频','desc':'冻结原庭院画质、声音和操作，只将首次音频合成移出主线程。请使用真实手机冷启动对照。'})
+          m['items'].insert(1,exact)
+          m['stage']='COLD INPUT I'
+          m['coldInput']={'baselineTag':exact['tag'],'candidateTag':item['tag'],'proofRun':49309484927,'physicalPhone':'NOT_RUN'}
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          idx=root/'index.html';s=idx.read_text()
+          def card(i):return '<a class="item" href="'+i['tag']+'/index.html'+html.escape(i['query'])+'"><strong>'+html.escape(i['name'])+'</strong>'+html.escape(i['desc'])+'<br><small>'+str(round(i['bytes']/1e6,3))+' MB · 首触对照</small></a>'
+          pattern=r'<a class="item" href="art-reset-ix-garden/index\.html\?[^"]*">.*?</a>'
+          assert len(re.findall(pattern,s,flags=re.S))==1
+          s,n=re.subn(pattern,lambda _:card(item)+card(exact),s,count=1,flags=re.S)
+          assert n==1
+          idx.write_text(s.replace('CELESTIA · ART RESET XV','CELESTIA · COLD INPUT I'))
+          pathlib.Path('cold-release-proof/staged.json').write_text(json.dumps({'archive':os.environ['ARCHIVE_TAG'],'sha256':h(b),'bytes':len(b),'items':len(m['items'])}))
+          PY
+          cd /tmp/celestia-preview
+          git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-ix-garden/index.html genesis-x/art-reset-cold-baseline/index.html
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'COLD INPUT I: exact Worker audio preview and frozen cold A/B baseline'
+          git push origin HEAD:refs/heads/preview/peach-art-i
+      - name: Verify all public bytes and two cold comparison entries
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          def get(p):
+              with urllib.request.urlopen(urllib.request.Request(base+p,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA cold input public gate'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  m=json.loads(get('release.json'));assert m['stage']=='COLD INPUT I' and len(m['items'])==22
+                  rows=[]
+                  for i in m['items']:
+                      b=get(i['tag']+'/index.html');h=hashlib.sha256(b).hexdigest()
+                      assert len(b)==i['bytes'] and h==i['sha'],i['tag'];rows.append({'tag':i['tag'],'sha256':h,'bytes':len(b)})
+                  for tag,expected in [('art-reset-ix-garden','868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5'),('art-reset-cold-baseline','eae166c2c120bbaa3999dd7b942cbb05c347083ffb1bb6db796595d1b40e0e2b')]:
+                      i=next(x for x in m['items'] if x['tag']==tag)
+                      assert hashlib.sha256(get(tag+'/index.html'+i['query'])).hexdigest()==expected
+                      assert (tag+'/index.html').encode() in get('')
+                  route=m['experimentalRoute']
+                  assert hashlib.sha256(get(route['tag']+'/index.html'+route['query'])).hexdigest()==route['htmlSha256']
+                  pathlib.Path('cold-release-proof/public.json').write_text(json.dumps({'passed':True,'rows':rows,'coldInput':m['coldInput']},indent=2))
+                  print('Verified',len(rows),'public files and exact A/B');break
+              except Exception as e:
+                  print(e,flush=True)
+                  if attempt==11:raise
+                  time.sleep(12)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cold-input-i-release-proof
+          path: cold-release-proof/
+          if-no-files-found: warn
