@@ -1,0 +1,101 @@
+name: CELESTIA ART RESET X art and idle performance
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths:
+      - '.github/workflows/art-reset-x.yml'
+      - 'experiments/genesis-x/art-reset-x-tree-bake.mjs'
+      - 'experiments/genesis-x/art-reset-x-idle.mjs'
+permissions:
+  contents: read
+jobs:
+  tree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact original tree master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p archive
+          gh release download archive/asset-vault-49262915304 --repo "$GITHUB_REPOSITORY" --pattern tree-master.zip --dir archive
+          echo 'fd1f1fb0f4e487419e1c94f38a77725105f2ae18bd6c244c4a90fe71fbd4c693  archive/tree-master.zip' | sha256sum -c -
+          unzip -q archive/tree-master.zip 'tree-source/*'
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
+          npx playwright install chromium
+          node experiments/genesis-x/art-reset-x-tree-bake.mjs
+      - name: Bake distant-view cutout LOD candidates and measure real texture cost
+        run: |
+          python3 -m pip install --user pillow
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          from PIL import Image
+          p=pathlib.Path('art-reset-x-tree-output')
+          rows=[]
+          for i in range(4):
+              im=Image.open(p/f'view-{i}.png').convert('RGBA')
+              alpha=im.getchannel('A'); box=alpha.getbbox()
+              assert box and 0<box[0]<box[2]<im.width and 0<box[1]<box[3]<im.height
+              assert alpha.getextrema()==(0,255)
+              small=im.resize((256,256),Image.Resampling.LANCZOS)
+              name=p/f'lod-{i}.webp'
+              small.save(name,'WEBP',quality=72,alpha_quality=90,method=6)
+              raw=name.read_bytes()
+              rows.append({'angle_degrees':i*45,'file':name.name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'alpha_bounds':box})
+          size=sum(x['bytes'] for x in rows)
+          (p/'lod-report.json').write_text(json.dumps({'views':rows,'total_texture_bytes':size,'estimated_base64_bytes':sum(4*((x['bytes']+2)//3) for x in rows),'geometry_target_triangles_per_view':2,'study_only':True,'within_raw_40000_byte_target':size<=40000},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-x-tree-bake-proof
+          path: art-reset-x-tree-output/
+          if-no-files-found: warn
+  idle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore pinned archives and accepted baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p vault ix-baseline
+          gh release download archive/asset-vault-49262915304 --repo "$GITHUB_REPOSITORY" --pattern rock.zip --pattern fern.zip --pattern pavilion.zip --pattern avatar.zip --pattern ix-final-proof.zip --pattern SHA256SUMS --dir vault
+          (cd vault; grep -E '  (rock|fern|pavilion|avatar|ix-final-proof)\.zip$' SHA256SUMS | sha256sum -c -)
+          for n in rock fern pavilion avatar; do unzip -q "vault/$n.zip" -d "verified-$n"; done
+          unzip -q vault/ix-final-proof.zip three.html -d ix-baseline
+          echo 'b7b3ac24c2226f4426680ac5e9c822af644d6d3e74b608a9e5b92a5d71eae2e5  ix-baseline/three.html' | sha256sum -c -
+          python3 -m pip install --user numpy pillow
+          python3 experiments/genesis-x/pack-art-reset-iii.py
+          python3 experiments/genesis-x/pack-art-reset-v-avatar.py
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
+          npx playwright install chromium
+          node experiments/genesis-x/art-reset-x-idle.mjs
+          python3 - <<'PY'
+          from PIL import Image,ImageChops
+          import pathlib
+          p=pathlib.Path('art-reset-x-idle-output')
+          a=Image.open(p/'0-idle.png').convert('RGBA')
+          for name in ['1-idle.png','2-idle.png']:
+              b=Image.open(p/name).convert('RGBA')
+              assert ImageChops.difference(a,b).getbbox(alpha_only=False) is None,name
+          (p/'pixel-proof.txt').write_text('Idle initial images pixel-identical A/B/A\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-x-idle-proof
+          path: art-reset-x-idle-output/
+          if-no-files-found: warn
