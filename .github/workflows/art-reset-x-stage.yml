@@ -1,4 +1,4 @@
-name: CELESTIA XI verified preview source staging
+name: CELESTIA XI FINAL mobile preview source staging
 on:
   push:
     branches: [experiment/art-reset-ix]
@@ -12,30 +12,30 @@ concurrency:
 jobs:
   stage:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-      - name: Stage exact accepted XI performance HTML and preserve all existing pages
+      - name: Stage exact accepted XI FINAL touch and audio HTML
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p archive staging-proof
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16743315005/zip" > archive/xi-proof.zip
-          echo 'a71253de805a4492e7d8a0b5b6a9306d1c426bfe4ad038e150262da796df7cb9  archive/xi-proof.zip' | sha256sum -c -
-          tag="archive/art-reset-xi-$GITHUB_RUN_ID"
-          gh release create "$tag" archive/xi-proof.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'ART RESET XI independent evidence' --notes 'Exact support cache passes; tree silhouette/budget and initial audio PCM fail. Preserve all evidence.' --prerelease --latest=false
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16743830474/zip" > archive/mobile-proof.zip
+          echo '517c8bd6201e6ad4f374326f42125a61b3a8feac2ab61c977d874c06ec08431f  archive/mobile-proof.zip' | sha256sum -c -
+          tag="archive/art-reset-xi-mobile-$GITHUB_RUN_ID"
+          gh release create "$tag" archive/mobile-proof.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'ART RESET XI accepted mobile corridor and audio evidence' --notes 'Preserved original audio source, touch corridor proof, exact support cache and static idle behaviour.' --prerelease --latest=false
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir staging-proof
-          cmp archive/xi-proof.zip staging-proof/xi-proof.zip
-          rm staging-proof/xi-proof.zip
+          cmp archive/mobile-proof.zip staging-proof/mobile-proof.zip
+          rm staging-proof/mobile-proof.zip
           export ARCHIVE_TAG="$tag"
           git fetch origin refs/heads/preview/peach-art-i
           old=$(git rev-parse FETCH_HEAD)
           git worktree add --detach /tmp/celestia-preview "$old"
           python3 - <<'PY'
-          import pathlib,hashlib,zipfile,json,os
+          import pathlib,hashlib,zipfile,json,os,re,html
           root=pathlib.Path('/tmp/celestia-preview')
           base=root/'genesis-x'
           manifest=base/'release.json'
@@ -43,38 +43,68 @@ jobs:
           for item in m['items']:
               raw=(base/item['tag']/'index.html').read_bytes()
               assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha'],item['tag']
-          with zipfile.ZipFile('archive/xi-proof.zip') as z:
-              raw=z.read('perf.html')
-              proof=json.loads(z.read('report.json'))['tracks']['performance']
-              assert proof['adopt'] and proof['gain']>=.10
-              a,b,c=proof['rows']
-              assert a['entry']['steps']==b['entry']['steps']==c['entry']['steps']
-              assert b['entry']['floorHits']>0 and all(v['jump']<=.15 and v['upperBodyBoxHits']==0 for v in b['entry']['steps'])
+          with zipfile.ZipFile('archive/mobile-proof.zip') as z:
+              raw=z.read('mobile.html')
+              proof=json.loads(z.read('report.json'))
+              assert proof['status']=='pass' and proof['end']['entry']['done'] and not proof['end']['entry']['blocked']
+              assert proof['end']['entry']['floorHits']>0 and all(v['jump']<=.15 and v['upperBodyBoxHits']==0 for v in proof['end']['entry']['steps'])
+              assert max(map(abs,proof['idleAudio']['pcm']))>1e-6 and max(map(abs,proof['mute']['pcm']))<1e-4 and max(map(abs,proof['unmute']['pcm']))>1e-5
           h=hashlib.sha256(raw).hexdigest()
-          assert h=='939006e74d84c3bf893b0279a581b12c5b8e7f5a7d67ca5c8afeb3083618c7ae' and len(raw)==1363588 and len(raw)<=1430000
+          assert h=='2f791b959b6683de460fb1c4eba7003719c81a56da3abc918c3bcdcb5d247e9b' and len(raw)==1371492 and len(raw)<=1430000
           tag='art-reset-ix-garden'
           item=next(i for i in m['items'] if i['tag']==tag)
-          assert item['sha']=='c7df8a5859d516a336495a30298451645216a9a9546f21731bdb45b7000c7497'
+          assert item['sha']=='939006e74d84c3bf893b0279a581b12c5b8e7f5a7d67ca5c8afeb3083618c7ae'
           (base/tag/'index.html').write_bytes(raw)
-          item.update({'run':49270304855,'archive':os.environ['ARCHIVE_TAG'],'sha':h,'bytes':len(raw),'name':'行云流水 · 成熟庭院','desc':'静置休眠与精确高度缓存；原画质及实体坡面保留。移动专项 CPU 计算改善，真实设备性能待测。手机自由移动与声音未合流。','query':'?repair=1&stoneHarmony=1&floorCache=1'})
-          m['stage']='ART RESET XI'
+          item.update({'run':49272135743,'archive':os.environ['ARCHIVE_TAG'],'sha':h,'bytes':len(raw),'name':'生机盎然 · 有声庭院','desc':'按住前行、松手停止、拖动镜头及双指缩放；原音乐与环境声、静置休眠、精确高度缓存。仅已验证的单向坡面通道，非完整自由移动。','query':'?repair=1&stoneHarmony=1&floorCache=1'})
+          m['stage']='ART RESET XI FINAL'
           manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
           index=base/'index.html'
           text=index.read_text()
-          text=text.replace('CELESTIA · ART RESET X','CELESTIA · ART RESET XI').replace('动静相宜 · 成熟庭院','行云流水 · 成熟庭院').replace('1.363 MB · 静置休眠 · 原画质','1.364 MB · 静置休眠与高度缓存 · 原画质')
-          assert 'art-reset-ix-garden/index.html?repair=1&amp;stoneHarmony=1' in text
-          text=text.replace('art-reset-ix-garden/index.html?repair=1&amp;stoneHarmony=1','art-reset-ix-garden/index.html?repair=1&amp;stoneHarmony=1&amp;floorCache=1')
-          index.write_text(text)
+          pattern=r'<a class="item" href="art-reset-ix-garden/index\.html\?[^"]*">.*?</a>'
+          card='<a class="item" href="'+tag+'/index.html'+html.escape(item['query'])+'"><strong>'+html.escape(item['name'])+'</strong>'+html.escape(item['desc'])+'<br><small>1.371 MB · 原声景 · 静置休眠</small></a>'
+          text,n=re.subn(pattern,lambda _:card,text,count=1,flags=re.S)
+          assert n==1
+          index.write_text(text.replace('CELESTIA · ART RESET XI','CELESTIA · ART RESET XI FINAL'))
           pathlib.Path('staging-proof/staged.json').write_text(json.dumps({'sha256':h,'bytes':len(raw),'archive':os.environ['ARCHIVE_TAG'],'status':'source staged; Pages publication separate'},indent=2))
           PY
           cd /tmp/celestia-preview
           git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-ix-garden/index.html
-          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ART RESET XI: roll accepted exact height cache into existing courtyard'
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ART RESET XI FINAL: roll accepted touch and original audio into fixed courtyard'
           git push origin HEAD:refs/heads/preview/peach-art-i
           git rev-parse HEAD > "$GITHUB_WORKSPACE/staging-proof/preview-commit.txt"
+      - name: Verify actual public bytes after rolling release
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          expected='2f791b959b6683de460fb1c4eba7003719c81a56da3abc918c3bcdcb5d247e9b'
+          def get(path):
+              with urllib.request.urlopen(urllib.request.Request(base+path,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA XI FINAL'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for i in range(12):
+              try:
+                  manifest=json.loads(get('release.json'));assert manifest['stage']=='ART RESET XI FINAL'
+                  item=next(x for x in manifest['items'] if x['tag']=='art-reset-ix-garden')
+                  assert item['sha']==expected and item['bytes']==1371492
+                  rows=[]
+                  for x in manifest['items']:
+                      raw=get(x['tag']+'/index.html')
+                      h=hashlib.sha256(raw).hexdigest();assert h==x['sha'] and len(raw)==x['bytes'],x['tag']
+                      rows.append({'tag':x['tag'],'sha256':h,'bytes':len(raw)})
+                  raw=get('art-reset-ix-garden/index.html?repair=1&stoneHarmony=1&floorCache=1')
+                  assert hashlib.sha256(raw).hexdigest()==expected
+                  assert b'floorCache=1' in get('')
+                  pathlib.Path('staging-proof/public.json').write_text(json.dumps({'passed':True,'items':rows,'fixed_query_sha256':expected},indent=2))
+                  print('Verified',len(rows),'public HTML items and fixed query');break
+              except Exception as e:
+                  print(str(e),flush=True)
+                  if i==11:raise
+                  time.sleep(12)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: art-reset-xi-stage-proof
+          name: art-reset-xi-final-stage-proof
           path: staging-proof/
           if-no-files-found: warn
