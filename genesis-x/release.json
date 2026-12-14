@@ -1,17 +1,17 @@
 {
-  "stage": "ART RESET XII FRONT COURT",
+  "stage": "ART RESET XIII LANDSCAPE",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
     {
       "tag": "art-reset-ix-garden",
-      "name": "山水有情 · 前庭漫游",
-      "run": 49288661199,
-      "archive": "archive/art-reset-xii-roam-49288661199",
-      "sha": "3852bef389d3ae5661af0b4eb7e6a88f8b84d808167477dece038dc828753f66",
-      "bytes": 1373444,
-      "desc": "左下浮动摇杆、双轴前庭移动、镜头跟随、原声景和静置休眠；安全区有限，原进亭通道单独保留。",
-      "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1"
+      "name": "锦绣山河 · 碧水庭院",
+      "run": 49290487066,
+      "archive": "archive/art-reset-xiii-landscape-49290487066",
+      "sha": "fa359b8b50cf79a05b699bfa6c296552feeaf7e7fd6ee75666c980cacf4b3c77",
+      "bytes": 1384396,
+      "desc": "静态水纹、浮动摇杆、前庭安全区、原声景及静置休眠；可切换独立草地材质对照。方块乔木不启用。",
+      "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=water"
     },
     {
       "tag": "art-reset-xi-corridor",
