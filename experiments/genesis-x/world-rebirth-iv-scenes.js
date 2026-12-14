@@ -29,7 +29,7 @@ export function buildNewWorld(scene,geo,mats,models,theme,sun){
  function crystal(x,y,z,s,m){const o=mesh(new OctahedronGeometry(s),m,x,y,z,false);o.scale.y=2;return o}
  if(theme==='galaxy'){
   const diskGeo=new CircleGeometry(7,80);diskGeo.rotateX(-Math.PI/2);supports.push(mesh(diskGeo,dark,0,0,0,false));
-  mesh(new CylinderGeometry(7,5.8,.8,80),silver,0,-.4,0);
+  mesh(new CylinderGeometry(7,5.8,.8,80),silver,0,-.425,0);
   for(const r of [2.2,4.4,6.6])ring(r,.025,glow,0,.018,0,Math.PI/2);
   for(let i=0;i<16;i++){const a=i*Math.PI/8,x=6.5*Math.cos(a),z=6.5*Math.sin(a);column(x,z,.7,.10,0,silver);sphere(.10,glow,x,.8,z)}
   const stars=[];for(let i=0;i<1300;i++){const y=rnd()*2-1,a=rnd()*Math.PI*2,R=60+12*rnd(),c=.5+.5*rnd(),r=Math.sqrt(1-y*y);stars.push([R*r*Math.cos(a),R*y,R*r*Math.sin(a),c*.8,c*.88,c])}points(stars,.15);
