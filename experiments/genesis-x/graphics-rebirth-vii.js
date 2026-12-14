@@ -35,7 +35,7 @@ function lotus(){
  const deck=mat(0xaf9675,.83);for(let i=0;i<24;i++)box(3.1,.14,.46,deck,0,.13,5.5-i*.47);
  const edge=mat(0x615345,.8);for(const sign of [-1,1]){for(let i=0;i<7;i++)box(.15,.65,.15,edge,sign*1.52,.46,5-i*1.55);box(.12,.12,10.8,edge,sign*1.52,.78,0)}
  const pads=mat(0x426d4f,.48),pink=mat(0xf2b3c8,.62),pale=mat(0xffdfdc,.58),yellow=mat(0xe9bb65,.7);
- const rows=[];for(let i=0;i<80;i++){const sign=i%2?1:-1,x=sign*(2.4+rand()*7),z=5-rand()*15;rows.push([x,.08,z,.38+rand()*.38,0,.38+rand()*.38,rand()*6.28])}
+ const rows=[];for(let i=0;i<80;i++){const sign=i%2?1:-1,x=sign*(2.4+rand()*7),z=5-rand()*15;rows.push([x,.08,z,.38+rand()*.38,1,.38+rand()*.38,rand()*6.28])}
  const pg=new T.CircleGeometry(1,24,.10,6.05);pg.rotateX(-Math.PI/2);inst(pg,pads,rows);
  const p=[];for(let j=0;j<=12;j++){const u=j/12,w=.14*Math.sin(Math.PI*u)**.75;for(let k=0;k<3;k++)p.push((k-1)*w,.12*Math.sin(u*Math.PI*.7)+u*u*.15+(k===1?.018:0),u*.38)}const ix=[];for(let j=0;j<12;j++)for(let k=0;k<2;k++){const a=j*3+k;ix.push(a,a+3,a+1,a+1,a+3,a+4)}const petal=new T.BufferGeometry();petal.setAttribute('position',new T.Float32BufferAttribute(p,3));petal.setIndex(ix);petal.computeVertexNormals();pink.side=pale.side=T.DoubleSide;
  for(let i=0;i<15;i++){const row=rows[i*5],g=new T.Group();g.position.set(row[0],.14,row[2]);scene.add(g);for(let k=0;k<16;k++){const o=mesh(petal,k<9?pink:pale,0,0,0,g);o.rotation.y=k*2.39996;o.scale.setScalar(k<9?1:.62);o.rotation.x=k<9?-.15:-.65}mesh(new T.SphereGeometry(.095,12,8),yellow,0,.14,0,g);animals.push(g)}
