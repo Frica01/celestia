@@ -1,0 +1,52 @@
+name: CELESTIA GRAPHICS STUDIO V2 mythical creatures FINAL
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/graphics-rebirth-xii-final.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: New procedural three-world standalone build
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12
+          node experiments/genesis-x/build-graphics-rebirth-xii-final.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graphics-rebirth-xii-final-candidate
+          path: graphics-rebirth-xii-final-output/
+  scene:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        world: [kun, phoenix, qilin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: graphics-rebirth-xii-final-candidate
+          path: graphics-rebirth-xii-final-output
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          node experiments/genesis-x/test-graphics-rebirth-xii-final.mjs "${{ matrix.world }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graphics-rebirth-xii-final-${{ matrix.world }}-proof
+          path: graphics-rebirth-xii-final-output/
