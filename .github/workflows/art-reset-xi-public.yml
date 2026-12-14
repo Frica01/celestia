@@ -1,0 +1,50 @@
+name: CELESTIA XI independent public byte gate
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/art-reset-xi-public.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check fixed public URL and all preview manifest bytes
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          expected='939006e74d84c3bf893b0279a581b12c5b8e7f5a7d67ca5c8afeb3083618c7ae'
+          out=pathlib.Path('xi-public-proof');out.mkdir(exist_ok=True)
+          def get(path):
+              with urllib.request.urlopen(urllib.request.Request(base+path,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA XI public byte gate'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(5):
+              try:
+                  m=json.loads(get('release.json'));assert m['stage']=='ART RESET XI'
+                  item=next(x for x in m['items'] if x['tag']=='art-reset-ix-garden')
+                  assert item['sha']==expected and item['bytes']==1363588 and 'floorCache=1' in item['query']
+                  index=get('');assert b'floorCache=1' in index
+                  rows=[]
+                  for x in m['items']:
+                      raw=get(x['tag']+'/index.html')
+                      h=hashlib.sha256(raw).hexdigest()
+                      assert h==x['sha'] and len(raw)==x['bytes'],x['tag']
+                      rows.append({'tag':x['tag'],'bytes':len(raw),'sha256':h})
+                  raw=get('art-reset-ix-garden/index.html?repair=1&stoneHarmony=1&floorCache=1')
+                  assert hashlib.sha256(raw).hexdigest()==expected
+                  (out/'report.json').write_text(json.dumps({'passed':True,'preview_items':rows,'query_sha256':expected},indent=2))
+                  print('Verified manifest, fixed query and',len(rows),'public HTML items');break
+              except Exception as e:
+                  print(str(e),flush=True)
+                  if attempt==4:raise
+                  time.sleep(10)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-xi-public-proof
+          path: xi-public-proof/
+          if-no-files-found: warn
