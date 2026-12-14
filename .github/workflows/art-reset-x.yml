@@ -28,7 +28,10 @@ jobs:
           echo 'fd1f1fb0f4e487419e1c94f38a77725105f2ae18bd6c244c4a90fe71fbd4c693  archive/tree-master.zip' | sha256sum -c -
           unzip -q archive/tree-master.zip 'tree-source/*'
           npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
-          npx playwright install chromium
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          sed -i "s/chromium.launch({headless:true/chromium.launch({executablePath:process.env.CHROME_BIN,headless:true/" experiments/genesis-x/art-reset-x-tree-bake.mjs experiments/genesis-x/art-reset-x-idle.mjs
+          "$CHROME_BIN" --version
           node experiments/genesis-x/art-reset-x-tree-bake.mjs
       - name: Bake distant-view cutout LOD candidates and measure real texture cost
         run: |
@@ -81,7 +84,10 @@ jobs:
           python3 experiments/genesis-x/pack-art-reset-iii.py
           python3 experiments/genesis-x/pack-art-reset-v-avatar.py
           npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
-          npx playwright install chromium
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          sed -i "s/chromium.launch({headless:true/chromium.launch({executablePath:process.env.CHROME_BIN,headless:true/" experiments/genesis-x/art-reset-x-tree-bake.mjs experiments/genesis-x/art-reset-x-idle.mjs
+          "$CHROME_BIN" --version
           node experiments/genesis-x/art-reset-x-idle.mjs
           python3 - <<'PY'
           from PIL import Image,ImageChops
