@@ -1,0 +1,91 @@
+name: CELESTIA XV distant ridges and connected walk
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/art-reset-xv.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ridges:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore durable assets and accepted X proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p vault xproof xi-tree xi-baseline
+          gh release download archive/asset-vault-49262915304 --repo "$GITHUB_REPOSITORY" --dir vault --pattern rock.zip --pattern fern.zip --pattern pavilion.zip --pattern avatar.zip
+          cat > vault/SHA256SUMS <<'EOF'
+          6d02038b2895195a8293da1e27b54401e3f88fc41ba2444ee7a89b15af7fc4c9  rock.zip
+          ca77e2c2f53121efc7775d1826fa4ca0348b9c176d942a73736d4770f6455eb7  fern.zip
+          5ee40399c05821aadfc3818036e1fb7286a0bffd11eba1b6244eea6139b4c1eb  pavilion.zip
+          b11ea722e0693bfbe8b8a16f9f59d84d0608cd583324555cb0955a2a30368634  avatar.zip
+          EOF
+          (cd vault; sha256sum -c SHA256SUMS)
+          for n in rock fern pavilion avatar; do unzip -q "vault/$n.zip" -d "verified-$n"; done
+          python3 -m pip install --user numpy pillow
+          python3 experiments/genesis-x/pack-art-reset-iii.py
+          python3 experiments/genesis-x/pack-art-reset-v-avatar.py
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
+          node experiments/genesis-x/build-art-reset-xv.mjs
+      - name: Run new independent gates using system Chrome
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-art-reset-xv-ridges.mjs || status=$?
+          python3 - <<'PY'
+          from PIL import Image, ImageChops
+          import json,pathlib
+          p=pathlib.Path('art-reset-xv-output');out={}
+          for tag,files in {'landscape_front':['landscape-0-front.png','landscape-1-front.png','landscape-2-front.png'],'landscape_side':['landscape-0-side.png','landscape-1-side.png','landscape-2-side.png'],'performance':['perf-0.png','perf-1.png','perf-2.png']}.items():
+              if all((p/f).exists() for f in files):
+                  a=Image.open(p/files[0]).convert('RGB')
+                  out[tag]=[{'equal':(d:=ImageChops.difference(a,Image.open(p/f).convert('RGB'))).getbbox() is None,'changed_pixels':sum(1 for v in d.getdata() if v!=(0,0,0))} for f in files[1:]]
+          (p/'pixels.json').write_text(json.dumps(out,indent=2))
+          PY
+          exit "${status:-0}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-xv-ridges-proof
+          path: art-reset-xv-output/
+          if-no-files-found: warn
+  connected-walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify new multi-turn route from exact XIV durable publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p xiv-exact
+          gh release download archive/art-reset-xiv-final-49293790625 --repo "$GITHUB_REPOSITORY" --pattern proof.zip --dir xiv-exact
+          echo '65f6676ddc1bfd77e5da5cbd23016c9bb4b9e572c54026dc317ff27d0cb1ca8f  xiv-exact/proof.zip' | sha256sum -c -
+          unzip -q xiv-exact/proof.zip art.html -d xiv-exact
+          echo 'a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18  xiv-exact/art.html' | sha256sum -c -
+          npm install --no-save --no-package-lock playwright@1.51.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-art-reset-xv-connected.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-xv-connected-proof
+          path: xv-connected-output/
+          if-no-files-found: warn
