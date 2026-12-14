@@ -1,0 +1,27 @@
+name: CELESTIA · ART RESET I scanned mature mesh intake
+on:
+  push:
+    branches: [experiment/art-reset-i-scanned-mesh]
+permissions:
+  contents: read
+jobs:
+  asset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 experiments/genesis-x/acquire-art-reset-scan.py
+      - run: npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
+      - run: node experiments/genesis-x/build-art-reset-scan.mjs
+      - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node experiments/genesis-x/test-art-reset-scan.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-i-scan-proof
+          path: art-reset-i-scan-output/
