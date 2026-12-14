@@ -1,0 +1,112 @@
+name: CELESTIA XIII selected landscape release
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/art-reset-xiii-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: celestia-preview-staging
+  cancel-in-progress: false
+jobs:
+  landscape-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reuse exact visual proof and verify missing sound regression
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p xiii-accepted
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16752591981/zip" > xiii-accepted/proof.zip
+          echo '0d1b3dcf2f6a64074c191d563d478957a703a3cdaeb8e061e5437b7dead76d8d  xiii-accepted/proof.zip' | sha256sum -c -
+          unzip -q xiii-accepted/proof.zip art.html art-report.json pixels.json -d xiii-accepted
+          echo 'fa359b8b50cf79a05b699bfa6c296552feeaf7e7fd6ee75666c980cacf4b3c77  xiii-accepted/art.html' | sha256sum -c -
+          npm install --no-save --no-package-lock playwright@1.51.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-art-reset-xiii-release.mjs
+      - name: Archive visual and audio evidence, publish selected water mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="archive/art-reset-xiii-landscape-$GITHUB_RUN_ID"
+          gh release create "$tag" xiii-accepted/proof.zip xiii-release-proof/audio-regression.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'XIII selected grass and water evidence' --notes 'Water and grass visual improvement; block-shaped oak rejected. Original art bytes and focused sound regression preserved.' --prerelease --latest=false
+          mkdir -p restored
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir restored
+          cmp xiii-accepted/proof.zip restored/proof.zip
+          cmp xiii-release-proof/audio-regression.json restored/audio-regression.json
+          export ARCHIVE_TAG="$tag"
+          git fetch origin refs/heads/preview/peach-art-i
+          git worktree add --detach /tmp/celestia-preview FETCH_HEAD
+          python3 - <<'PY'
+          import pathlib,hashlib,json,os,re,html
+          root=pathlib.Path('/tmp/celestia-preview/genesis-x')
+          p=root/'release.json';m=json.loads(p.read_bytes())
+          assert m['stage']=='ART RESET XII FRONT COURT','do not overwrite newer preview'
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          for i in m['items']:
+              b=(root/i['tag']/'index.html').read_bytes()
+              assert h(b)==i['sha'] and len(b)==i['bytes']
+          proof=json.loads(pathlib.Path('xiii-release-proof/audio-regression.json').read_bytes())
+          assert proof['status']=='pass' and {x['mode'] for x in proof['modes']}=={'grass','water'}
+          assert all(x['after']['audio']['enabled'] and max(map(abs,x['after']['pcm']))>1e-6 for x in proof['modes'])
+          b=pathlib.Path('xiii-accepted/art.html').read_bytes()
+          assert h(b)=='fa359b8b50cf79a05b699bfa6c296552feeaf7e7fd6ee75666c980cacf4b3c77' and len(b)==1384396 and len(b)<=1430000
+          item=next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')
+          assert item['sha']=='3852bef389d3ae5661af0b4eb7e6a88f8b84d808167477dece038dc828753f66'
+          (root/item['tag']/'index.html').write_bytes(b)
+          item.update({'run':int(os.environ['GITHUB_RUN_ID']),'archive':os.environ['ARCHIVE_TAG'],'sha':h(b),'bytes':len(b),'name':'锦绣山河 · 碧水庭院','desc':'静态水纹、浮动摇杆、前庭安全区、原声景及静置休眠；可切换独立草地材质对照。方块乔木不启用。','query':'?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=water'})
+          m['stage']='ART RESET XIII LANDSCAPE'
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          idx=root/'index.html';s=idx.read_text()
+          def card(i):return '<a class="item" href="'+i['tag']+'/index.html'+html.escape(i['query'])+'"><strong>'+html.escape(i['name'])+'</strong>'+html.escape(i['desc'])+'<br><small>1.384 MB · 静置休眠</small></a>'
+          grass=dict(item);grass.update(name='芳草如茵 · 材质对照',query=item['query'].replace('art=water','art=grass'),desc='同一已验证HTML，独立草地材质。')
+          s,n=re.subn(r'<a class="item" href="art-reset-ix-garden/index\.html\?[^"]*">.*?</a>',lambda _:card(item)+card(grass),s,count=1,flags=re.S)
+          assert n==1
+          idx.write_text(s.replace('CELESTIA · ART RESET XII','CELESTIA · ART RESET XIII'))
+          pathlib.Path('xiii-release-proof/staged.json').write_text(json.dumps({'archive':os.environ['ARCHIVE_TAG'],'sha256':h(b),'bytes':len(b),'items':len(m['items'])}))
+          PY
+          cd /tmp/celestia-preview
+          git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-ix-garden/index.html
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ART RESET XIII: roll visually accepted water and grass modes'
+          git push origin HEAD:refs/heads/preview/peach-art-i
+      - name: Verify public manifest and every published prototype byte
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          expected='fa359b8b50cf79a05b699bfa6c296552feeaf7e7fd6ee75666c980cacf4b3c77'
+          def get(p):
+              with urllib.request.urlopen(urllib.request.Request(base+p,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA XII public gate'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  m=json.loads(get('release.json'));assert m['stage']=='ART RESET XIII LANDSCAPE'
+                  rows=[]
+                  for i in m['items']:
+                      b=get(i['tag']+'/index.html');h=hashlib.sha256(b).hexdigest()
+                      assert len(b)==i['bytes'] and h==i['sha'],i['tag'];rows.append({'tag':i['tag'],'sha256':h,'bytes':len(b)})
+                  b=get('art-reset-ix-garden/index.html?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=water')
+                  assert hashlib.sha256(b).hexdigest()==expected and b'roam=1' in get('')
+                  pathlib.Path('xiii-release-proof/public.json').write_text(json.dumps({'passed':True,'rows':rows,'fixed_sha256':expected},indent=2))
+                  print('Verified',len(rows),'public files');break
+              except Exception as e:
+                  print(e,flush=True)
+                  if attempt==11:raise
+                  time.sleep(12)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-xiii-release-proof
+          path: xiii-release-proof/
+          if-no-files-found: warn
