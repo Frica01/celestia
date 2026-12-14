@@ -1,8 +1,18 @@
 {
-  "stage": "GENESIS X X",
+  "stage": "GENESIS X XI",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
+    {
+      "tag": "union",
+      "name": "浑然一体 · 性能合流",
+      "run": 49197924636,
+      "artifact": "genesis-x-x-union-proof",
+      "sha": "dc5484662a9c514ee9d54a6fcd0fffdc0ece5936e67ed2058e207d7bf72ac95f",
+      "bytes": 520091,
+      "desc": "推荐体验 · 无损顶点、材质过滤、静态缓存、可选移动调度",
+      "query": "?shot=walk&schedule=mobile"
+    },
     {
       "tag": "maps",
       "name": "天工自运 · 材质生成",

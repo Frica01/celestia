@@ -502,6 +502,12 @@ jobs:
           path: _genesis_verified/schedule
           run-id: '49196530188'
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: genesis-x-x-union-proof
+          path: _genesis_verified/union
+          run-id: '49197924636'
+          github-token: ${{ github.token }}
       - name: Add only verified Genesis X preview bytes
         run: |
           python3 - <<'PY'
@@ -527,7 +533,7 @@ jobs:
           assert all(hashlib.sha256((out/n).read_bytes()).hexdigest()==h for n,h in before.items())
           after={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
           assert after-set(before)=={'genesis-x/index.html','genesis-x/release.json'}|{'genesis-x/'+x['tag']+'/index.html' for x in manifest['items']}
-          print('Preserved all existing published files; appended five preview files.')
+          print('Preserved all existing published files; appended six preview files.')
           PY
       - uses: actions/upload-pages-artifact@v4
         with:
