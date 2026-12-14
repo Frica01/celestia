@@ -1,5 +1,5 @@
 {
-  "stage": "ART RESET XIV FINAL",
+  "stage": "ART RESET XV WALK",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
@@ -203,5 +203,12 @@
       "desc": "原场景真实网格 · 静态观察 · 17材质29绘制调用 · 非完整游戏",
       "query": "?look=pbr"
     }
-  ]
+  ],
+  "experimentalRoute": {
+    "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1&wide=1&verifyRoam=1",
+    "archive": "archive/art-reset-xv-walk-49296544197",
+    "run": 49296544197,
+    "scope": "five-leg verified route; not full east area certification",
+    "htmlSha256": "a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18"
+  }
 }
