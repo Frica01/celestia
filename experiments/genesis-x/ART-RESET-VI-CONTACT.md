@@ -1,0 +1,2 @@
+# VI contact classification
+Reuse original 3736 triangles and 7-bone rig, same failed original and repair paths and all thresholds. Record actual part name, body bounds, pavilion face index, triangle vertices, normal and height relative to support for every conservative box contact. Do not bypass contact or declare penetration based on AABB. V artifact16723734935 both stops at candidate z .3249, 15 hits, ground 0, actual support pending. Expected CI failure until repair; preserve evidence. No main/Skill/deployment.
