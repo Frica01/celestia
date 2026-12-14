@@ -1,7 +1,7 @@
-name: CELESTIA · ART RESET IV entry
+name: CELESTIA · ART RESET V animated avatar entry trial
 on:
   push:
-    branches: [experiment/art-reset-iv-entry]
+    branches: [experiment/art-reset-v-entry-avatar]
 permissions:
   contents: read
   actions: read
@@ -34,9 +34,16 @@ jobs:
           path: verified-pavilion
           run-id: '49216914203'
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: art-reset-i-startup-proof
+          path: verified-avatar
+          run-id: '49209319543'
+          github-token: ${{ github.token }}
       - run: |
           python3 -m pip install --user numpy pillow
           python3 experiments/genesis-x/pack-art-reset-iii.py
+          python3 experiments/genesis-x/pack-art-reset-v-avatar.py
           npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
           node experiments/genesis-x/build-art-reset-iii.mjs
       - run: echo "CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
@@ -44,5 +51,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: art-reset-iv-entry-proof
+          name: art-reset-v-entry-proof
           path: art-reset-iii-output/
