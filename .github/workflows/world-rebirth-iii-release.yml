@@ -1,0 +1,122 @@
+name: CELESTIA WORLD REBIRTH III lived-in worlds
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/world-rebirth-iii-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: celestia-preview-staging
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact three-scene evidence, archive and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p rebirth-iii-proof rebirth-iii-release-output restored
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16769237565/zip" > rebirth-iii-proof/village.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16768032554/zip" > rebirth-iii-proof/farm.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16768777590/zip" > rebirth-iii-proof/market.zip
+          cat > rebirth-iii-proof/SHA256SUMS <<'EOF'
+          24b2036b84eac01d6f3bf6d16b87a0378d06eb95c6afa17eff3a213a5146adfc  village.zip
+          f39f406dc911e1cf8523d9b3e6c3602106bea4f81b9e4439714dd53e9d59636c  farm.zip
+          80a632454743fd1ec44a070a6866a33d09851e6ead4dd1eee4c8abbe2cb63d8d  market.zip
+          EOF
+          (cd rebirth-iii-proof; sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import pathlib,zipfile,hashlib,json
+          root=pathlib.Path('rebirth-iii-proof');rows=[]
+          expected='1ebd19668731ecc0e4ae7443cd349294657b44f1ee8fc9038fd09ec1a4cbadf0'
+          for world in ['village','farm','market']:
+              with zipfile.ZipFile(root/(world+'.zip')) as z:
+                  b=z.read('art.html');r=json.loads(z.read(world+'.json'))
+                  assert len(b)==1379680 and len(b)<=1430000 and hashlib.sha256(b).hexdigest()==expected
+                  assert r['sha256']==expected and r['status']=='pass' and r['world']==world and r['firstHandlerMs']<150
+                  assert r['initial']['audio']['cold']['gestureGranted']==False and not r['initial']['audio']['cold']['installed']
+                  assert r['end']['audio']['cold']['installed'] and not r['end']['audio']['cold']['workerFailed']
+                  assert r['end']['free']['moves']>=30 and r['end']['free']['maxJump']<=.15 and r['end']['audio']['steps']>0 and r['pcmPeak']>1e-6
+                  assert all(n in z.namelist() for n in [world+'-front.png',world+'-walk.png',world+'-side.png',world+'-destination.png'])
+                  d=r['destination']['free'];assert d['z']<-4.5
+                  rows.append({'world':world,'handlerMs':r['firstHandlerMs'],'moves':r['end']['free']['moves'],'steps':r['end']['audio']['steps'],'pcmPeak':r['pcmPeak']})
+                  (root/'art.html').write_bytes(b)
+          pathlib.Path('rebirth-iii-release-output/accepted.json').write_text(json.dumps({'sha256':expected,'bytes':len(b),'scenes':rows},indent=2))
+          PY
+          tag="archive/world-rebirth-iii-$GITHUB_RUN_ID"
+          gh release create "$tag" rebirth-iii-proof/village.zip rebirth-iii-proof/farm.zip rebirth-iii-proof/market.zip rebirth-iii-release-output/accepted.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'WORLD REBIRTH III lived-in worlds' --notes 'Actual three-scene playable tests; shared B-derived runtime with silent audio graph preparation; no changes to frozen garden or official game. Real phone acceptance pending; art prototypes.' --prerelease --latest=false
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir restored
+          for n in village farm market; do cmp "rebirth-iii-proof/$n.zip" "restored/$n.zip"; done
+          cmp rebirth-iii-release-output/accepted.json restored/accepted.json
+          export ARCHIVE_TAG="$tag"
+          git fetch origin refs/heads/preview/peach-art-i
+          git worktree add --detach /tmp/ce-preview FETCH_HEAD
+          python3 - <<'PY'
+          import pathlib,hashlib,json,os,html
+          root=pathlib.Path('/tmp/ce-preview/genesis-x')
+          p=root/'release.json';m=json.loads(p.read_bytes())
+          assert m['stage']=='WORLD REBIRTH II' and len(m['items'])==24,'do not overwrite a newer release'
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          for i in m['items']:
+              b=(root/i['tag']/'index.html').read_bytes()
+              assert len(b)==i['bytes'] and h(b)==i['sha']
+          old=next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')
+          assert old['sha']=='868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5'
+          b=pathlib.Path('rebirth-iii-proof/art.html').read_bytes();assert h(b)=='1ebd19668731ecc0e4ae7443cd349294657b44f1ee8fc9038fd09ec1a4cbadf0'
+          tag='art-reset-world-rebirth-iii';dest=root/tag;assert not dest.exists();dest.mkdir();(dest/'index.html').write_bytes(b)
+          scenes=[{'world':'village','name':'烟雨人家','desc':'白墙黛瓦，沿河街巷。'},{'world':'farm','name':'田园牧歌','desc':'层叠稻田，田间漫步。'},{'world':'market','name':'灯火人间','desc':'暖色灯笼，古风夜市。'}]
+          for scene in scenes:scene['query']='?world='+scene['world']
+          m['items'].insert(0,{'tag':tag,'name':'人间烟火 · 三境共用作品','run':int(os.environ['GITHUB_RUN_ID']),'archive':os.environ['ARCHIVE_TAG'],'sha':h(b),'bytes':len(b),'desc':'水乡、田园、夜市，B版共享底座，实际漫游通过。','query':'?world=farm'})
+          m['stage']='WORLD REBIRTH III'
+          m['worldRebirthIII']={'tag':tag,'scenes':scenes,'proofRun':49318359853,'physicalPhone':'NOT_RUN','htmlSha256':h(b)}
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          idx=root/'index.html';s=idx.read_text();anchor='<a class="item"'
+          at=s.index(anchor)
+          cards=''.join('<a class="item" href="'+tag+'/index.html'+html.escape(i['query'])+'"><strong>'+html.escape(i['name'])+'</strong>'+html.escape(i['desc'])+'<br><small>新境试玩 · 原声景 · 触控漫游</small></a>' for i in scenes)
+          idx.write_text((s[:at]+cards+s[at:]).replace('CELESTIA · WORLD REBIRTH II','CELESTIA · WORLD REBIRTH III'))
+          PY
+          cd /tmp/ce-preview
+          git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-world-rebirth-iii/index.html
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'WORLD REBIRTH III: publish three lived-in worlds, freeze all six previous scenes and B garden'
+          git push origin HEAD:refs/heads/preview/peach-art-i
+      - name: Verify public manifest and all three real entries
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          def get(p):
+              with urllib.request.urlopen(urllib.request.Request(base+p,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA WORLD REBIRTH public gate'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  m=json.loads(get('release.json'));assert m['stage']=='WORLD REBIRTH III' and len(m['items'])==25
+                  rows=[]
+                  for i in m['items']:
+                      b=get(i['tag']+'/index.html');h=hashlib.sha256(b).hexdigest()
+                      assert h==i['sha'] and len(b)==i['bytes'],i['tag'];rows.append({'tag':i['tag'],'sha256':h,'bytes':len(b)})
+                  w=m['worldRebirthIII'];idx=get('')
+                  scenes=[]
+                  for i in w['scenes']:
+                      link=w['tag']+'/index.html'+i['query']
+                      assert hashlib.sha256(get(link)).hexdigest()==w['htmlSha256'] and link.encode() in idx
+                      scenes.append(link)
+                  assert next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')['sha']=='868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5'
+                  pathlib.Path('rebirth-iii-release-output/public.json').write_text(json.dumps({'passed':True,'rows':rows,'scenes':scenes},indent=2))
+                  print('Verified',len(rows),'public HTML and 3 new scenes');break
+              except Exception as e:
+                  print(e,flush=True)
+                  if attempt==11:raise
+                  time.sleep(12)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-rebirth-iii-release-proof
+          path: rebirth-iii-release-output/
+          if-no-files-found: warn
