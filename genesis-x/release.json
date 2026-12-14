@@ -1,17 +1,17 @@
 {
-  "stage": "ART RESET XIII FINAL",
+  "stage": "ART RESET XIV FINAL",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
     {
       "tag": "art-reset-ix-garden",
-      "name": "锦绣山河 · 芳草碧水",
-      "run": 49292477930,
-      "archive": "archive/art-reset-xiii-final-49292477930",
-      "sha": "fb191cd3ab4666d6d0d2ae76e9eaa65b5159a0df91f2c1dddfc61379f98bbe96",
-      "bytes": 1374292,
-      "desc": "组合草地与静态水纹、浮动摇杆、前庭安全区、原声景及静置休眠；东侧扩展仅作独立试验。",
-      "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape"
+      "name": "曲水流觞 · 芳草碧水",
+      "run": 49293790625,
+      "archive": "archive/art-reset-xiv-final-49293790625",
+      "sha": "a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18",
+      "bytes": 1374752,
+      "desc": "自然池岸、草地与静态水纹、浮动摇杆、前庭安全区及原声景；东侧扩展尚未开放。",
+      "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1"
     },
     {
       "tag": "art-reset-xi-corridor",
