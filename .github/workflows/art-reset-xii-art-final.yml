@@ -1,0 +1,76 @@
+name: CELESTIA XII art budget and visual final
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/art-reset-xii-art-final.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  art-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore durable assets and accepted X proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p vault xproof xi-tree xi-baseline
+          gh release download archive/asset-vault-49262915304 --repo "$GITHUB_REPOSITORY" --dir vault --pattern rock.zip --pattern fern.zip --pattern pavilion.zip --pattern avatar.zip
+          cat > vault/SHA256SUMS <<'EOF'
+          6d02038b2895195a8293da1e27b54401e3f88fc41ba2444ee7a89b15af7fc4c9  rock.zip
+          ca77e2c2f53121efc7775d1826fa4ca0348b9c176d942a73736d4770f6455eb7  fern.zip
+          5ee40399c05821aadfc3818036e1fb7286a0bffd11eba1b6244eea6139b4c1eb  pavilion.zip
+          b11ea722e0693bfbe8b8a16f9f59d84d0608cd583324555cb0955a2a30368634  avatar.zip
+          EOF
+          (cd vault; sha256sum -c SHA256SUMS)
+          for n in rock fern pavilion avatar; do unzip -q "vault/$n.zip" -d "verified-$n"; done
+          mkdir -p xii-art-proof xii-original
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16752247686/zip" > xii-art-proof/proof.zip
+          echo '2e3d367fde22565ba211739782ad696e5fd4aba47acd0ac57fe82a81e328b030  xii-art-proof/proof.zip' | sha256sum -c -
+          unzip -q xii-art-proof/proof.zip tree_oak.glb tree-license.txt tree-source.json -d xii-art-proof
+          gh release download archive/art-reset-xii-roam-49288661199 --repo "$GITHUB_REPOSITORY" --pattern proof.zip --dir xii-original
+          echo 'ba576ffeeb1af28a3650b23cf40739e5e7d3122e568ad9aa49071a1cc4e76469  xii-original/proof.zip' | sha256sum -c -
+          unzip -q xii-original/proof.zip roam.html -d xii-original
+          echo '3852bef389d3ae5661af0b4eb7e6a88f8b84d808167477dece038dc828753f66  xii-original/roam.html' | sha256sum -c -
+          python3 experiments/genesis-x/pack-art-reset-xii-oak-reuse.py
+          python3 -m pip install --user numpy pillow
+          python3 experiments/genesis-x/pack-art-reset-iii.py
+          python3 experiments/genesis-x/pack-art-reset-v-avatar.py
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.12 playwright@1.51.1
+          node experiments/genesis-x/build-art-reset-xii-art-final.mjs
+      - name: Run new independent gates using system Chrome
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_BIN"
+          node experiments/genesis-x/test-art-reset-xii-art-final.mjs || status=$?
+          python3 - <<'PY'
+          from PIL import Image,ImageChops
+          import pathlib,json
+          p=pathlib.Path('art-reset-xii-art-final-output');out={}
+          for side in ['front','side']:
+              a=p/f'base-{side}.png'
+              if not a.exists():continue
+              im=Image.open(a).convert('RGB')
+              out[side]={}
+              for mode in ['none','none-repeat','grass','water','tree','all']:
+                  f=p/f'{mode}-{side}.png'
+                  if f.exists():
+                      delta=ImageChops.difference(im,Image.open(f).convert('RGB'))
+                      out[side][mode]={'equal':delta.getbbox() is None,'changed_pixels':sum(1 for px in delta.getdata() if px!=(0,0,0))}
+          (p/'pixels.json').write_text(json.dumps(out,indent=2))
+          PY
+          exit "${status:-0}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-xii-art-final-proof
+          path: art-reset-xii-art-final-output/
+          if-no-files-found: warn
