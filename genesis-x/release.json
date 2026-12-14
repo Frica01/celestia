@@ -1,16 +1,16 @@
 {
-  "stage": "ART RESET IX",
+  "stage": "ART RESET X",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
     {
       "tag": "art-reset-ix-garden",
-      "name": "万木归一 · 成熟庭院与实体坡面",
-      "run": 49260059888,
-      "archive": "archive/asset-vault-49262915304",
-      "sha": "b7b3ac24c2226f4426680ac5e9c822af644d6d3e74b608a9e5b92a5d71eae2e5",
-      "bytes": 1363340,
-      "desc": "独立精品庭院样板：真实成熟凉亭、岩石、蕨类、实体坡面与角色通行。拖动、双指缩放，W 键通行；手机移动及声音未合流。",
+      "name": "动静相宜 · 成熟庭院",
+      "run": 49268072675,
+      "archive": "archive/art-reset-x-49269594596",
+      "sha": "c7df8a5859d516a336495a30298451645216a9a9546f21731bdb45b7000c7497",
+      "bytes": 1363408,
+      "desc": "保留成熟庭院与实体坡面，静置帧回调休眠，拖动、双指缩放及W键通行唤醒。手机移动及声音未合流。",
       "query": "?repair=1&stoneHarmony=1"
     },
     {
