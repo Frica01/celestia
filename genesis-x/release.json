@@ -1,17 +1,27 @@
 {
-  "stage": "ART RESET XV WALK",
+  "stage": "ART RESET XV FINAL",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
     {
       "tag": "art-reset-ix-garden",
-      "name": "曲水流觞 · 芳草碧水",
-      "run": 49293790625,
-      "archive": "archive/art-reset-xiv-final-49293790625",
+      "name": "远山如黛 · 芳草碧水",
+      "run": 49297031369,
+      "archive": "archive/art-reset-xv-final-49297031369",
+      "sha": "eae166c2c120bbaa3999dd7b942cbb05c347083ffb1bb6db796595d1b40e0e2b",
+      "bytes": 1375320,
+      "desc": "双层闭合远山、自然池岸、草地与静态水纹、浮动摇杆、原声景及原前庭安全区。东侧试验单独保留。",
+      "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1&ridge=1"
+    },
+    {
+      "tag": "art-reset-xv-connected",
+      "name": "柳暗花明 · 东侧往返试验",
+      "run": 49296544197,
+      "archive": "archive/art-reset-xv-walk-49296544197",
       "sha": "a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18",
       "bytes": 1374752,
-      "desc": "自然池岸、草地与静态水纹、浮动摇杆、前庭安全区及原声景；东侧扩展尚未开放。",
-      "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1"
+      "desc": "保留五段往返验收的原始HTML，实时支撑复核。东侧仍为试验区，不代表整片区域已完成验收。",
+      "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1&wide=1&verifyRoam=1"
     },
     {
       "tag": "art-reset-xi-corridor",
@@ -209,6 +219,7 @@
     "archive": "archive/art-reset-xv-walk-49296544197",
     "run": 49296544197,
     "scope": "five-leg verified route; not full east area certification",
-    "htmlSha256": "a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18"
+    "htmlSha256": "a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18",
+    "tag": "art-reset-xv-connected"
   }
 }
