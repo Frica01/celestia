@@ -1,4 +1,4 @@
-name: CELESTIA X verified preview source staging
+name: CELESTIA XI verified preview source staging
 on:
   push:
     branches: [experiment/art-reset-ix]
@@ -17,22 +17,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-      - name: Stage exact IX HTML in existing preview ref, preserve all existing pages
+      - name: Stage exact accepted XI performance HTML and preserve all existing pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p archive staging-proof
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16741133908/zip" > archive/idle.zip
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16740398082/zip" > archive/tree.zip
-          echo 'd82ea836ea08e0e99e60cb04b424fdff6c681d0f260b63ef00472b2dabb1d20c  archive/idle.zip' | sha256sum -c -
-          echo '7f12d8273cba32d1758e5f9e9be7872c5e4a298bc42255898f482efbe68710ca  archive/tree.zip' | sha256sum -c -
-          tag="archive/art-reset-x-$GITHUB_RUN_ID"
-          gh release create "$tag" archive/idle.zip archive/tree.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'ART RESET X accepted idle and tree study evidence' --notes 'Accepted static idle optimization and isolated tree bake; tree not integrated.' --prerelease --latest=false
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16743315005/zip" > archive/xi-proof.zip
+          echo 'a71253de805a4492e7d8a0b5b6a9306d1c426bfe4ad038e150262da796df7cb9  archive/xi-proof.zip' | sha256sum -c -
+          tag="archive/art-reset-xi-$GITHUB_RUN_ID"
+          gh release create "$tag" archive/xi-proof.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'ART RESET XI independent evidence' --notes 'Exact support cache passes; tree silhouette/budget and initial audio PCM fail. Preserve all evidence.' --prerelease --latest=false
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir staging-proof
-          cmp archive/idle.zip staging-proof/idle.zip
-          cmp archive/tree.zip staging-proof/tree.zip
-          rm staging-proof/*.zip
+          cmp archive/xi-proof.zip staging-proof/xi-proof.zip
+          rm staging-proof/xi-proof.zip
           export ARCHIVE_TAG="$tag"
           git fetch origin refs/heads/preview/peach-art-i
           old=$(git rev-parse FETCH_HEAD)
@@ -46,33 +43,38 @@ jobs:
           for item in m['items']:
               raw=(base/item['tag']/'index.html').read_bytes()
               assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha'],item['tag']
-          with zipfile.ZipFile('archive/idle.zip') as z:
-              raw=z.read('candidate.html')
-              report=json.loads(z.read('report.json'))
-              assert report['results'][1]['rafIdle']<=2
+          with zipfile.ZipFile('archive/xi-proof.zip') as z:
+              raw=z.read('perf.html')
+              proof=json.loads(z.read('report.json'))['tracks']['performance']
+              assert proof['adopt'] and proof['gain']>=.10
+              a,b,c=proof['rows']
+              assert a['entry']['steps']==b['entry']['steps']==c['entry']['steps']
+              assert b['entry']['floorHits']>0 and all(v['jump']<=.15 and v['upperBodyBoxHits']==0 for v in b['entry']['steps'])
           h=hashlib.sha256(raw).hexdigest()
-          assert h=='c7df8a5859d516a336495a30298451645216a9a9546f21731bdb45b7000c7497' and len(raw)==1363408
+          assert h=='939006e74d84c3bf893b0279a581b12c5b8e7f5a7d67ca5c8afeb3083618c7ae' and len(raw)==1363588 and len(raw)<=1430000
           tag='art-reset-ix-garden'
           item=next(i for i in m['items'] if i['tag']==tag)
-          assert item['sha']=='b7b3ac24c2226f4426680ac5e9c822af644d6d3e74b608a9e5b92a5d71eae2e5'
+          assert item['sha']=='c7df8a5859d516a336495a30298451645216a9a9546f21731bdb45b7000c7497'
           (base/tag/'index.html').write_bytes(raw)
-          item.update({'run':49268072675,'archive':os.environ['ARCHIVE_TAG'],'sha':h,'bytes':len(raw),'name':'动静相宜 · 成熟庭院','desc':'保留成熟庭院与实体坡面，静置帧回调休眠，拖动、双指缩放及W键通行唤醒。手机移动及声音未合流。'})
-          m['stage']='ART RESET X'
+          item.update({'run':49270304855,'archive':os.environ['ARCHIVE_TAG'],'sha':h,'bytes':len(raw),'name':'行云流水 · 成熟庭院','desc':'静置休眠与精确高度缓存；原画质及实体坡面保留。移动专项 CPU 计算改善，真实设备性能待测。手机自由移动与声音未合流。','query':'?repair=1&stoneHarmony=1&floorCache=1'})
+          m['stage']='ART RESET XI'
           manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
           index=base/'index.html'
           text=index.read_text()
-          text=text.replace('CELESTIA · ART RESET IX','CELESTIA · ART RESET X').replace('万木归一 · 成熟庭院与实体坡面','动静相宜 · 成熟庭院').replace('1.363 MB · 原画质 · 独立验收样板','1.363 MB · 静置休眠 · 原画质')
+          text=text.replace('CELESTIA · ART RESET X','CELESTIA · ART RESET XI').replace('动静相宜 · 成熟庭院','行云流水 · 成熟庭院').replace('1.363 MB · 静置休眠 · 原画质','1.364 MB · 静置休眠与高度缓存 · 原画质')
+          assert 'art-reset-ix-garden/index.html?repair=1&amp;stoneHarmony=1' in text
+          text=text.replace('art-reset-ix-garden/index.html?repair=1&amp;stoneHarmony=1','art-reset-ix-garden/index.html?repair=1&amp;stoneHarmony=1&amp;floorCache=1')
           index.write_text(text)
           pathlib.Path('staging-proof/staged.json').write_text(json.dumps({'sha256':h,'bytes':len(raw),'archive':os.environ['ARCHIVE_TAG'],'status':'source staged; Pages publication separate'},indent=2))
           PY
           cd /tmp/celestia-preview
           git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-ix-garden/index.html
-          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ART RESET X: roll accepted idle improvement into existing courtyard'
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ART RESET XI: roll accepted exact height cache into existing courtyard'
           git push origin HEAD:refs/heads/preview/peach-art-i
           git rev-parse HEAD > "$GITHUB_WORKSPACE/staging-proof/preview-commit.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: art-reset-x-stage-proof
+          name: art-reset-xi-stage-proof
           path: staging-proof/
           if-no-files-found: warn
