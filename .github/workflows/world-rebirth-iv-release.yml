@@ -1,0 +1,127 @@
+name: CELESTIA WORLD REBIRTH IV fantasy worlds
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/world-rebirth-iv-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: celestia-preview-staging
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact three-scene evidence, archive and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p rebirth-iv-proof rebirth-iv-release-output restored
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16776410448/zip" > rebirth-iv-proof/galaxy.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16776225354/zip" > rebirth-iv-proof/dragon.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16774926390/zip" > rebirth-iv-proof/skycity.zip
+          cat > rebirth-iv-proof/SHA256SUMS <<'EOF'
+          d17497398e1a00071f59967b800b1cd001c1d24edcb6026dda3aaef87ff030e9  galaxy.zip
+          2818a69a4d66705254ee13c69f8e3125eb7b23ab8bdab8fc9a84357d51ae6ab2  dragon.zip
+          fc782effc1efc6a525e92cf3f44a2c1858e2b1a7c6160973f840418d26dfb5a2  skycity.zip
+          EOF
+          (cd rebirth-iv-proof; sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import pathlib,zipfile,hashlib,json
+          root=pathlib.Path('rebirth-iv-proof');rows=[]
+          hashes={'galaxy':'7636456aaa8b667d2099cabf05deff648f00a632efa59e26fba7d473b1f59689','dragon':'8645f60a34cd1fa8c82c4ebbcf5ac35b319602b28bc255c13dd712d036c00873','skycity':'8645f60a34cd1fa8c82c4ebbcf5ac35b319602b28bc255c13dd712d036c00873'}
+          for world in ['galaxy','dragon','skycity']:
+              with zipfile.ZipFile(root/(world+'.zip')) as z:
+                  expected=hashes[world]
+                  b=z.read('art.html');r=json.loads(z.read(world+'.json'))
+                  assert len(b)==1379936 and len(b)<=1430000 and hashlib.sha256(b).hexdigest()==expected
+                  assert r['sha256']==expected and r['status']=='pass' and r['world']==world and r['firstHandlerMs']<150
+                  assert r['initial']['audio']['cold']['gestureGranted']==False and not r['initial']['audio']['cold']['installed']
+                  assert r['end']['audio']['cold']['installed'] and not r['end']['audio']['cold']['workerFailed']
+                  assert r['end']['free']['moves']>=30 and r['end']['free']['maxJump']<=.15 and r['end']['audio']['steps']>0 and r['pcmPeak']>1e-6
+                  assert all(n in z.namelist() for n in [world+'-front.png',world+'-walk.png',world+'-side.png',world+'-destination.png'])
+                  d=r['destination']['free'];assert (d['x']>2.7 if world=='galaxy' else d['z']<-4.5)
+                  rows.append({'world':world,'handlerMs':r['firstHandlerMs'],'moves':r['end']['free']['moves'],'steps':r['end']['audio']['steps'],'pcmPeak':r['pcmPeak']})
+                  (root/(world+'.html')).write_bytes(b)
+          pathlib.Path('rebirth-iv-release-output/accepted.json').write_text(json.dumps({'sha256':hashes,'bytesPerHtml':len(b),'scenes':rows},indent=2))
+          PY
+          tag="archive/world-rebirth-iv-$GITHUB_RUN_ID"
+          gh release create "$tag" rebirth-iv-proof/galaxy.zip rebirth-iv-proof/dragon.zip rebirth-iv-proof/skycity.zip rebirth-iv-release-output/accepted.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'WORLD REBIRTH IV fantasy worlds' --notes 'Actual three-scene playable tests; shared B-derived runtime with silent audio graph preparation; no changes to frozen garden or official game. Real phone acceptance pending; art prototypes.' --prerelease --latest=false
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir restored
+          for n in galaxy dragon skycity; do cmp "rebirth-iv-proof/$n.zip" "restored/$n.zip"; done
+          cmp rebirth-iv-release-output/accepted.json restored/accepted.json
+          export ARCHIVE_TAG="$tag"
+          git fetch origin refs/heads/preview/peach-art-i
+          git worktree add --detach /tmp/ce-preview FETCH_HEAD
+          python3 - <<'PY'
+          import pathlib,hashlib,json,os,html
+          root=pathlib.Path('/tmp/ce-preview/genesis-x')
+          p=root/'release.json';m=json.loads(p.read_bytes())
+          assert m['stage']=='WORLD REBIRTH III' and len(m['items'])==25,'do not overwrite a newer release'
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          for i in m['items']:
+              b=(root/i['tag']/'index.html').read_bytes()
+              assert len(b)==i['bytes'] and h(b)==i['sha']
+          old=next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')
+          assert old['sha']=='868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5'
+          expected={'galaxy':'7636456aaa8b667d2099cabf05deff648f00a632efa59e26fba7d473b1f59689','dragon':'8645f60a34cd1fa8c82c4ebbcf5ac35b319602b28bc255c13dd712d036c00873','skycity':'8645f60a34cd1fa8c82c4ebbcf5ac35b319602b28bc255c13dd712d036c00873'}
+          assert next(i for i in m['items'] if i['tag']=='art-reset-world-rebirth-iii')['sha']=='1ebd19668731ecc0e4ae7443cd349294657b44f1ee8fc9038fd09ec1a4cbadf0'
+          scenes=[{'world':'galaxy','name':'星河漫步','desc':'星空观景台，银河与环状行星。','tag':'art-reset-world-rebirth-iv-galaxy'},{'world':'dragon','name':'海底龙宫','desc':'幽蓝宫殿，珊瑚与鱼群。','tag':'art-reset-world-rebirth-iv'},{'world':'skycity','name':'天空之城','desc':'多层悬浮岛，云端栈道。','tag':'art-reset-world-rebirth-iv'}]
+          for scene in scenes:
+              scene['query']='?world='+scene['world'];scene['sha256']=expected[scene['world']]
+          for world,tag,name,desc in [('dragon','art-reset-world-rebirth-iv','天外奇境 · 龙宫与天空之城','两个原样通过的奇幻场景。'),('galaxy','art-reset-world-rebirth-iv-galaxy','天外奇境 · 星河漫步','专项修复底板闪纹后通过。')]:
+              b=pathlib.Path('rebirth-iv-proof/'+world+'.html').read_bytes();assert h(b)==expected[world]
+              dest=root/tag;assert not dest.exists();dest.mkdir();(dest/'index.html').write_bytes(b)
+              m['items'].insert(0,{'tag':tag,'name':name,'run':int(os.environ['GITHUB_RUN_ID']),'archive':os.environ['ARCHIVE_TAG'],'sha':h(b),'bytes':len(b),'desc':desc,'query':'?world='+world})
+          m['stage']='WORLD REBIRTH IV'
+          m['worldRebirthIV']={'scenes':scenes,'proofRun':49326890677,'galaxyProofRun':49327687421,'physicalPhone':'NOT_RUN'}
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          idx=root/'index.html';s=idx.read_text();anchor='<a class="item"'
+          at=s.index(anchor)
+          cards=''.join('<a class="item" href="'+i['tag']+'/index.html'+html.escape(i['query'])+'"><strong>'+html.escape(i['name'])+'</strong>'+html.escape(i['desc'])+'<br><small>新境试玩 · 原声景 · 触控漫游</small></a>' for i in scenes)
+          idx.write_text((s[:at]+cards+s[at:]).replace('CELESTIA · WORLD REBIRTH III','CELESTIA · WORLD REBIRTH IV'))
+          PY
+          cd /tmp/ce-preview
+          git add genesis-x/index.html genesis-x/release.json genesis-x/art-reset-world-rebirth-iv/index.html genesis-x/art-reset-world-rebirth-iv-galaxy/index.html
+          git -c user.name='celestia-bot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'WORLD REBIRTH IV: publish three fantasy worlds, retain exact tested bytes and frozen nine scenes'
+          git push origin HEAD:refs/heads/preview/peach-art-i
+      - name: Verify public manifest and all three real entries
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,urllib.request,time,pathlib
+          base='https://frica01.github.io/celestia/genesis-x/'
+          def get(p):
+              with urllib.request.urlopen(urllib.request.Request(base+p,headers={'Accept-Encoding':'identity','User-Agent':'CELESTIA WORLD REBIRTH public gate'}),timeout=10) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  m=json.loads(get('release.json'));assert m['stage']=='WORLD REBIRTH IV' and len(m['items'])==27
+                  rows=[]
+                  for i in m['items']:
+                      b=get(i['tag']+'/index.html');h=hashlib.sha256(b).hexdigest()
+                      assert h==i['sha'] and len(b)==i['bytes'],i['tag'];rows.append({'tag':i['tag'],'sha256':h,'bytes':len(b)})
+                  w=m['worldRebirthIV'];idx=get('')
+                  scenes=[]
+                  for i in w['scenes']:
+                      link=i['tag']+'/index.html'+i['query']
+                      assert hashlib.sha256(get(link)).hexdigest()==i['sha256'] and link.encode() in idx
+                      scenes.append(link)
+                  assert next(i for i in m['items'] if i['tag']=='art-reset-ix-garden')['sha']=='868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5'
+                  pathlib.Path('rebirth-iv-release-output/public.json').write_text(json.dumps({'passed':True,'rows':rows,'scenes':scenes},indent=2))
+                  print('Verified',len(rows),'public HTML and 3 new scenes');break
+              except Exception as e:
+                  print(e,flush=True)
+                  if attempt==11:raise
+                  time.sleep(12)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-rebirth-iv-release-proof
+          path: rebirth-iv-release-output/
+          if-no-files-found: warn
