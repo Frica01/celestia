@@ -1,16 +1,26 @@
 {
-  "stage": "ART RESET XV FINAL",
+  "stage": "COLD INPUT I",
   "scope": "isolated test prototypes; not production six worlds",
   "base": "3e7df26fe750eae799b67189b5ae739025a96baa",
   "items": [
     {
       "tag": "art-reset-ix-garden",
-      "name": "远山如黛 · 芳草碧水",
+      "name": "首触无感 B · Worker 音频",
+      "run": 49310222670,
+      "archive": "archive/cold-input-i-49310222670",
+      "sha": "868afb041b5e9cf85ead2d60cca1211e8eb09f9986c3191d1120916f69cc8ea5",
+      "bytes": 1377072,
+      "desc": "冻结原庭院画质、声音和操作，只将首次音频合成移出主线程。请使用真实手机冷启动对照。",
+      "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1&ridge=1"
+    },
+    {
+      "tag": "art-reset-cold-baseline",
+      "name": "首触对照 A · 原版同步音频",
       "run": 49297031369,
       "archive": "archive/art-reset-xv-final-49297031369",
       "sha": "eae166c2c120bbaa3999dd7b942cbb05c347083ffb1bb6db796595d1b40e0e2b",
       "bytes": 1375320,
-      "desc": "双层闭合远山、自然池岸、草地与静态水纹、浮动摇杆、原声景及原前庭安全区。东侧试验单独保留。",
+      "desc": "原XV FINAL完整字节，首次触摸同步合成。与新版本同一画面、同一声景；请分别重新打开再第一次操作。",
       "query": "?repair=1&stoneHarmony=1&floorCache=1&roam=1&art=landscape&shore=1&ridge=1"
     },
     {
@@ -221,5 +231,11 @@
     "scope": "five-leg verified route; not full east area certification",
     "htmlSha256": "a483f485fd46481f9ea658ca2a29e553f6a11e0ccb081fde5b19f01715cfbb18",
     "tag": "art-reset-xv-connected"
+  },
+  "coldInput": {
+    "baselineTag": "art-reset-cold-baseline",
+    "candidateTag": "art-reset-ix-garden",
+    "proofRun": 49309484927,
+    "physicalPhone": "NOT_RUN"
   }
 }
