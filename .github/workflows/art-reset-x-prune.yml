@@ -1,0 +1,107 @@
+name: CELESTIA compact CI after publication migration
+on:
+  push:
+    branches: [experiment/art-reset-ix]
+    paths: ['.github/workflows/art-reset-x-prune.yml']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: celestia-context-reset
+  cancel-in-progress: false
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Preserve unique evidence and remove retired runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -u - <<'PY'
+          import datetime,hashlib,json,os,pathlib,re,subprocess as sp,time
+          R='Frica01/celestia'; own=int(os.environ['GITHUB_RUN_ID'])
+          assert os.environ['GITHUB_REPOSITORY'].lower()==R.lower()
+          assert os.environ['GITHUB_REF']=='refs/heads/experiment/art-reset-ix'
+          out=pathlib.Path('prune-x-proof');out.mkdir(exist_ok=True)
+          vault=pathlib.Path('retired-evidence');vault.mkdir(exist_ok=True)
+          def gh(*args):
+              return sp.check_output(['gh',*args],text=True,timeout=90)
+          def api(p):
+              return json.loads(gh('api',p))
+          def pages(p,k=None):
+              return [v for a in json.loads(gh('api','--paginate','--slurp',p)) for v in (a[k] if k else a)]
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          # Only prune after new artifact-independent publication succeeded.
+          pub=api(f'repos/{R}/actions/runs/49267473858')
+          assert pub['status']=='completed' and pub['conclusion']=='success'
+          records=[
+              (16727263585,'vi-traversal','9cdecc633207c932f4b63638aa296b8736d8020ef48389d1ec0a8711a7d42a11'),
+              (16731701395,'vii-performance','9546dd7900bf70e75e61e613475fba217236fb8095e0d4b9f6d7eaeb34f6037b'),
+              (16732266853,'viii-performance','a7a5f9797d2b87a98f9eb6a00ee1eb2786a31e8c14957790513795b629a11d4a'),
+              (16738469700,'branch-archive-proof','d64ca36ac937cb4f8356264c51a3bfcc256e38dbed853e151616796d46b1e0c5'),
+              (16740476233,'branch-prune-proof','b2307552061be2f206b1e1340b65d6c48c4aecd57323da4f27f90ccc953b72e0'),
+              (16741031638,'ci-prune-proof','b34fd1fb41cdd7210b4da4e18853b8dbb885db6a0e47be2b4465cb37da52cedf'),
+              (16737638865,'asset-migration-proof','32820444bcf77fe9a59f1f432378e5b51f7d96a0c637c8003d981c4ab8103b52')]
+          for ident,name,digest in records:
+              p=vault/(name+'.zip')
+              with p.open('wb') as f:
+                  sp.run(['gh','api',f'repos/{R}/actions/artifacts/{ident}/zip'],stdout=f,check=True,timeout=90)
+              assert sha(p)==digest,name
+          sums=vault/'SHA256SUMS'
+          sums.write_text(''.join(sha(p)+'  '+p.name+'\n' for p in sorted(vault.glob('*.zip'))))
+          tag='archive/retired-evidence-'+str(own)
+          gh('release','create',tag,*[str(p) for p in vault.iterdir()],'--repo',R,'--target',os.environ['GITHUB_SHA'],'--title','CELESTIA retired evidence','--notes','Preserved original performance and governance archives before retiring historical CI records.','--prerelease','--latest=false')
+          restored=pathlib.Path('restored-evidence');restored.mkdir()
+          gh('release','download',tag,'--repo',R,'--dir',str(restored))
+          for p in vault.iterdir():assert sha(p)==sha(restored/p.name),p.name
+          rows=pages(f'repos/{R}/actions/runs?per_page=100','workflow_runs')
+          names=[b['name'] for b in pages(f'repos/{R}/branches?per_page=100')]
+          keep={own,49267473858,49267738214,49217577635,49217575951,48113276065}
+          # Preserve genuine remaining artifact dependencies on the four surviving refs.
+          for ref in names:
+              sp.run(['git','fetch','--depth=1','origin','refs/heads/'+ref],check=True,timeout=40)
+              p=sp.run(['git','grep','-I','-h','-E','run-id:|run_id:|gh run download|/actions/runs/[0-9]+/artifacts','FETCH_HEAD','--','.github/workflows'],text=True,capture_output=True)
+              if p.returncode not in (0,1):raise RuntimeError(p.stderr)
+              for line in p.stdout.splitlines():
+                  # Ignore the obsolete reference-scanning cleanup scripts themselves.
+                  if 'git\x27,\x27grep' in line or 'git grep' in line:continue
+                  for m in re.finditer(r'\b[0-9]{9,}\b',line):keep.add(int(m.group()))
+          stale=47900104031
+          for x in rows:
+              if x['status']!='completed' and x['id']!=stale:keep.add(x['id'])
+          # Known week-old queued job, not a current deployment or running job.
+          if stale not in keep:
+              x=api(f'repos/{R}/actions/runs/{stale}')
+              if x['status']=='queued' and x['created_at']=='2026-12-07T19:20:21Z':
+                  p=sp.run(['gh','api','-X','POST',f'repos/{R}/actions/runs/{stale}/cancel'],capture_output=True,text=True,timeout=20)
+                  if p.returncode==0:
+                      for _ in range(5):
+                          time.sleep(2)
+                          if api(f'repos/{R}/actions/runs/{stale}')['status']=='completed':break
+          rows=pages(f'repos/{R}/actions/runs?per_page=100','workflow_runs')
+          report={'archive':tag,'initial':len(rows),'branches':names,'kept':sorted(keep),'deleted':[],'errors':[]}
+          def save():(out/'report.json').write_text(json.dumps(report,indent=2))
+          save()
+          for x in reversed(rows):
+              ident=x['id']
+              if ident in keep or x['status']!='completed':continue
+              p=sp.run(['gh','api','-X','DELETE',f'repos/{R}/actions/runs/{ident}'],capture_output=True,text=True,timeout=25)
+              if p.returncode==0:report['deleted'].append(ident)
+              else:
+                  report['errors'].append({'id':ident,'error':p.stderr[-600:]})
+                  if re.search(r'HTTP 429|rate.limit|HTTP 403',p.stderr,re.I):save();break
+              save()
+          report['remaining']=api(f'repos/{R}/actions/runs?per_page=1')['total_count']
+          save()
+          print(json.dumps(report,indent=2),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-reset-x-prune-proof
+          path: prune-x-proof/
+          if-no-files-found: warn
