@@ -29,7 +29,7 @@ jobs:
           const fs = require('fs');
           (async()=>{
             const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
-            const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
+            const page=await browser.newPage({viewport:{width:960,height:600},deviceScaleFactor:1});
             const errors=[],consoleErrors=[];
             page.on('pageerror',e=>errors.push(String(e)));
             page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());});
@@ -50,7 +50,7 @@ jobs:
             });
             const file='file://'+process.cwd()+'/experiments/graphics-v2-xv-four-seasons/index.html';
             await page.goto(file,{waitUntil:'load'});
-            await page.waitForTimeout(1800);
+            await page.waitForTimeout(700);
             const names=['summer','snow','spring'];
             const labels=['萤火夏夜','昆仑雪巅','春江花月'];
             const buttonCount=await page.locator('button').count();
@@ -60,7 +60,7 @@ jobs:
             if(buttonCount<3)throw new Error('Expected 3 scene buttons; DOM probe='+JSON.stringify(domProbe));
             for(let i=0;i<3;i++){
               await page.locator('button').nth(i).click({timeout:5000});
-              await page.waitForTimeout(900);
+              await page.waitForTimeout(500);
               await page.screenshot({path:'artifacts/'+names[i]+'.png'});
             }
             const stats=await page.evaluate(()=>{
@@ -68,7 +68,7 @@ jobs:
               const pct=p=>a.length?a[Math.min(a.length-1,Math.floor((a.length-1)*p))]:null;
               return {webgl2:window.__renderStats.webgl2,timerQuery:window.__renderStats.timerQuery,shaderCompileErrors:window.__renderStats.shaderCompileErrors,frameCount:a.length,rafMs:{p50:pct(.5),p95:pct(.95),p99:pct(.99),max:a.length?a[a.length-1]:null},scene:document.getElementById('title').textContent};
             });
-            const report={browser:await browser.version(),viewport:{width:1440,height:900},scenes:labels,stats,pageErrors:errors,consoleErrors};
+            const report={browser:await browser.version(),viewport:{width:960,height:600},scenes:labels,stats,pageErrors:errors,consoleErrors};
             fs.writeFileSync('artifacts/report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report));
             await browser.close();
