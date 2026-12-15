@@ -29,7 +29,7 @@ jobs:
           const fs = require('fs');
           (async()=>{
             const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
-            const page=await browser.newPage({viewport:{width:640,height:400},deviceScaleFactor:0.5});
+            const page=await browser.newPage({viewport:{width:640,height:400},deviceScaleFactor:0.25});
             const errors=[],consoleErrors=[];
             page.on('pageerror',e=>errors.push(String(e)));
             page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());});
