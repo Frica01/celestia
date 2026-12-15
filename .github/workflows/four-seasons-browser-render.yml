@@ -1,0 +1,81 @@
+name: Four Seasons Browser Render
+on:
+  push:
+    branches:
+      - experiment/graphics-v2-xv-four-seasons
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: experiment/graphics-v2-xv-four-seasons
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Render all three scenes and collect diagnostics
+        run: |
+          mkdir -p artifacts
+          cat > render.cjs <<'EOF'
+          const { chromium } = require('playwright');
+          const fs = require('fs');
+          (async()=>{
+            const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+            const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
+            const errors=[],consoleErrors=[];
+            page.on('pageerror',e=>errors.push(String(e)));
+            page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());});
+            await page.addInitScript(()=>{
+              window.__renderStats={frames:[],webgl2:false,timerQuery:false,shaderCompileErrors:[]};
+              const original=HTMLCanvasElement.prototype.getContext;
+              HTMLCanvasElement.prototype.getContext=function(type,...args){
+                const ctx=original.call(this,type,...args);
+                if(type==='webgl2'&&ctx&&!this.__instrumented){
+                  this.__instrumented=true;window.__renderStats.webgl2=true;
+                  window.__renderStats.timerQuery=!!ctx.getExtension('EXT_disjoint_timer_query_webgl2');
+                  const compile=ctx.compileShader.bind(ctx);
+                  ctx.compileShader=function(shader){compile(shader);if(!ctx.getShaderParameter(shader,ctx.COMPILE_STATUS))window.__renderStats.shaderCompileErrors.push(ctx.getShaderInfoLog(shader));};
+                }
+                return ctx;
+              };
+              let last=0;function tick(t){if(last)window.__renderStats.frames.push(t-last);last=t;requestAnimationFrame(tick);}requestAnimationFrame(tick);
+            });
+            const file='file://'+process.cwd()+'/experiments/graphics-v2-xv-four-seasons/index.html';
+            await page.goto(file,{waitUntil:'load'});
+            await page.waitForTimeout(1800);
+            const names=['summer','snow','spring'];
+            const labels=['萤火夏夜','昆仑雪巅','春江花月'];
+            for(let i=0;i<3;i++){
+              await page.locator('[data-scene="'+i+'"]').click();
+              await page.waitForTimeout(1300);
+              await page.screenshot({path:'artifacts/'+names[i]+'.png'});
+            }
+            const stats=await page.evaluate(()=>{
+              const a=window.__renderStats.frames.slice().sort((x,y)=>x-y);
+              const pct=p=>a.length?a[Math.min(a.length-1,Math.floor((a.length-1)*p))]:null;
+              return {webgl2:window.__renderStats.webgl2,timerQuery:window.__renderStats.timerQuery,shaderCompileErrors:window.__renderStats.shaderCompileErrors,frameCount:a.length,rafMs:{p50:pct(.5),p95:pct(.95),p99:pct(.99),max:a.length?a[a.length-1]:null},scene:document.getElementById('title').textContent};
+            });
+            const report={browser:await browser.version(),viewport:{width:1440,height:900},scenes:labels,stats,pageErrors:errors,consoleErrors};
+            fs.writeFileSync('artifacts/report.json',JSON.stringify(report,null,2));
+            console.log(JSON.stringify(report));
+            await browser.close();
+            if(!stats.webgl2||stats.shaderCompileErrors.length||errors.length)process.exit(1);
+          })().catch(e=>{console.error(e);process.exit(1)});
+          EOF
+          node render.cjs
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: four-seasons-browser-evidence
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
