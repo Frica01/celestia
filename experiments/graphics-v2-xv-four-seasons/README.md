@@ -33,3 +33,18 @@
 ## Browser evidence runner
 
 `.github/workflows/four-seasons-browser-render.yml` runs Chromium headless for all three scenes and uploads screenshots plus browser/RAF/WebGL diagnostics. The runner uses SwiftShader in CI; its frame timings are software-renderer diagnostics, not a physical GPU benchmark. The timer-query extension availability is recorded separately.
+
+
+## 实际浏览器证据（RUN #11）
+
+- GitHub Actions run：`49442006031`，结论 success。
+- 浏览器：Chromium 160.0.8195.19；WebGL2 初始化成功；Shader 编译错误 0；页面/控制台异常 0。
+- 三境截图与 JSON 报告已上传为 artifact `four-seasons-browser-evidence`（artifact ID `16833836517`）。
+- CI 使用 SwiftShader 软件渲染，视口 640×400、deviceScaleFactor 0.5；不是实体 GPU 或手机性能测试。
+- RAF 采样：P50 83.3ms、P95 166.7ms、P99 316.7ms、最大 3549.8ms。该软件渲染结果显示负载偏高，但不能直接外推到用户 GPU。
+- Timer Query 扩展可用性为 true；本轮只检测扩展，不代表已采集 GPU elapsed time。
+- 目视：夏夜树冠颜色已有改善但仍偏团簇代理；雪巅轮廓仍较几何化；春江花色更清楚但枝叶层次仍不足。艺术验收未通过，性能验收未通过，不合并、不部署。
+
+## 当前冻结建议
+
+保留本分支作为可复现实验候选；后续优先把高成本重复 SDF 转为低成本局部几何/分层渲染，并重做自然资产轮廓与场景构图。先证明质量与性能同时改善，再继续扩展。
