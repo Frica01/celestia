@@ -28,3 +28,8 @@
 ## 下一步
 
 真实浏览器渲染三境固定机位，检查 shader 编译、树/花/荷叶轮廓、雪峰层次、水面高光和粒子运动；记录浏览器/设备/GPU、错误日志、GPU timer query 可用性及 CPU RAF 分位数，再决定是否继续精修或回退。
+
+
+## Browser evidence runner
+
+`.github/workflows/four-seasons-browser-render.yml` runs Chromium headless for all three scenes and uploads screenshots plus browser/RAF/WebGL diagnostics. The runner uses SwiftShader in CI; its frame timings are software-renderer diagnostics, not a physical GPU benchmark. The timer-query extension availability is recorded separately.
